@@ -1,0 +1,6155 @@
+/* ================================================================
+   AquaValis — plataforma de avaliação da viabilidade econômico-financeira
+   de projetos aquícolas (TCC · MBA em Engenharia de Software, USP/ESALQ).
+
+   Idiomas ativos: pt-BR, en-GB, en-US e de (alemão).
+   Motor de custos no padrão Martin/CUSTAGRI (COE → COT → CTP).
+   Caso-base do viveiro (regressão): VPL US$ 109.373,58 · TIR 74,36% ·
+   TIRm 32,41% · payback 1,79 ano · RBC 1,36 · IL 19,05% ·
+   MB sobre COE/COT/CTP 39,3% / 23,5% / 23,0%.
+
+   Fonte recuperada do build aquavalis.html (versão de 10/09/2026, quatro
+   idiomas). A conversão de volta para JSX foi verificada: compila byte a
+   byte para o mesmo programa do HTML. Os comentários internos do código
+   original não sobrevivem à compilação e, por isso, não constam aqui.
+   ================================================================ */
+
+import React, { useState, useMemo } from "react";
+import {
+  ComposedChart,
+  Bar,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+  ReferenceLine,
+  Cell,
+  PieChart,
+  Pie,
+  BarChart,
+} from "recharts";
+
+const LOGO_SRC =
+  "data:image/jpeg;base64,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";
+const t = {
+  bg: "#EAF0EE",
+  surface: "#FFFFFF",
+  surfaceAlt: "#F4F8F6",
+  ink: "#122E2B",
+  muted: "#5C6F6C",
+  faint: "#8A9A97",
+  line: "#D6E0DD",
+  lineSoft: "#E6EDEB",
+  brand: "#0E5C55",
+  brandDeep: "#0A3F3A",
+  accent: "#14B8A6",
+  pos: "#1F9E76",
+  neg: "#D2603A",
+  gold: "#B9832E",
+  econ: "#3E7CB1",
+  fontD: "'Space Grotesk', system-ui, sans-serif",
+  fontB: "'Inter', system-ui, sans-serif",
+  fontM: "'IBM Plex Mono', ui-monospace, monospace",
+};
+
+let CURLANG = "pt-BR";
+const VERSION = "1.0 (protótipo)";
+const LANGS = [
+  { id: "pt-BR", nome: "Português (Brasil)", ativo: true },
+  { id: "en-GB", nome: "English (UK)", ativo: true },
+  { id: "en-US", nome: "English (US)", ativo: true },
+  { id: "de", nome: "Deutsch", ativo: true },
+  { id: "pt-PT", nome: "Português (Portugal)", ativo: false },
+  { id: "es", nome: "Español", ativo: false },
+  { id: "ca", nome: "Castellano", ativo: false },
+  { id: "fr", nome: "Français", ativo: false },
+];
+
+const ACTIVE_LANGS = new Set(LANGS.filter((l) => l.ativo).map((l) => l.id));
+const LOCALES = { "pt-BR": "pt-BR", "pt-PT": "pt-PT", "en-GB": "en-GB", "en-US": "en-US", de: "de-DE" };
+const locale = () => LOCALES[CURLANG] || (CURLANG && CURLANG.slice(0, 2) === "pt" ? "pt-BR" : "en-GB");
+const US_MAP = {
+  Labour: "Labor",
+  labour: "labor",
+  Harmonise: "Harmonize",
+  harmonise: "harmonize",
+  standardise: "standardize",
+  standardises: "standardizes",
+  standardised: "standardized",
+  Fortnightly: "Biweekly",
+  fortnightly: "biweekly",
+  Fertilisation: "Fertilization",
+  fibreglass: "fiberglass",
+  Aquaria: "Aquariums",
+};
+
+const US_RE = new RegExp("\\b(" + Object.keys(US_MAP).join("|") + ")\\b", "g");
+const toUS = (s) => (typeof s === "string" && s ? s.replace(US_RE, (m) => US_MAP[m] || m) : s);
+const DE = {
+  "Fontes: SELIC/SGS — Banco Central; prêmio de risco — EMBI+ Brasil (IPEAData); Tesouro Direto para rentabilidade de títulos. A data herda a data do câmbio (":
+    "Quellen: SELIC/SGS — Zentralbank; Risikoprämie — EMBI+ Brasilien (IPEAData); Tesouro Direto für Anleiherenditen. Das Datum übernimmt das Wechselkursdatum (",
+  "); a busca ao vivo entra no produto real. A TMA baliza o VPL/VPLa e é marcada no gráfico de TIR/TIRm.":
+    "); die Live-Abfrage folgt im Produktivbetrieb. Die MAR dient als Maßstab für NPV/ANPV und ist im IRR/MIRR-Diagramm markiert.",
+  "O ponto de nivelamento (base ": "Die Gewinnschwelle (Basis ",
+  ") situa-se abaixo da produção estimada — Índice de Viabilidade da Produtividade positivo (+":
+    ") liegt unter der geschätzten Produktion — positiver Produktivitäts-Wirtschaftlichkeitsindex (+",
+  " kg/ciclo), sinal favorável.": " kg/Zyklus), ein günstiges Zeichen.",
+  ") situa-se acima da produção estimada — Índice de Viabilidade da Produtividade negativo (":
+    ") liegt über der geschätzten Produktion — negativer Produktivitäts-Wirtschaftlichkeitsindex (",
+  " kg/ciclo): a produção não cobre o custo adotado como base do fluxo.":
+    " kg/Zyklus): Die Produktion deckt die als Basis des Zahlungsstroms gewählten Kosten nicht.",
+  "Pronaf — custeio agropecuário": "Pronaf — landwirtschaftliche Betriebsmittelfinanzierung",
+  "Pronamp — custeio": "Pronamp — Betriebsmittelfinanzierung",
+  "Custeio agropecuário — recursos controlados": "Landwirtschaftliche Betriebsmittel — gebundene Mittel",
+  "Fundos constitucionais (FCO/FNO/FNE) — custeio": "Verfassungsfonds (FCO/FNO/FNE) — Betriebsmittel",
+  "Capital de giro — recursos livres": "Betriebskapital — freie Mittel",
+  "Outro / não especificado": "Sonstige / nicht spezifiziert",
+  "Aquisição da área": "Grunderwerb",
+  "Construção civil": "Bauwerke",
+  Armazenagem: "Lagerung",
+  "Infraestrutura elétrica": "Elektroinfrastruktur",
+  "Infraestrutura hidráulica": "Wasserinfrastruktur",
+  Equipamentos: "Ausrüstung",
+  Administrativo: "Verwaltung",
+  "Único povoamento": "Einmaliger Besatz",
+  "Povoamento semanal": "Wöchentlicher Besatz",
+  "Povoamento quinzenal": "Vierzehntägiger Besatz",
+  "Povoamento mensal": "Monatlicher Besatz",
+  "Povoamento bimestral": "Zweimonatlicher Besatz",
+  "Povoamento trimestral": "Vierteljährlicher Besatz",
+  "Povoamento semestral": "Halbjährlicher Besatz",
+  "Povoamento anual": "Jährlicher Besatz",
+  "caso-base calibrado": "kalibrierter Basisfall",
+  "parâmetros de literatura": "Literaturparameter",
+  "template — a calibrar": "Vorlage — zu kalibrieren",
+  Ração: "Futter",
+  Alevinos: "Setzlinge",
+  "Mão de obra": "Arbeitskosten",
+  "Outros diretos": "Sonstige direkte",
+  "Insumos adicionais": "Zusätzliche Betriebsmittel",
+  "Encargos sociais": "Lohnnebenkosten",
+  "Encargos financeiros": "Finanzierungskosten",
+  "Deprec. equipamentos": "Abschr. Ausrüstung",
+  "Deprec. constr. civil": "Abschr. Bauwerke",
+  "Remuneração do empregador": "Unternehmerlohn",
+  Amortização: "Amortisation",
+  "Custo de oportunidade da área": "Opportunitätskosten der Fläche",
+  "Fator de conversão alimentar (FCA)": "Futterverwertungsrate (FCR)",
+  "Mortalidade (%)": "Mortalität (%)",
+  Densidade: "Besatzdichte",
+  "Preço de venda (US$/kg)": "Verkaufspreis (US$/kg)",
+  "Preço da ração primária (US$/kg)": "Preis des Hauptfutters (US$/kg)",
+  "Nº de funcionários fixos": "Zahl der Festangestellten",
+  VPL: "NPV",
+  "VPL — Valor Presente Líquido": "NPV — Kapitalwert",
+  VPLa: "ANPV",
+  "VPLa — VPL anualizado": "ANPV — Annuisierter Kapitalwert",
+  TIR: "IRR",
+  "TIR — Taxa Interna de Retorno": "IRR — Interner Zinsfuß",
+  TIRm: "MIRR",
+  "TIRm — TIR modificada": "MIRR — Modifizierter interner Zinsfuß",
+  RBC: "BCR",
+  "RBC — Razão benefício-custo": "BCR — Nutzen-Kosten-Verhältnis",
+  Payback: "Amortisationsdauer",
+  "Payback descontado": "Diskontierte Amortisationsdauer",
+  LO: "BG",
+  "LO — Lucro operacional (RB − COT)": "BG — Betriebsgewinn (BE − GBK)",
+  EBITDA: "EBITDA",
+  anos: "Jahre",
+  Produção: "Produktion",
+  Receita: "Erlös",
+  "COE — Custo Operacional Efetivo": "EBK — Effektive Betriebskosten",
+  "COT — Custo Operacional Total": "GBK — Gesamte Betriebskosten",
+  "CTP — Custo Total da Produção": "GPK — Gesamte Produktionskosten",
+  Rentabilidade: "Rentabilität",
+  "Indicadores financeiros": "Finanzkennzahlen",
+  "Nivelamento e viabilidade": "Gewinnschwelle und Wirtschaftlichkeit",
+  "Produção estimada / ciclo": "Geschätzte Produktion / Zyklus",
+  "Produção estimada / ano": "Geschätzte Produktion / Jahr",
+  "Receita bruta / ciclo": "Bruttoerlös / Zyklus",
+  "Receita bruta / ano": "Bruttoerlös / Jahr",
+  "COE / unidade produzida": "EBK / erzeugte Einheit",
+  "COE / ciclo": "EBK / Zyklus",
+  "COE / ano": "EBK / Jahr",
+  "COT / unidade produzida": "GBK / erzeugte Einheit",
+  "COT / ciclo": "GBK / Zyklus",
+  "COT / ano": "GBK / Jahr",
+  "CTP / unidade produzida": "GPK / erzeugte Einheit",
+  "CTP / ciclo": "GPK / Zyklus",
+  "CTP / ano": "GPK / Jahr",
+  "Lucro operacional / unidade": "Betriebsgewinn / Einheit",
+  "do preço": "des Preises",
+  "Lucro operacional / ciclo": "Betriebsgewinn / Zyklus",
+  "da RB": "des BE",
+  "Margem bruta sobre o COE": "Bruttomarge auf die EBK",
+  "Margem bruta sobre o COT": "Bruttomarge auf die GBK",
+  "Margem bruta sobre o CTP": "Bruttomarge auf die GPK",
+  "Índice de lucratividade (IL)": "Rentabilitätsindex (RI)",
+  "margem ": "Marge ",
+  "Taxa Interna de Retorno": "Interner Zinsfuß",
+  "TIR modificada": "Modifizierter interner Zinsfuß",
+  "VPL abaixo da TMA": "NPV unter der MAR",
+  "VPLa abaixo da TMA": "ANPV unter der MAR",
+  "VPL na TMA": "NPV bei der MAR",
+  "VPLa na TMA": "ANPV bei der MAR",
+  "VPL acima da TMA": "NPV über der MAR",
+  "VPLa acima da TMA": "ANPV über der MAR",
+  "Ponto de nivelamento (COE) / ciclo": "Gewinnschwelle (EBK) / Zyklus",
+  "Ponto de nivelamento (COE) / ano": "Gewinnschwelle (EBK) / Jahr",
+  "Ponto de nivelamento (COT) / ciclo": "Gewinnschwelle (GBK) / Zyklus",
+  "Ponto de nivelamento (COT) / ano": "Gewinnschwelle (GBK) / Jahr",
+  "Ponto de nivelamento (CTP) / ciclo": "Gewinnschwelle (GPK) / Zyklus",
+  "Ponto de nivelamento (CTP) / ano": "Gewinnschwelle (GPK) / Jahr",
+  "Índice de viab. da produtividade / ciclo": "Produktivitäts-Wirtschaftlichkeitsindex / Zyklus",
+  "IVP relativo / ciclo": "Relativer PVI / Zyklus",
+  "Índice de viab. da produtividade / ano": "Produktivitäts-Wirtschaftlichkeitsindex / Jahr",
+  Sistema: "System",
+  Zootécnico: "Zootechnik",
+  Investimentos: "Investitionen",
+  Custos: "Kosten",
+  Resultados: "Ergebnisse",
+  Comparar: "Vergleichen",
+  "câmbio de referência (abr/2018)": "Referenzkurs (Apr. 2018)",
+  "consultando o BCB…": "BCB wird abgefragt…",
+  "Plataforma de avaliação da viabilidade econômico-financeira de projetos aquícolas":
+    "Plattform zur Bewertung der wirtschaftlichen Tragfähigkeit von Aquakulturprojekten",
+  "Restaurar base": "Zurücksetzen",
+  "Data de conversão do dólar": "Datum des Dollarkurses",
+  "Buscar (BCB)": "Abrufen (BCB)",
+  "Notação de unidades": "Einheitenschreibweise",
+  "Consulta bloqueada pelo navegador — informe a cotação manualmente na aba Sistema. No produto real a busca roda no servidor.":
+    "Abfrage vom Browser blockiert — geben Sie den Kurs im Reiter System manuell ein. Im Produktivbetrieb läuft die Abfrage serverseitig.",
+  "Fonte: ": "Quelle: ",
+  "Emitir relatório": "Bericht erstellen",
+  "Equipe técnica": "Fachteam",
+  "suporte e feedback": "Support und Rückmeldung",
+  "Privacidade (LGPD): esta plataforma segue os princípios de proteção de dados da Lei 13.709/2018. Os dados inseridos permanecem no seu navegador; nada é enviado a servidores nesta versão. Você pode limpar tudo em ‘Restaurar base’.":
+    "Datenschutz (brasilianisches LGPD): Diese Plattform folgt den Datenschutzgrundsätzen des Gesetzes 13.709/2018. Die eingegebenen Daten bleiben in Ihrem Browser; in dieser Version wird nichts an Server gesendet. Mit ‚Zurücksetzen‘ können Sie alles löschen.",
+  "Tradução deste idioma em andamento (exibindo PT-BR).":
+    "Die Übersetzung dieser Sprache ist in Arbeit (Anzeige auf Englisch).",
+  "Sistema de produção": "Produktionssystem",
+  "Escolha o sistema a avaliar. Cada sistema define a base de estocagem e o conjunto típico de investimentos e custos.":
+    "Wählen Sie das zu bewertende System. Jedes System legt die Besatzbasis sowie den typischen Satz an Investitionen und Kosten fest.",
+  base: "Basis",
+  "Classificação e dimensionamento": "Einordnung und Dimensionierung",
+  "Tipo de produção": "Produktionsart",
+  "Fase de cultivo": "Aufzuchtphase",
+  "Número de": "Anzahl der",
+  unidades: "Einheiten",
+  "Área por unidade (ha)": "Fläche je Einheit (ha)",
+  peixes: "Fische",
+  "Volume/unidade (m³)": "Volumen/Einheit (m³)",
+  "Base de estocagem total": "Gesamte Besatzbasis",
+  "Parâmetros financeiros": "Finanzparameter",
+  "Horizonte (anos)": "Zeithorizont (Jahre)",
+  "Câmbio (R$/US$)": "Wechselkurs (R$/US$)",
+  "Reinvest./anualização": "Reinvest./Annuisierung",
+  FCA: "FCR",
+  "Duração do ciclo": "Zykluslänge",
+  " dias": " Tage",
+  "Peso de abate": "Erntegewicht",
+  Mortalidade: "Mortalität",
+  "Premissas de produção": "Produktionsannahmen",
+  "Espécie (referência zootécnica)": "Art (zootechnische Referenz)",
+  "Escalonamento da produção": "Produktionsstaffelung",
+  "Peso inicial (kg)": "Anfangsgewicht (kg)",
+  "Peso final (kg)": "Endgewicht (kg)",
+  "Duração do ciclo (dias)": "Zyklusdauer (Tage)",
+  "Parâmetros dentro das faixas típicas de": "Parameter innerhalb der typischen Spannen für",
+  "Fora da faixa típica de": "Außerhalb der typischen Spanne für",
+  típico: "typisch",
+  Referência: "Referenz",
+  "Ciclos/ano = 365 ÷ dias do ciclo (valor fracionado), inclusive no povoamento único — a mesma unidade pode repetir o ciclo ao longo do ano. Produção, receita e custos variáveis (ração, alevinos) escalam com os ciclos; mão de obra, encargos e depreciação são anuais. A relação crescimento × tempo (TGC/SGR) refina esse cálculo no próximo pacote.":
+    "Zyklen/Jahr = 365 ÷ Zyklustage (auch gebrochen), einschließlich beim einmaligen Besatz — dieselbe Einheit kann den Zyklus im Laufe des Jahres wiederholen. Produktion, Erlös und variable Kosten (Futter, Setzlinge) skalieren mit den Zyklen; Arbeitskosten, Lohnnebenkosten und Abschreibung sind jährlich. Der Zusammenhang Wachstum × Zeit (TGC/SGR) verfeinert diese Berechnung im nächsten Paket.",
+  "Resultados derivados": "Abgeleitete Ergebnisse",
+  "Ciclos por ano (calculado)": "Zyklen pro Jahr (berechnet)",
+  "Nº inicial de peixes": "Anfangsbestand (Fische)",
+  Sobrevivência: "Überlebensrate",
+  "Nº final de peixes": "Endbestand (Fische)",
+  "Produção anual": "Jahresproduktion",
+  "Ração consumida": "Futterverbrauch",
+  ano: "Jahr",
+  Produtividade: "Produktivität",
+  "Programa alimentar (rações do ciclo)": "Fütterungsprogramm (Futter des Zyklus)",
+  "(médio)": "(Durchschnitt)",
+  Preço: "Preis",
+  Unidade: "Einheit",
+  "Uso no ciclo": "Anteil im Zyklus",
+  Fareladas: "Mehlfutter",
+  Granuladas: "Pelletfutter",
+  "por kg": "je kg",
+  "saca 25 kg": "Sack 25 kg",
+  "Adicionar ração": "Futter hinzufügen",
+  "Preço médio ponderado": "Gewichteter Durchschnittspreis",
+  "custo de ração": "Futterkosten",
+  "Informe o preço por kg ou por saca de 25 kg — a plataforma padroniza tudo em US$/kg. ‘Uso no ciclo’ é a participação de cada ração no consumo total (ponderação). O custo total decorre do FCA e da produção. Muitas produções usam mais de uma ração ao longo do ciclo; adicione quantas forem necessárias.":
+    "Geben Sie den Preis je kg oder je 25-kg-Sack an — die Plattform rechnet alles einheitlich in US$/kg um. ‚Anteil im Zyklus‘ ist der Anteil jedes Futters am Gesamtverbrauch (Gewichtung). Die Gesamtkosten ergeben sich aus FCR und Produktion. Viele Betriebe setzen im Zyklus mehr als ein Futter ein; fügen Sie so viele hinzu, wie nötig.",
+  "Investimento inicial": "Anfangsinvestition",
+  Item: "Position",
+  "un.": "Einh.",
+  Valor: "Wert",
+  Vida: "Nutzungsdauer",
+  "Deprec.": "Abschr.",
+  "multiplicar pelo nº de unidades": "mit der Zahl der Einheiten multiplizieren",
+  "Pró-labore do analista": "Unternehmerlohn des Analysten",
+  "Adicionar em:": "Hinzufügen zu:",
+  "Novo item": "Neue Position",
+  "Incluir pró-labore do analista": "Unternehmerlohn des Analysten einbeziehen",
+  Total: "Gesamt",
+  "deprec. equip.": "Abschr. Ausrüstung",
+  "deprec. civil": "Abschr. Bauwerke",
+  "‘un.’ multiplica o valor pelo número de unidades de produção. Gradiente na coluna %: verde = menor participação, vermelho = maior.":
+    "‚Einh.‘ multipliziert den Wert mit der Zahl der Produktionseinheiten. Farbverlauf in der Spalte %: grün = geringster Anteil, rot = größter.",
+  "Financiamento (crédito rural)": "Finanzierung (Agrarkredit)",
+  "sem financiamento": "ohne Finanzierung",
+  "Incluir financiamento do investimento": "Investitionsfinanzierung einbeziehen",
+  "% financiado do investimento": "% der Investition finanziert",
+  "Taxa de juros (a.a.)": "Zinssatz (p. a.)",
+  "Carência (anos)": "Tilgungsfreie Zeit (Jahre)",
+  "Prazo de amortização (anos)": "Tilgungsdauer (Jahre)",
+  "Sistema de amortização": "Tilgungsverfahren",
+  "amortização constante": "konstante Tilgung",
+  "parcela constante": "konstante Rate (Annuität)",
+  "Valor financiado": "Kreditbetrag",
+  "Capital próprio (ano 0)": "Eigenkapital (Jahr 0)",
+  "VPL do capital próprio": "NPV des Eigenkapitals",
+  "TIR do capital próprio": "IRR des Eigenkapitals",
+  "DSCR (mín. · médio)": "DSCR (min. · Durchschnitt)",
+  "Durante a carência paga-se só juros. DSCR = fluxo do projeto ÷ serviço da dívida; bancos costumam exigir DSCR ≥ 1,2–1,3.":
+    "Während der tilgungsfreien Zeit werden nur Zinsen gezahlt. DSCR = Projekt-Zahlungsstrom ÷ Kapitaldienst; Banken verlangen üblicherweise einen DSCR ≥ 1,2–1,3.",
+  Insumos: "Betriebsmittel",
+  "Preço do alevino": "Setzlingspreis",
+  "Preço médio da ração": "Durchschnittlicher Futterpreis",
+  "edite no Zootécnico": "im Reiter Zootechnik bearbeiten",
+  "Custo de alevinos": "Setzlingskosten",
+  "Custo de ração": "Futterkosten",
+  Insumo: "Betriebsmittel",
+  "Novo insumo": "Neues Betriebsmittel",
+  "Adicionar insumo": "Betriebsmittel hinzufügen",
+  "nome · unidade · custo no ciclo": "Name · Einheit · Kosten je Zyklus",
+  "Total de insumos adicionais": "Summe zusätzlicher Betriebsmittel",
+  "Contrato fixo": "Festanstellung",
+  "Nº fixos": "Anz. fest",
+  "Salário/mês": "Gehalt/Monat",
+  "Encargos sociais (CLT)": "Lohnnebenkosten (CLT)",
+  Temporário: "Saisonkräfte",
+  "Nº temp.": "Anz. temp.",
+  "Custo/período": "Kosten/Periode",
+  "Nº períodos": "Anz. Perioden",
+  "Outros custos operacionais": "Sonstige Betriebskosten",
+  "Novo custo": "Neue Kostenposition",
+  "Adicionar custo": "Kostenposition hinzufügen",
+  "% sobre o COE": "% der EBK",
+  "Regime de posse da área/instalação": "Besitzverhältnis der Fläche/Anlage",
+  Regime: "Besitzform",
+  Própria: "Eigentum",
+  Alugada: "Gemietet",
+  Arrendada: "Gepachtet",
+  "Aluguel/arrendamento": "Miete/Pacht",
+  "Área própria: entra como custo de oportunidade no CTP. Alugada/arrendada: entra como custo operacional (COE).":
+    "Eigene Fläche: geht als Opportunitätskosten in die GPK ein. Gemietet/gepachtet: geht als Betriebskosten (EBK) ein.",
+  "Estrutura de custos (COE → COT → CTP)": "Kostenstruktur (EBK → GBK → GPK)",
+  "Custo Operacional Efetivo — desembolsos do ciclo produtivo":
+    "Effektive Betriebskosten — Auszahlungen des Produktionszyklus",
+  "+ Encargos sociais (CLT)": "+ Lohnnebenkosten (CLT)",
+  "+ Encargos financeiros (custeio)": "+ Finanzierungskosten (Betriebsmittel)",
+  "+ Depreciação dos equipamentos": "+ Abschreibung der Ausrüstung",
+  "Custo Operacional Total": "Gesamte Betriebskosten",
+  "+ Depreciação da construção civil": "+ Abschreibung der Bauwerke",
+  "+ Remuneração do empregador (opcional)": "+ Unternehmerlohn (optional)",
+  "+ Amortização do investimento (opcional)": "+ Amortisation der Investition (optional)",
+  "+ Custo de oportunidade da área": "+ Opportunitätskosten der Fläche",
+  "aluguel/arrendamento (já no COE)": "Miete/Pacht (bereits in den EBK)",
+  "Custo Total da Produção": "Gesamte Produktionskosten",
+  "Base do fluxo de caixa": "Basis des Zahlungsstroms",
+  "Custo Operacional Total (padrão)": "Gesamte Betriebskosten (Standard)",
+  "Base de cálculo por ciclo produtivo. O fluxo de caixa anual usa (Receita − base selecionada) × ":
+    "Berechnungsbasis je Produktionszyklus. Der jährliche Zahlungsstrom verwendet (Erlös − gewählte Basis) × ",
+  " ciclos/ano. Sem seleção do analista, a plataforma adota o COT como padrão. A base escolhida também define o ponto de nivelamento de referência do IVP.":
+    " Zyklen/Jahr. Ohne Auswahl des Analysten verwendet die Plattform standardmäßig die GBK. Die gewählte Basis legt zugleich die Referenz-Gewinnschwelle des PVI fest.",
+  "Financiamento do custeio (capital de giro)": "Betriebsmittelfinanzierung (Umlaufkapital)",
+  " por ciclo": " je Zyklus",
+  "O projeto necessita de financiamento para o custeio da produção":
+    "Das Projekt benötigt eine Finanzierung der laufenden Produktionskosten",
+  "Programa / linha de crédito": "Programm / Kreditlinie",
+  "Forma de informar o encargo": "Art der Angabe des Zinsaufwands",
+  "Taxa efetiva por ciclo (direta)": "Effektivsatz je Zyklus (direkt)",
+  "Taxa anual + carência (calculada)": "Jahressatz + tilgungsfreie Zeit (berechnet)",
+  "% do custeio financiado": "% der finanzierten Betriebsmittel",
+  "Taxa efetiva sobre o custeio (por ciclo)": "Effektivsatz auf die Betriebsmittel (je Zyklus)",
+  "Carência após a colheita (dias)": "Tilgungsfreie Zeit nach der Ernte (Tage)",
+  "Prazo de pagamento (meses)": "Rückzahlungsfrist (Monate)",
+  "Custeio financiado (por ciclo)": "Finanzierte Betriebsmittel (je Zyklus)",
+  "Exposição (ciclo + carência)": "Laufzeit (Zyklus + tilgungsfreie Zeit)",
+  " ano": " Jahr",
+  "Taxa efetiva sobre o custeio": "Effektivsatz auf die Betriebsmittel",
+  "Encargos financeiros (por ciclo)": "Finanzierungskosten (je Zyklus)",
+  "Encargos financeiros (por ano)": "Finanzierungskosten (je Jahr)",
+  "O encargo é rateado por item na proporção do custeio financiado (valor do item × % financiado × taxa efetiva) e compõe o COT. As taxas variam por programa, safra e enquadramento: informe a taxa vigente (fonte: Manual de Crédito Rural — MCR/Bacen).":
+    "Der Zinsaufwand wird je Position anteilig zum finanzierten Betriebsmittelbedarf umgelegt (Positionswert × % finanziert × Effektivsatz) und geht in die GBK ein. Die Sätze variieren je nach Programm, Erntejahr und Einstufung: Geben Sie den geltenden Satz an (Quelle: Handbuch für Agrarkredite — MCR/Bacen).",
+  "Custeio bancado com recursos próprios: não há encargos financeiros, e a coluna correspondente é omitida do relatório.":
+    "Betriebsmittel aus Eigenmitteln finanziert: Es fallen keine Finanzierungskosten an, und die entsprechende Spalte entfällt im Bericht.",
+  "Preço de venda": "Verkaufspreis",
+  "Preço do produto": "Produktpreis",
+  "Receita bruta anual": "Jährlicher Bruttoerlös",
+  "Variação para sensibilidade (±%)": "Schwankungsbreite für die Sensitivität (±%)",
+  "Amplitude de variação, para cima e para baixo, aplicada nos cenários de sensibilidade do relatório (TIR e TIRm).":
+    "Schwankungsbreite nach oben und unten, angewendet in den Sensitivitätsszenarien des Berichts (IRR und MIRR).",
+  "Preço de comercialização (±%)": "Verkaufspreis (±%)",
+  "Preço da ração (±%)": "Futterpreis (±%)",
+  "Rampa de produção (primeiros anos)": "Produktionsanlauf (erste Jahre)",
+  ativa: "aktiv",
+  desativada: "deaktiviert",
+  "Aplicar rampa (produção parcial nos primeiros anos)": "Anlauf anwenden (Teilproduktion in den ersten Jahren)",
+  Ano: "Jahr",
+  "Fração da produção plena em cada ano inicial; anos além da lista assumem 100%. Escala receita e custos variáveis; os custos fixos permanecem integrais.":
+    "Anteil der vollen Produktion in jedem Anfangsjahr; Jahre über die Liste hinaus werden mit 100 % angesetzt. Skaliert Erlös und variable Kosten; die Fixkosten bleiben vollständig.",
+  "Preço da ração": "Futterpreis",
+  "Painel de resultados": "Ergebnisübersicht",
+  "✓ Projeto viável na TMA": "✓ Projekt bei der MAR tragfähig",
+  "△ Atenção: abaixo da TMA": "△ Achtung: unter der MAR",
+  "Resultado líquido / ano": "Nettoergebnis / Jahr",
+  Indicadores: "Kennzahlen",
+  selecionados: "ausgewählt",
+  "Fechar seleção": "Auswahl schließen",
+  "Selecionar indicadores": "Kennzahlen auswählen",
+  "Marcar todos": "Alle auswählen",
+  Limpar: "Leeren",
+  "Nenhum indicador selecionado. Use ‘Selecionar indicadores’.":
+    "Keine Kennzahl ausgewählt. Nutzen Sie ‚Kennzahlen auswählen‘.",
+  "Taxa Mínima de Atratividade (TMA)": "Mindestrendite (MAR)",
+  "Fonte da taxa oficial": "Quelle des Leitzinses",
+  "Taxa oficial": "Leitzins",
+  "Prêmio de risco (EMBI+)": "Risikoprämie (EMBI+)",
+  "Variação ± da faixa": "Bandbreite ±",
+  "TMA = taxa oficial + prêmio de risco": "MAR = Leitzins + Risikoprämie",
+  "VPL e VPLa em torno da TMA": "NPV und ANPV um die MAR",
+  "Taxa de desconto": "Kalkulationszinssatz",
+  "TMA − Δ": "MAR − Δ",
+  TMA: "MAR",
+  "TMA + Δ": "MAR + Δ",
+  "A TMA é o valor central; Δ é a variação escolhida na aba Sistema. Taxa menor ⇒ VPL maior.":
+    "Die MAR ist der zentrale Wert; Δ ist die im Reiter System gewählte Schwankung. Niedrigerer Satz ⇒ höherer NPV.",
+  "TIR e TIRm × TMA": "IRR und MIRR × MAR",
+  "Verde: taxa acima da TMA (projeto atrativo). Vermelho: abaixo.":
+    "Grün: Satz über der MAR (attraktives Projekt). Rot: darunter.",
+  "Fluxo de caixa e saldo acumulado": "Zahlungsstrom und kumulierter Saldo",
+  "Fluxo do ano": "Jahresfluss",
+  Acumulado: "Kumuliert",
+  "Ano ": "Jahr ",
+  "Composição do custo (COE)": "Kostenzusammensetzung (EBK)",
+  "Composição do custo (COT)": "Kostenzusammensetzung (GBK)",
+  "Composição do custo (CTP)": "Kostenzusammensetzung (GPK)",
+  "Análise de risco": "Risikoanalyse",
+  "valor base": "Basiswert",
+  "Cada variável é movida sozinha, para cima e para baixo, dentro da amplitude definida abaixo — as demais permanecem no valor base. A barra mostra o intervalo em que o indicador fica, e a lista é ordenada da variável mais influente para a menos influente. A simulação sorteia todas as variáveis ao mesmo tempo (distribuição triangular).":
+    "Jede Variable wird einzeln nach oben und unten innerhalb der unten festgelegten Bandbreite bewegt — die übrigen bleiben auf dem Basiswert. Der Balken zeigt das Intervall, in dem die Kennzahl liegt, und die Liste ist von der einflussreichsten zur am wenigsten einflussreichen Variablen geordnet. Die Simulation zieht alle Variablen gleichzeitig (Dreiecksverteilung).",
+  "Amplitude de variação (definida pelo analista)": "Schwankungsbreite (vom Analysten festgelegt)",
+  "Preço de venda (±%)": "Verkaufspreis (±%)",
+  "FCA (±%)": "FCR (±%)",
+  "Mortalidade (± pontos %)": "Mortalität (± Prozentpunkte)",
+  "Sensibilidade por variável — impacto no ": "Sensitivität je Variable — Wirkung auf ",
+  "Linha dourada = valor base": "Goldene Linie = Basiswert",
+  "Quanto mais larga a barra, mais o indicador depende daquela variável.":
+    "Je breiter der Balken, desto stärker hängt die Kennzahl von dieser Variablen ab.",
+  "Simulação de Monte Carlo (800 cenários)": "Monte-Carlo-Simulation (800 Szenarien)",
+  "Rodar simulação": "Simulation starten",
+  "Clique em “Rodar simulação” para estimar a probabilidade de o indicador atingir o limiar de referência.":
+    "Klicken Sie auf „Simulation starten“, um die Wahrscheinlichkeit zu schätzen, dass die Kennzahl den Referenzschwellenwert erreicht.",
+  médio: "Mittelwert",
+  cenários: "Szenarien",
+  "Sensibilidade por níveis": "Sensitivität nach Stufen",
+  níveis: "Stufen",
+  "Recalcula o indicador escolhido para cada nível da variável, mantendo o restante do projeto constante. Edite os níveis à direita.":
+    "Berechnet die gewählte Kennzahl für jede Stufe der Variablen neu, während der Rest des Projekts konstant bleibt. Bearbeiten Sie die Stufen rechts.",
+  "Nível: ": "Stufe: ",
+  "limiar ": "Schwelle ",
+  "Base bibliográfica": "Literaturbasis",
+  referências: "Quellen",
+  "Referências que embasam os parâmetros e servem de base para novas análises. Constarão no relatório emitido pela plataforma.":
+    "Quellen, die die Parameter stützen und als Grundlage für neue Analysen dienen. Sie erscheinen im Bericht der Plattform.",
+  "Autor(es)": "Autor(en)",
+  Título: "Titel",
+  Fonte: "Quelle",
+  "Adicionar referência": "Quelle hinzufügen",
+  "Relatório de Viabilidade": "Wirtschaftlichkeitsbericht",
+  Relatório: "Bericht",
+  "Nome do analista": "Name des Analysten",
+  "Na caixa de impressão, escolha “Salvar como PDF” (destino).":
+    "Wählen Sie im Druckdialog „Als PDF speichern“ (Ziel).",
+  Referências: "Quellenverzeichnis",
+  "Baixar PDF": "PDF herunterladen",
+  Fechar: "Schließen",
+  "Base bibliográfica (aparece na seção 7 do relatório)": "Literaturbasis (erscheint in Abschnitt 7 des Berichts)",
+  Autor: "Autor",
+  "Relatório de Avaliação de Viabilidade Econômico-Financeira":
+    "Bericht zur wirtschaftlich-finanziellen Tragfähigkeitsbewertung",
+  Analista: "Analyst",
+  "Data da elaboração": "Erstellungsdatum",
+  Plataforma: "Plattform",
+  "Identificação do projeto": "Projektangaben",
+  "Base de estocagem": "Besatzbasis",
+  "Horizonte de análise": "Analysehorizont",
+  "Câmbio de referência": "Referenzwechselkurs",
+  "Premissas zootécnicas": "Zootechnische Annahmen",
+  Escalonamento: "Staffelung",
+  dias: "Tage",
+  "Ciclos por ano": "Zyklen pro Jahr",
+  "Peso inicial → final": "Anfangs- → Endgewicht",
+  Investimento: "Investition",
+  "Custos de produção": "Produktionskosten",
+  Componente: "Komponente",
+  "Valor/ano": "Wert/Jahr",
+  "Custo Operacional Efetivo": "Effektive Betriebskosten",
+  "O projeto apresenta VPL de ": "Das Projekt weist einen NPV von ",
+  " e TIR de ": " und einen IRR von ",
+  ", para um horizonte de ": " auf, bei einem Zeithorizont von ",
+  " anos e TMA de ": " Jahren und einer MAR von ",
+  "O payback ocorre em ": "Die Amortisation erfolgt nach ",
+  " anos": " Jahren",
+  ". O resultado líquido anual é ": ". Das jährliche Nettoergebnis beträgt ",
+  ", com margens brutas de ": ", mit Bruttomargen von ",
+  "sobre o COE, ": "auf die EBK, ",
+  "sobre o COT e ": "auf die GBK und ",
+  "sobre o CTP": "auf die GPK",
+  ". O ponto de nivelamento na base adotada no fluxo de caixa (":
+    ". Die Gewinnschwelle auf der im Zahlungsstrom verwendeten Basis (",
+  ") é de ": ") liegt bei ",
+  "Leitura de viabilidade: ": "Bewertung der Tragfähigkeit: ",
+  "nos parâmetros informados, o projeto é economicamente viável — o VPL é positivo e a TIR supera a TMA.":
+    "unter den angegebenen Annahmen ist das Projekt wirtschaftlich tragfähig — der NPV ist positiv und der IRR übertrifft die MAR.",
+  "nos parâmetros informados, o projeto não alcança a viabilidade na TMA adotada — o VPL é negativo e/ou a TIR fica abaixo da TMA.":
+    "unter den angegebenen Annahmen erreicht das Projekt bei der gewählten MAR keine Tragfähigkeit — der NPV ist negativ und/oder der IRR liegt unter der MAR.",
+  Financeiro: "Finanziell",
+  Econômico: "Wirtschaftlich",
+  "Receita bruta": "Bruttoerlös",
+  "Resultado (RB−CTP)": "Ergebnis (BE−GPK)",
+  "Margem bruta s/ COE": "Bruttomarge auf EBK",
+  "Margem bruta s/ COT": "Bruttomarge auf GBK",
+  "Margem bruta s/ CTP": "Bruttomarge auf GPK",
+  "Índice de lucrat.": "Rentabilitätsindex",
+  "PN/ano s/ COE": "GS/Jahr auf EBK",
+  "PN/ano s/ COT": "GS/Jahr auf GBK",
+  "PN/ano s/ CTP": "GS/Jahr auf GPK",
+  "Indicadores selecionados": "Ausgewählte Kennzahlen",
+  "Interpretação do Índice de Viabilidade da Produtividade (IVP): ":
+    "Auslegung des Produktivitäts-Wirtschaftlichkeitsindex (PVI): ",
+  "no índice absoluto (PE − PN), valores positivos indicam o ponto de nivelamento abaixo da produção estimada — a produção cobre o custo total com folga (favorável); valores negativos indicam o ponto de nivelamento acima da produção estimada — a produção é insuficiente para cobrir o custo total. No índice relativo (PN/PE), valores abaixo de 1 são favoráveis.":
+    "im absoluten Index (GP − GS) bedeuten positive Werte, dass die Gewinnschwelle unter der geschätzten Produktion liegt — die Produktion deckt die Gesamtkosten mit Spielraum (günstig); negative Werte bedeuten, dass die Gewinnschwelle über der geschätzten Produktion liegt — die Produktion reicht nicht aus, um die Gesamtkosten zu decken. Im relativen Index (GS/GP) sind Werte unter 1 günstig.",
+  "Metodologia e validação": "Methodik und Validierung",
+  "Os indicadores seguem o fluxo de caixa descontado (VPL, VPLa, TIR, TIRm, RBC e payback) e os índices econômicos de rentabilidade (margem bruta, índice de lucratividade, ponto de nivelamento e índice de viabilidade da produtividade). A margem bruta é medida sobre o custo — MB = (RB − custo) ÷ custo × 100 — e é apresentada nos três níveis (COE, COT e CTP), assim como o ponto de nivelamento (PN = custo ÷ preço). O índice de lucratividade é medido sobre a receita: IL = LO ÷ RB × 100, com LO = RB − COT. A base de cálculo do COE, COT e CTP é o ciclo produtivo; o fluxo de caixa anual multiplica o custo do ciclo pelo número de ciclos por ano, tomando como base o custo selecionado pelo analista (COT ou CTP; padrão COT). O motor de cálculo da plataforma foi desenvolvido e aferido tendo como modelo de referência Castilho-Barros et al. (2020), reproduzindo os indicadores publicados para o cenário-base com diferença inferior a 0,2%. As demais referências da base bibliográfica embasam parâmetros e servem de balizadores para a interpretação dos resultados pelo analista.":
+    "Die Kennzahlen folgen der diskontierten Zahlungsstromrechnung (NPV, ANPV, IRR, MIRR, BCR und Amortisationsdauer) sowie den wirtschaftlichen Rentabilitätsindizes (Bruttomarge, Rentabilitätsindex, Gewinnschwelle und Produktivitäts-Wirtschaftlichkeitsindex). Die Bruttomarge wird auf die Kosten bezogen — BM = (BE − Kosten) ÷ Kosten × 100 — und auf allen drei Ebenen ausgewiesen (EBK, GBK und GPK), ebenso die Gewinnschwelle (GS = Kosten ÷ Preis). Der Rentabilitätsindex wird auf den Erlös bezogen: RI = BG ÷ BE × 100, mit BG = BE − GBK. Berechnungsbasis von EBK, GBK und GPK ist der Produktionszyklus; der jährliche Zahlungsstrom multipliziert die Kosten des Zyklus mit der Zahl der Zyklen pro Jahr und legt dabei die vom Analysten gewählten Kosten zugrunde (GBK oder GPK; Standard GBK). Der Rechenkern der Plattform wurde anhand von Castilho-Barros et al. (2020) als Referenzmodell entwickelt und geprüft und gibt die veröffentlichten Kennzahlen für das Basisszenario mit einer Abweichung von unter 0,2 % wieder. Die übrigen Quellen der Literaturbasis stützen die Parameter und dienen dem Analysten als Orientierung bei der Auslegung der Ergebnisse.",
+  "Nenhuma referência cadastrada.": "Keine Quelle erfasst.",
+  "Documento gerado pela plataforma AquaValis v": "Dokument erstellt mit der Plattform AquaValis v",
+  "valores em": "Werte in",
+  template: "Vorlage",
+  "Escala e estrutura": "Größe und Struktur",
+  "Investimento total": "Gesamtinvestition",
+  "Custo operacional total (COT/ano)": "Gesamte Betriebskosten (GBK/Jahr)",
+  "Receita bruta (RB/ano)": "Bruttoerlös (BE/Jahr)",
+  "Eficiência — independe da escala": "Effizienz — größenunabhängig",
+  "Custo médio": "Durchschnittskosten",
+  "Comparação de sistemas de produção": "Vergleich der Produktionssysteme",
+  "tilápia · casos-base": "Tilapia · Basisfälle",
+  "Compara os casos-base de viveiro escavado, tanque-rede e bioflocos para o mesmo produto (tilápia). Para ser justa, usa a mesma TMA, horizonte e câmbio e, opcionalmente, o mesmo preço de venda.":
+    "Vergleicht die Basisfälle von Erdteich, Netzgehege und Biofloc für dasselbe Produkt (Tilapia). Für einen fairen Vergleich werden dieselbe MAR, derselbe Zeithorizont und derselbe Wechselkurs sowie optional derselbe Verkaufspreis verwendet.",
+  "Harmonizar o preço de venda entre os sistemas": "Verkaufspreis über die Systeme angleichen",
+  "Preço de comparação": "Vergleichspreis",
+  "Cada sistema usa o preço do seu próprio caso-base.": "Jedes System verwendet den Preis seines eigenen Basisfalls.",
+  "★ indicadores independentes de escala — os mais confiáveis para comparar sistemas. Produção, investimento e VPL absolutos refletem a escala de cada caso-base, não apenas a eficiência do sistema. O bioflocos está em parâmetros de literatura (ainda não calibrado contra um estudo econômico de engorda) e é intensivo em energia e capital, o que eleva o custo por quilo.":
+    "★ größenunabhängige Kennzahlen — die verlässlichsten für den Systemvergleich. Absolute Produktion, Investition und NPV spiegeln die Größe des jeweiligen Basisfalls wider, nicht nur die Effizienz des Systems. Biofloc beruht auf Literaturparametern (noch nicht gegen eine ökonomische Mast-Studie kalibriert) und ist energie- und kapitalintensiv, was die Kosten je Kilogramm erhöht.",
+  "Indicadores de rentabilidade (%)": "Rentabilitätskennzahlen (%)",
+};
+
+const DE_X = { "anos|yrs": "J.", "anos|yr": "J.", "Duração do ciclo|Cycle duration": "Zyklusdauer", "un.|ea.": "St." };
+const tr = (pt, en) => {
+  const L = CURLANG || "pt-BR";
+  if (L.slice(0, 2) === "pt") return pt;
+  if (L === "de") {
+    const x = DE_X[pt + "|" + en];
+    if (x != null) return x;
+    const d = DE[pt];
+    return d != null ? d : en;
+  }
+  return L === "en-US" ? toUS(en) : en;
+};
+
+const LBL_EN = {
+  COT: "TOC",
+  CTP: "TPC",
+  "PTAX (venda) — Banco Central do Brasil · API Olinda": "PTAX (ask) — Central Bank of Brazil · Olinda API",
+  "Dólar comercial (venda) · série SGS 1 — Banco Central do Brasil":
+    "Commercial dollar (ask) · SGS series 1 — Central Bank of Brazil",
+  "SELIC (BCB)": "SELIC (BCB)",
+  "Séries Temporais (SGS/BCB)": "Time series (SGS/BCB)",
+  "Tesouro Direto": "Tesouro Direto (Treasury Direct)",
+  "Piscicultura de água doce": "Freshwater fish farming",
+  "Piscicultura marinha": "Marine fish farming",
+  Carcinicultura: "Shrimp farming",
+  Mitilicultura: "Mussel farming",
+  Pectinicultura: "Scallop farming",
+  Ostreicultura: "Oyster farming",
+  Algicultura: "Seaweed farming",
+  "Produção ornamental": "Ornamental production",
+  Reprodução: "Broodstock",
+  Larvicultura: "Larviculture",
+  Alevinagem: "Fingerling / nursery",
+  Recria: "Juvenile rearing",
+  Engorda: "Grow-out",
+  engorda: "grow-out",
+  "Viveiro escavado": "Earthen pond",
+  "Tanque-rede": "Net cage",
+  "Bioflocos (BFT)": "Biofloc (BFT)",
+  Aquaponia: "Aquaponics",
+  "Tanque elevado": "Raised tank",
+  "Caixa d'água": "Water tank",
+  Aquário: "Aquarium",
+  "Tilápia-do-nilo": "Nile tilapia",
+  Tambaqui: "Tambaqui",
+  Pacu: "Pacu",
+  "Tambacu (híbrido)": "Tambacu (hybrid)",
+  Pirarucu: "Pirarucu (arapaima)",
+  Matrinxã: "Matrinxã",
+  Pintado: "Pintado (spotted sorubim)",
+  Cachara: "Cachara (barred sorubim)",
+  Dourado: "Dourado (golden dorado)",
+  Lambari: "Lambari (tetra)",
+  Bijupirá: "Cobia",
+  "Camarão-branco-nativo": "Southern white shrimp",
+  "Camarão-da-malásia": "Giant river prawn",
+  Mexilhão: "Brown mussel",
+  Vieira: "Lion's paw scallop",
+  Viveiros: "Ponds",
+  "Tanques-rede": "Net cages",
+  "Tanques de bioflocos": "Biofloc tanks",
+  "Conjuntos de cultivo": "Culture units",
+  "Tanques elevados": "Raised tanks",
+  "Caixas d'água": "Water tanks",
+  Aquários: "Aquaria",
+  "Aquisição da área": "Land acquisition",
+  "Terraplenagem e construção dos viveiros": "Earthworks and pond construction",
+  "Aeradores e bombas": "Aerators and pumps",
+  "Equipamentos de despesca e apoio": "Harvesting and support equipment",
+  "Licenciamento ambiental": "Environmental licensing",
+  "Projeto e regularização (3%)": "Design and permitting (3%)",
+  "Tanque-rede com rede": "Net cage with netting",
+  "Flutuadores e ancoragem (poitas)": "Floats and mooring",
+  "Barco com motor": "Boat with engine",
+  "Tanques circulares revestidos": "Lined circular tanks",
+  "Sistema de aeração intensa (sopradores e difusores)": "Intensive aeration system (blowers and diffusers)",
+  "Bombeamento, backup de energia e monitoramento": "Pumping, power backup and monitoring",
+  "Equipamentos de apoio": "Support equipment",
+  "Tanques de cultivo": "Culture tanks",
+  "Bancadas hidropônicas (NFT)": "Hydroponic benches (NFT)",
+  "Bombas e filtração": "Pumps and filtration",
+  "Tanques elevados (fibra)": "Raised tanks (fibreglass)",
+  "Estrutura de suporte": "Support structure",
+  "Sistema hidráulico e aeração": "Plumbing and aeration system",
+  "Caixas d'água adaptadas": "Adapted water tanks",
+  "Sistema de aeração": "Aeration system",
+  "Sistema hidráulico": "Plumbing system",
+  "Aquários e tanques de vidro": "Aquaria and glass tanks",
+  "Filtração e aeração": "Filtration and aeration",
+  "Iluminação e climatização": "Lighting and climate control",
+  "Energia (bombeamento/aeração)": "Energy (pumping/aeration)",
+  "Fertilização e calagem": "Fertilisation and liming",
+  Manutenção: "Maintenance",
+  Sanidade: "Health management",
+  Administrativo: "Administrative",
+  "Combustível (barco)": "Fuel (boat)",
+  "Manutenção de redes": "Net maintenance",
+  "Sanidade e administrativo": "Health and administration",
+  "Energia (aeração contínua)": "Energy (continuous aeration)",
+  "Fonte de carbono (melaço)": "Carbon source (molasses)",
+  "Energia elétrica": "Electricity",
+  "Farelada 55% PB (larvas)": "Mash 55% CP (larvae)",
+  "Farelada 45% PB": "Mash 45% CP",
+  "Farelada 40% PB": "Mash 40% CP",
+  "Farelada 36% PB": "Mash 36% CP",
+  "Farelada 32% PB": "Mash 32% CP",
+  "Granulada 1 mm": "Pellet 1 mm",
+  "Granulada 2 mm": "Pellet 2 mm",
+  "Granulada 3 mm": "Pellet 3 mm",
+  "Granulada 4 mm": "Pellet 4 mm",
+  "Granulada 5 mm": "Pellet 5 mm",
+  "Granulada 6 mm": "Pellet 6 mm",
+  "Granulada 7 mm": "Pellet 7 mm",
+  "Granulada 8 mm": "Pellet 8 mm",
+  "Granulada 10 mm": "Pellet 10 mm",
+  "Granulada 12 mm": "Pellet 12 mm",
+};
+
+const LBL_DE = {
+  COT: "GBK",
+  CTP: "GPK",
+  "PTAX (venda) — Banco Central do Brasil · API Olinda": "PTAX (Verkauf) — Zentralbank von Brasilien · Olinda-API",
+  "Dólar comercial (venda) · série SGS 1 — Banco Central do Brasil":
+    "Handelsdollar (Verkauf) · SGS-Reihe 1 — Zentralbank von Brasilien",
+  "SELIC (BCB)": "SELIC (BCB)",
+  "Séries Temporais (SGS/BCB)": "Zeitreihen (SGS/BCB)",
+  "Tesouro Direto": "Tesouro Direto (Staatsanleihen)",
+  "Piscicultura de água doce": "Süßwasser-Fischzucht",
+  "Piscicultura marinha": "Meeresfischzucht",
+  Carcinicultura: "Garnelenzucht",
+  Mitilicultura: "Miesmuschelzucht",
+  Pectinicultura: "Kammmuschelzucht",
+  Ostreicultura: "Austernzucht",
+  Algicultura: "Algenzucht",
+  "Produção ornamental": "Zierfischproduktion",
+  Reprodução: "Elterntierhaltung",
+  Larvicultura: "Larvenaufzucht",
+  Alevinagem: "Setzlingsaufzucht",
+  Recria: "Jungfischaufzucht",
+  Engorda: "Mast",
+  engorda: "Mast",
+  "Viveiro escavado": "Erdteich",
+  "Tanque-rede": "Netzgehege",
+  "Bioflocos (BFT)": "Biofloc (BFT)",
+  Aquaponia: "Aquaponik",
+  "Tanque elevado": "Hochbecken",
+  "Caixa d'água": "Wassertank",
+  Aquário: "Aquarium",
+  "Tilápia-do-nilo": "Nil-Tilapia",
+  Tambaqui: "Tambaqui",
+  Pacu: "Pacu",
+  "Tambacu (híbrido)": "Tambacu (Hybrid)",
+  Pirarucu: "Pirarucu (Arapaima)",
+  Matrinxã: "Matrinxã",
+  Pintado: "Pintado (Gefleckter Antennenwels)",
+  Cachara: "Cachara (Gebänderter Antennenwels)",
+  Dourado: "Dourado (Goldsalmler)",
+  Lambari: "Lambari (Salmler)",
+  Bijupirá: "Cobia",
+  "Camarão-branco-nativo": "Südliche Weiße Garnele",
+  "Camarão-da-malásia": "Rosenberg-Garnele",
+  Mexilhão: "Braune Miesmuschel",
+  Vieira: "Löwenpranken-Kammmuschel",
+  Viveiros: "Teiche",
+  "Tanques-rede": "Netzgehege",
+  "Tanques de bioflocos": "Biofloc-Becken",
+  "Conjuntos de cultivo": "Kultureinheiten",
+  "Tanques elevados": "Hochbecken",
+  "Caixas d'água": "Wassertanks",
+  Aquários: "Aquarien",
+  "Aquisição da área": "Grunderwerb",
+  "Terraplenagem e construção dos viveiros": "Erdarbeiten und Teichbau",
+  "Aeradores e bombas": "Belüfter und Pumpen",
+  "Equipamentos de despesca e apoio": "Ernte- und Hilfsausrüstung",
+  "Licenciamento ambiental": "Umweltgenehmigung",
+  "Projeto e regularização (3%)": "Planung und Genehmigung (3 %)",
+  "Tanque-rede com rede": "Netzgehege mit Netz",
+  "Flutuadores e ancoragem (poitas)": "Schwimmkörper und Verankerung",
+  "Barco com motor": "Boot mit Motor",
+  "Tanques circulares revestidos": "Ausgekleidete Rundbecken",
+  "Sistema de aeração intensa (sopradores e difusores)": "Intensivbelüftung (Gebläse und Diffusoren)",
+  "Bombeamento, backup de energia e monitoramento": "Pumpen, Notstrom und Überwachung",
+  "Equipamentos de apoio": "Hilfsausrüstung",
+  "Tanques de cultivo": "Kulturbecken",
+  "Bancadas hidropônicas (NFT)": "Hydroponik-Rinnen (NFT)",
+  "Bombas e filtração": "Pumpen und Filtration",
+  "Tanques elevados (fibra)": "Hochbecken (GFK)",
+  "Estrutura de suporte": "Tragkonstruktion",
+  "Sistema hidráulico e aeração": "Wasser- und Belüftungssystem",
+  "Caixas d'água adaptadas": "Umgebaute Wassertanks",
+  "Sistema de aeração": "Belüftungssystem",
+  "Sistema hidráulico": "Wassersystem",
+  "Aquários e tanques de vidro": "Aquarien und Glasbecken",
+  "Filtração e aeração": "Filtration und Belüftung",
+  "Iluminação e climatização": "Beleuchtung und Klimatisierung",
+  "Energia (bombeamento/aeração)": "Energie (Pumpen/Belüftung)",
+  "Fertilização e calagem": "Düngung und Kalkung",
+  Manutenção: "Instandhaltung",
+  Sanidade: "Tiergesundheit",
+  Administrativo: "Verwaltung",
+  "Combustível (barco)": "Kraftstoff (Boot)",
+  "Manutenção de redes": "Netzinstandhaltung",
+  "Sanidade e administrativo": "Tiergesundheit und Verwaltung",
+  "Energia (aeração contínua)": "Energie (Dauerbelüftung)",
+  "Fonte de carbono (melaço)": "Kohlenstoffquelle (Melasse)",
+  "Energia elétrica": "Strom",
+  "Farelada 55% PB (larvas)": "Mehlfutter 55 % RP (Larven)",
+  "Farelada 45% PB": "Mehlfutter 45 % RP",
+  "Farelada 40% PB": "Mehlfutter 40 % RP",
+  "Farelada 36% PB": "Mehlfutter 36 % RP",
+  "Farelada 32% PB": "Mehlfutter 32 % RP",
+  "Granulada 1 mm": "Pellet 1 mm",
+  "Granulada 2 mm": "Pellet 2 mm",
+  "Granulada 3 mm": "Pellet 3 mm",
+  "Granulada 4 mm": "Pellet 4 mm",
+  "Granulada 5 mm": "Pellet 5 mm",
+  "Granulada 6 mm": "Pellet 6 mm",
+  "Granulada 7 mm": "Pellet 7 mm",
+  "Granulada 8 mm": "Pellet 8 mm",
+  "Granulada 10 mm": "Pellet 10 mm",
+  "Granulada 12 mm": "Pellet 12 mm",
+};
+
+const trL = (pt) => {
+  const L = CURLANG || "pt-BR";
+  if (L.slice(0, 2) === "pt") return pt;
+  if (L === "de") return LBL_DE[pt] || LBL_EN[pt] || pt;
+  const e = LBL_EN[pt] || pt;
+  return L === "en-US" ? toUS(e) : e;
+};
+
+const F_TOK = {
+  en: {
+    COE: "EOC",
+    COT: "TOC",
+    CTP: "TPC",
+    TMA: "MAR",
+    RB: "GR",
+    LO: "OP",
+    PE: "EP",
+    PN: "BE",
+    ciclo: "cycle",
+    ano: "year",
+    preço: "price",
+  },
+  de: {
+    COE: "EBK",
+    COT: "GBK",
+    CTP: "GPK",
+    TMA: "MAR",
+    RB: "BE",
+    LO: "BG",
+    PE: "GP",
+    PN: "GS",
+    ciclo: "Zyklus",
+    ano: "Jahr",
+    preço: "Preis",
+  },
+};
+
+const F_RE = /COE|COT|CTP|TMA|RB|LO|PE|PN|ciclo|preço|ano/g;
+const trF = (f) => {
+  const L = CURLANG || "pt-BR";
+  if (!f || L.slice(0, 2) === "pt") return f;
+  const map = F_TOK[L === "de" ? "de" : "en"];
+  return String(f).replace(F_RE, (tk) => map[tk] || tk);
+};
+
+const negExp = (u) =>
+  u
+    .replace("²", "⁻²")
+    .replace("³", "⁻³")
+    .replace(/^([^²³]+)$/, "$1⁻¹");
+const unit = (num, den, notacao) => (notacao === "exp" ? `${num}·${negExp(den)}` : `${num}/${den}`);
+const npv = (r, c) => c.reduce((a, cf, k) => a + cf / Math.pow(1 + r, k), 0);
+
+function irr(c) {
+  let lo = -0.9,
+    hi = 5,
+    flo = npv(lo, c);
+  if (flo * npv(hi, c) > 0) return null;
+  for (let i = 0; i < 200; i++) {
+    const m = (lo + hi) / 2,
+      fm = npv(m, c);
+    if (Math.abs(fm) < 1e-6) return m;
+    if (flo * fm < 0) hi = m;
+    else {
+      lo = m;
+      flo = fm;
+    }
+  }
+  return (lo + hi) / 2;
+}
+
+function mirr(c, rr) {
+  const n = c.length - 1;
+  let pv = 0,
+    fv = 0;
+  c.forEach((cf, k) => (cf < 0 ? (pv += cf) : (fv += cf * Math.pow(1 + rr, n - k))));
+  return pv === 0 || fv === 0 ? null : Math.pow(fv / -pv, 1 / n) - 1;
+}
+
+function payback(c) {
+  let cum = 0;
+  for (let k = 0; k < c.length; k++) {
+    const p = cum;
+    cum += c[k];
+    if (cum >= 0 && k > 0) return k - 1 + -p / c[k];
+  }
+  return null;
+}
+
+const crf = (r, n) => (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+
+function debtSchedule(loan, taxa, carencia, prazo, sistema, N) {
+  const ds = [];
+  let saldo = loan;
+  const pmtPrice =
+    taxa > 0 && prazo > 0
+      ? (loan * (taxa * Math.pow(1 + taxa, prazo))) / (Math.pow(1 + taxa, prazo) - 1)
+      : loan / Math.max(1, prazo);
+  for (let y = 1; y <= N; y++) {
+    let juros = 0,
+      amort = 0;
+    if (loan > 0 && saldo > 1e-3) {
+      juros = saldo * taxa;
+      if (y > carencia) {
+        amort = sistema === "price" ? pmtPrice - juros : loan / prazo;
+        if (amort > saldo) amort = saldo;
+        if (amort < 0) amort = 0;
+      }
+    }
+    saldo = Math.max(0, saldo - amort);
+    ds.push({ ano: y, juros, amort, servico: juros + amort, saldo });
+  }
+  return ds;
+}
+
+const nBR = (v, d = 0) =>
+  v == null || isNaN(v) ? "—" : v.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
+const money = (vUSD, cur, cx, d = 0) => (cur === "BRL" ? "R$ " : "US$ ") + nBR(cur === "BRL" ? vUSD * cx : vUSD, d);
+const csym = (cur) => (cur === "BRL" ? "R$" : "US$");
+const pct = (v, d = 1) => (v == null ? "—" : nBR(v * 100, d) + "%");
+async function fetchDolarBCB(iso) {
+  const [Y, M, D] = iso.split("-");
+  try {
+    const url = `https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarDia(dataCotacao=@dataCotacao)?@dataCotacao='${M}-${D}-${Y}'&$top=1&$format=json`;
+    const r = await fetch(url);
+    if (r.ok) {
+      const j = await r.json();
+      const v = j.value && j.value[0];
+      if (v && v.cotacaoVenda)
+        return { valor: +v.cotacaoVenda, fonte: "PTAX (venda) — Banco Central do Brasil · API Olinda" };
+    }
+  } catch (e) {}
+  try {
+    const url = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados?formato=json&dataInicial=${D}/${M}/${Y}&dataFinal=${D}/${M}/${Y}`;
+    const r = await fetch(url);
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j[0] && j[0].valor)
+        return {
+          valor: parseFloat(j[0].valor),
+          fonte: "Dólar comercial (venda) · série SGS 1 — Banco Central do Brasil",
+        };
+    }
+  } catch (e) {}
+  return null;
+}
+
+const PARAMS = {
+  horizonte: 10,
+  taxaReinv: 0.1,
+  taxaEncargo: 0.06,
+  cambio: 3.5,
+  tmaFonte: "selic",
+  tmaOficial: 0.075,
+  tmaPremio: 0.025,
+  tmaVariacao: 0.02,
+  fluxoBase: "cot",
+  varRacao: 0.1,
+  varPreco: 0.1,
+  varFca: 0.1,
+  varMort: 5,
+  rampaAtiva: true,
+  rampa: [0.6, 0.85, 1],
+};
+
+const FIN_CFG = { ativo: false, pctFin: 0.7, taxaJuros: 0.105, carencia: 1, prazo: 8, sistema: "sac" };
+const PROG_CUSTEIO = [
+  { id: "pronaf", nome: () => tr("Pronaf — custeio agropecuário", "Pronaf — agricultural working capital") },
+  { id: "pronamp", nome: () => tr("Pronamp — custeio", "Pronamp — working capital") },
+  {
+    id: "controlados",
+    nome: () => tr("Custeio agropecuário — recursos controlados", "Working capital — controlled funds"),
+  },
+  {
+    id: "fundos",
+    nome: () => tr("Fundos constitucionais (FCO/FNO/FNE) — custeio", "Constitutional funds (FCO/FNO/FNE)"),
+  },
+  { id: "livres", nome: () => tr("Capital de giro — recursos livres", "Working capital — free funds") },
+  { id: "outro", nome: () => tr("Outro / não especificado", "Other / unspecified") },
+];
+
+const CUSTEIO_CFG = {
+  ativo: true,
+  programa: "controlados",
+  modo: "efetiva",
+  pctFin: 1,
+  taxaEfetiva: 0.06,
+  taxaAA: 0.12,
+  carenciaDias: 0,
+  prazoMeses: 12,
+};
+
+const ESPECIES_FW = [
+  {
+    id: "tilapia",
+    nome: "Tilápia-do-nilo",
+    sp: "Oreochromis niloticus",
+    fca: [1.4, 1.7],
+    ciclo: [150, 240],
+    peso: [0.5, 1],
+    mort: [5, 20],
+    ref: "Geletu & Zhao (2023)",
+    doi: "10.1007/s10750-022-04989-4",
+  },
+  {
+    id: "tambaqui",
+    nome: "Tambaqui",
+    sp: "Colossoma macropomum",
+    fca: [1.5, 2],
+    ciclo: [300, 420],
+    peso: [1.5, 3],
+    mort: [10, 30],
+    ref: "Hilsdorf et al. (2022)",
+    doi: "10.1111/raq.12638",
+  },
+  {
+    id: "pacu",
+    nome: "Pacu",
+    sp: "Piaractus mesopotamicus",
+    fca: [1.8, 2.5],
+    ciclo: [360, 540],
+    peso: [1, 2],
+    mort: [10, 30],
+    ref: "Valladão et al. (2018)",
+    doi: "10.1111/raq.12164",
+  },
+  {
+    id: "tambacu",
+    nome: "Tambacu (híbrido)",
+    sp: "C. macropomum × P. mesopotamicus",
+    fca: [1.6, 1.9],
+    ciclo: [300, 420],
+    peso: [1, 2],
+    mort: [10, 25],
+    ref: "Valladão et al. (2018)",
+    doi: "10.1111/raq.12164",
+  },
+  {
+    id: "pirarucu",
+    nome: "Pirarucu",
+    sp: "Arapaima gigas",
+    fca: [1.2, 2],
+    ciclo: [300, 420],
+    peso: [8, 12],
+    mort: [10, 30],
+    ref: "Núñez et al. (2011)",
+    doi: "10.1111/j.1365-2109.2011.02886.x",
+  },
+  {
+    id: "matrinxa",
+    nome: "Matrinxã",
+    sp: "Brycon amazonicus",
+    fca: [1.6, 2],
+    ciclo: [240, 360],
+    peso: [0.5, 1],
+    mort: [15, 40],
+    ref: "Valladão et al. (2018)",
+    doi: "10.1111/raq.12164",
+  },
+  {
+    id: "pintado",
+    nome: "Pintado",
+    sp: "Pseudoplatystoma corruscans",
+    fca: [1.5, 2],
+    ciclo: [360, 540],
+    peso: [2, 5],
+    mort: [15, 35],
+    ref: "Valladão et al. (2018)",
+    doi: "10.1111/raq.12164",
+  },
+  {
+    id: "cachara",
+    nome: "Cachara",
+    sp: "Pseudoplatystoma reticulatum",
+    fca: [1.5, 2],
+    ciclo: [360, 540],
+    peso: [2, 4],
+    mort: [15, 35],
+    ref: "Valladão et al. (2018)",
+    doi: "10.1111/raq.12164",
+  },
+  {
+    id: "dourado",
+    nome: "Dourado",
+    sp: "Salminus brasiliensis",
+    fca: [1.5, 2.2],
+    ciclo: [300, 420],
+    peso: [0.8, 1],
+    mort: [15, 40],
+    ref: "Salminus BFT (2024)",
+    doi: "10.1007/s10499-024-01644-8",
+  },
+  {
+    id: "lambari",
+    nome: "Lambari",
+    sp: "Astyanax lacustris",
+    fca: [1.5, 2],
+    ciclo: [60, 120],
+    peso: [0.01, 0.025],
+    mort: [15, 35],
+    ref: "Valladão et al. (2018)",
+    doi: "10.1111/raq.12164",
+  },
+];
+
+const ESPECIES_MAR = [
+  {
+    id: "bijupira",
+    nome: "Bijupirá",
+    sp: "Rachycentron canadum",
+    fca: [1.5, 2.5],
+    ciclo: [270, 365],
+    peso: [3, 6],
+    mort: [15, 35],
+    ref: "Cobia — Pesq. agropec. bras. (2019)",
+    doi: "10.1590/S1678-3921.pab2019.v54.00696",
+  }, // PENDENTES (um DOI por vez): robalo-flecha (Centropomus undecimalis); garoupa-verdadeira (Epinephelus marginatus).
+];
+
+const ESPECIES_CRU = [
+  {
+    id: "schmitti",
+    nome: "Camarão-branco-nativo",
+    sp: "Litopenaeus schmitti",
+    fca: [1.5, 2.5],
+    ciclo: [120, 180],
+    peso: [8e-3, 0.012],
+    mort: [10, 30],
+    ref: "Castilho-Barros et al. (2014)",
+    doi: "10.1007/s10499-014-9792-4",
+  },
+  {
+    id: "macrobrachium",
+    nome: "Camarão-da-malásia",
+    sp: "Macrobrachium rosenbergii",
+    fca: [2, 3],
+    ciclo: [120, 240],
+    peso: [0.03, 0.06],
+    mort: [20, 40],
+    ref: "Marques & Moraes-Valenti (2012)",
+    doi: "10.1111/j.1365-2109.2011.03032.x",
+  }, // PENDENTE: camarão-branco-do-pacífico (Litopenaeus vannamei) — confirmar autoria+DOI da referência zootécnica antes de inserir.
+];
+
+const ESPECIES_MOL = [
+  {
+    id: "mexilhao",
+    nome: "Mexilhão",
+    sp: "Perna perna",
+    fca: null,
+    filtrador: true,
+    ciclo: [180, 300],
+    peso: [0.01, 0.018],
+    mort: [20, 40],
+    ref: "Silva et al. (2022)",
+    doi: "10.1016/j.aquaculture.2022.738031",
+  },
+  {
+    id: "vieira",
+    nome: "Vieira",
+    sp: "Nodipecten nodosus",
+    fca: null,
+    filtrador: true,
+    ciclo: [270, 540],
+    peso: [0.08, 0.15],
+    mort: [30, 50],
+    ref: "Silva et al. (2022)",
+    doi: "10.1016/j.aquaculture.2022.738031",
+  }, // PENDENTE: ostra (Crassostrea gasar / C. gigas) — DOI a verificar.
+];
+
+const REGIME_AREA = { tipo: "propria", aluguel: 0, custoOport: 0 };
+const CTP_CFG = { remEmpregadorInc: false, remEmpregador: 0, amortizacaoInc: false };
+const TMA_FONTES = [
+  ["selic", "SELIC (BCB)"],
+  ["sgs", "Séries Temporais (SGS/BCB)"],
+  ["tesouro", "Tesouro Direto"],
+];
+
+const TIPOS = [
+  "Piscicultura de água doce",
+  "Piscicultura marinha",
+  "Carcinicultura",
+  "Mitilicultura",
+  "Pectinicultura",
+  "Ostreicultura",
+  "Algicultura",
+  "Produção ornamental",
+];
+
+const FASES = ["Reprodução", "Larvicultura", "Alevinagem", "Recria", "Engorda"];
+const RACOES_CAT = {
+  farelada: ["Farelada 55% PB (larvas)", "Farelada 45% PB", "Farelada 40% PB", "Farelada 36% PB", "Farelada 32% PB"],
+  granulada: [
+    "Granulada 1 mm",
+    "Granulada 2 mm",
+    "Granulada 3 mm",
+    "Granulada 4 mm",
+    "Granulada 5 mm",
+    "Granulada 6 mm",
+    "Granulada 7 mm",
+    "Granulada 8 mm",
+    "Granulada 10 mm",
+    "Granulada 12 mm",
+  ],
+};
+
+const SACA_KG = 25;
+const precoRacaoKg = (r) => (r.unidade === "saca25" ? (r.preco || 0) / SACA_KG : r.preco || 0);
+const precoRacaoMedio = (racoes, fallback) => {
+  if (!racoes || !racoes.length) return fallback || 0;
+  const somaShare = racoes.reduce((a, r) => a + (r.share || 0), 0);
+  if (somaShare <= 0) return fallback || 0;
+  return racoes.reduce((a, r) => a + (r.share || 0) * precoRacaoKg(r), 0) / somaShare;
+};
+
+const CATEGORIAS = [
+  ["terra", () => tr("Aquisição da área", "Land acquisition")],
+  ["civil", () => tr("Construção civil", "Civil construction")],
+  ["armaz", () => tr("Armazenagem", "Storage")],
+  ["eletr", () => tr("Infraestrutura elétrica", "Electrical infrastructure")],
+  ["hidr", () => tr("Infraestrutura hidráulica", "Hydraulic infrastructure")],
+  ["equip", () => tr("Equipamentos", "Equipment")],
+  ["admin", () => tr("Administrativo", "Administrative")],
+];
+
+const CLS_CIVIL = ["civil", "armaz"];
+const CLS_EQUIP = ["equip", "eletr", "hidr"];
+const ESCALON = [
+  { id: "unico", label: () => tr("Único povoamento", "Single stocking"), dias: null },
+  { id: "semanal", label: () => tr("Povoamento semanal", "Weekly stocking"), dias: 7 },
+  { id: "quinzenal", label: () => tr("Povoamento quinzenal", "Fortnightly stocking"), dias: 15 },
+  { id: "mensal", label: () => tr("Povoamento mensal", "Monthly stocking"), dias: 30 },
+  { id: "bimestral", label: () => tr("Povoamento bimestral", "Bimonthly stocking"), dias: 60 },
+  { id: "trimestral", label: () => tr("Povoamento trimestral", "Quarterly stocking"), dias: 90 },
+  { id: "semestral", label: () => tr("Povoamento semestral", "Semiannual stocking"), dias: 180 },
+  { id: "anual", label: () => tr("Povoamento anual", "Annual stocking"), dias: 365 },
+];
+
+const GRAD5 = ["#1F9E76", "#86B94C", "#E3BE45", "#E08A3C", "#D2603A"];
+const gradColor = (share, maxShare) =>
+  !maxShare || maxShare <= 0 ? t.faint : GRAD5[Math.min(4, Math.max(0, Math.floor((share / maxShare) * 4.999)))];
+const VIVEIRO = {
+  id: "viveiro",
+  nome: "Viveiro escavado",
+  base: "area",
+  unidade: "m²",
+  status: "calibrado",
+  tipo: "Piscicultura de água doce",
+  unidadeNome: "Viveiros",
+  fase: "Engorda",
+  params: { ...PARAMS },
+  zoo: {
+    nUnidades: 3,
+    areaPorUnidade: 1,
+    densidade: 3,
+    pesoInicial: 5e-4,
+    pesoFinal: 0.7,
+    mortalidade: 20,
+    fca: 1.5,
+    cicloDias: 190,
+    escalonamento: "unico",
+    especie: "tilapia",
+  },
+  invest: [
+    { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
+    { nome: "Terraplenagem e construção dos viveiros", v: 3648.293, vida: 25, classe: "civil", porUnidade: true },
+    { nome: "Aeradores e bombas", v: 4e3, vida: 10, classe: "equip" },
+    { nome: "Equipamentos de despesca e apoio", v: 2847.91, vida: 5, classe: "equip" },
+    { nome: "Licenciamento ambiental", v: 1857.14, vida: 0, classe: "admin" },
+    { nome: "Projeto e regularização (3%)", v: 652.21, vida: 0, classe: "admin" },
+  ],
+  custo: {
+    precoAlevino: 0.05,
+    precoRacao: 0.5179,
+    racoes: [{ cat: "Granulada 4 mm", preco: 0.5179, unidade: "kg", share: 100 }],
+    moFixosN: 2,
+    moFixosSalario: 250,
+    moFixosEncargos: 0.8,
+    moTempN: 4,
+    moTempCusto: 150,
+    moTempPeriodos: 1,
+    outros: [
+      { nome: "Energia (bombeamento/aeração)", v: 1e3 },
+      { nome: "Fertilização e calagem", v: 700 },
+      { nome: "Manutenção", v: 400 },
+      { nome: "Sanidade", v: 84.71 },
+      { nome: "Administrativo", v: 100 },
+    ],
+    insumos: [],
+  },
+  receita: { precoProduto: 1.34286 },
+  regimeArea: { ...REGIME_AREA },
+  ctp: { ...CTP_CFG },
+  proLabore: { incluir: false, valor: 6e3 },
+  fin: { ...FIN_CFG },
+  custeio: { ...CUSTEIO_CFG },
+};
+
+const TANQUEREDE = {
+  id: "tanquerede",
+  nome: "Tanque-rede",
+  base: "volume",
+  unidade: "m³",
+  status: "literatura",
+  tipo: "Piscicultura de água doce",
+  unidadeNome: "Tanques-rede",
+  fase: "Engorda",
+  params: { ...PARAMS },
+  zoo: {
+    nUnidades: 40,
+    volUnidade: 6,
+    densidade: 300,
+    pesoInicial: 0.03,
+    pesoFinal: 0.8,
+    mortalidade: 12,
+    fca: 1.6,
+    cicloDias: 240,
+    escalonamento: "unico",
+    especie: "tilapia",
+  },
+  invest: [
+    { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
+    { nome: "Tanque-rede com rede", v: 600, vida: 8, classe: "equip", porUnidade: true },
+    { nome: "Flutuadores e ancoragem (poitas)", v: 6e3, vida: 10, classe: "equip" },
+    { nome: "Barco com motor", v: 6e3, vida: 10, classe: "equip" },
+    { nome: "Equipamentos de despesca e apoio", v: 3500, vida: 5, classe: "equip" },
+    { nome: "Licenciamento ambiental", v: 1857, vida: 0, classe: "admin" },
+  ],
+  custo: {
+    precoAlevino: 0.06,
+    precoRacao: 0.5,
+    racoes: [{ cat: "Granulada 6 mm", preco: 0.5, unidade: "kg", share: 100 }],
+    moFixosN: 2,
+    moFixosSalario: 250,
+    moFixosEncargos: 0.8,
+    moTempN: 4,
+    moTempCusto: 150,
+    moTempPeriodos: 1,
+    outros: [
+      { nome: "Combustível (barco)", v: 3500 },
+      { nome: "Manutenção de redes", v: 3e3 },
+      { nome: "Sanidade e administrativo", v: 1200 },
+    ],
+  },
+  receita: { precoProduto: 1.7 },
+  regimeArea: { ...REGIME_AREA },
+  ctp: { ...CTP_CFG },
+  proLabore: { incluir: false, valor: 8e3 },
+  fin: { ...FIN_CFG },
+  custeio: { ...CUSTEIO_CFG },
+};
+
+const BIOFLOCOS = {
+  id: "bioflocos",
+  nome: "Bioflocos (BFT)",
+  base: "volume",
+  unidade: "m³",
+  status: "literatura",
+  tipo: "Piscicultura de água doce",
+  unidadeNome: "Tanques de bioflocos",
+  fase: "Engorda",
+  params: { ...PARAMS },
+  zoo: {
+    nUnidades: 8,
+    volUnidade: 50,
+    densidade: 60,
+    pesoInicial: 0.03,
+    pesoFinal: 0.8,
+    mortalidade: 10,
+    fca: 1.3,
+    cicloDias: 180,
+    escalonamento: "unico",
+    especie: "tilapia",
+  },
+  invest: [
+    { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
+    { nome: "Tanques circulares revestidos", v: 2800, vida: 12, classe: "civil", porUnidade: true },
+    { nome: "Sistema de aeração intensa (sopradores e difusores)", v: 14e3, vida: 10, classe: "equip" },
+    { nome: "Bombeamento, backup de energia e monitoramento", v: 8e3, vida: 8, classe: "equip" },
+    { nome: "Equipamentos de despesca e apoio", v: 3500, vida: 5, classe: "equip" },
+    { nome: "Licenciamento ambiental", v: 1857, vida: 0, classe: "admin" },
+  ],
+  custo: {
+    precoAlevino: 0.06,
+    precoRacao: 0.55,
+    racoes: [{ cat: "Granulada 4 mm", preco: 0.55, unidade: "kg", share: 100 }],
+    moFixosN: 1,
+    moFixosSalario: 350,
+    moFixosEncargos: 0.8,
+    moTempN: 2,
+    moTempCusto: 150,
+    moTempPeriodos: 1,
+    outros: [
+      { nome: "Energia (aeração contínua)", v: 6e3 },
+      { nome: "Fonte de carbono (melaço)", v: 600 },
+      { nome: "Manutenção", v: 1500 },
+      { nome: "Sanidade e administrativo", v: 900 },
+    ],
+  },
+  receita: { precoProduto: 1.7 },
+  regimeArea: { ...REGIME_AREA },
+  ctp: { ...CTP_CFG },
+  proLabore: { incluir: false, valor: 6e3 },
+  fin: { ...FIN_CFG },
+  custeio: { ...CUSTEIO_CFG },
+};
+
+function generico(id, nome, dens, invNomes, unidadeNome) {
+  return {
+    id,
+    nome,
+    base: "volume",
+    unidade: "m³",
+    status: "template",
+    tipo: "Piscicultura de água doce",
+    unidadeNome,
+    fase: "Engorda",
+    params: { ...PARAMS },
+    zoo: {
+      nUnidades: 10,
+      volUnidade: 6,
+      densidade: dens,
+      pesoInicial: 0.03,
+      pesoFinal: 0.8,
+      mortalidade: 15,
+      fca: 1.6,
+      cicloDias: 210,
+      escalonamento: "unico",
+      especie: "tilapia",
+    },
+    invest: [
+      { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
+      { nome: invNomes[0], v: 1500, vida: 10, classe: "equip", porUnidade: true },
+      { nome: invNomes[1], v: 6e3, vida: 10, classe: "equip" },
+      { nome: invNomes[2], v: 4e3, vida: 8, classe: "equip" },
+      { nome: "Equipamentos de apoio", v: 2500, vida: 5, classe: "equip" },
+      { nome: "Licenciamento ambiental", v: 1857, vida: 0, classe: "admin" },
+    ],
+    custo: {
+      precoAlevino: 0.06,
+      precoRacao: 0.55,
+      racoes: [{ cat: "Granulada 4 mm", preco: 0.55, unidade: "kg", share: 100 }],
+      moFixosN: 1,
+      moFixosSalario: 300,
+      moFixosEncargos: 0.8,
+      moTempN: 2,
+      moTempCusto: 150,
+      moTempPeriodos: 1,
+      outros: [
+        { nome: "Energia elétrica", v: 3e3 },
+        { nome: "Manutenção", v: 1500 },
+        { nome: "Sanidade e administrativo", v: 900 },
+      ],
+    },
+    receita: { precoProduto: 1.7 },
+    regimeArea: { ...REGIME_AREA },
+    ctp: { ...CTP_CFG },
+    proLabore: { incluir: false, valor: 6e3 },
+    fin: { ...FIN_CFG },
+    custeio: { ...CUSTEIO_CFG },
+  };
+}
+
+const SYSTEM_LIST = [
+  VIVEIRO,
+  TANQUEREDE,
+  BIOFLOCOS,
+  generico(
+    "aquaponia",
+    "Aquaponia",
+    120,
+    ["Tanques de cultivo", "Bancadas hidropônicas (NFT)", "Bombas e filtração"],
+    "Conjuntos de cultivo",
+  ),
+  generico(
+    "tanqueelevado",
+    "Tanque elevado",
+    100,
+    ["Tanques elevados (fibra)", "Estrutura de suporte", "Sistema hidráulico e aeração"],
+    "Tanques elevados",
+  ),
+  generico(
+    "caixadagua",
+    "Caixa d'água",
+    60,
+    ["Caixas d'água adaptadas", "Sistema de aeração", "Sistema hidráulico"],
+    "Caixas d'água",
+  ),
+  generico(
+    "aquario",
+    "Aquário",
+    40,
+    ["Aquários e tanques de vidro", "Filtração e aeração", "Iluminação e climatização"],
+    "Aquários",
+  ),
+];
+
+const SYSTEMS = Object.fromEntries(SYSTEM_LIST.map((s) => [s.id, s]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const statusLabel = (s) =>
+  s === "calibrado"
+    ? tr("caso-base calibrado", "calibrated base case")
+    : s === "literatura"
+      ? tr("parâmetros de literatura", "literature parameters")
+      : tr("template — a calibrar", "template — to calibrate");
+
+function compute(S) {
+  const N = Math.max(2, Math.round(S.params.horizonte));
+  const z = S.zoo,
+    cu = S.custo;
+  const baseTotal = S.base === "area" ? z.nUnidades * z.areaPorUnidade * 1e4 : z.nUnidades * z.volUnidade;
+  const nInicial = baseTotal * z.densidade;
+  const biomassaIni = nInicial * z.pesoInicial;
+  const sobrev = 1 - z.mortalidade / 100;
+  const nFinal = nInicial * sobrev;
+  const ciclosAno = 365 / Math.max(1, z.cicloDias || 1);
+  const producao = nFinal * z.pesoFinal * ciclosAno;
+  const biomassaFinal = nFinal * z.pesoFinal;
+  const racaoKg = Math.max(0, biomassaFinal - biomassaIni) * z.fca * ciclosAno;
+  const produtividade = producao / (baseTotal || 1);
+  const proLab = S.proLabore && S.proLabore.incluir ? S.proLabore.valor || 0 : 0;
+  const iv = (i) => (i.porUnidade ? (i.v || 0) * (z.nUnidades || 1) : i.v || 0);
+  const investTotal = S.invest.reduce((a, i) => a + iv(i), 0) + proLab;
+  const depEquip = S.invest.reduce((a, i) => a + (CLS_EQUIP.includes(i.classe) && i.vida > 0 ? iv(i) / i.vida : 0), 0);
+  const depCivil = S.invest.reduce((a, i) => a + (CLS_CIVIL.includes(i.classe) && i.vida > 0 ? iv(i) / i.vida : 0), 0);
+  const depAnual = depEquip + depCivil;
+  const cAlevinos = nInicial * cu.precoAlevino * ciclosAno;
+  const precoRacaoEf = precoRacaoMedio(cu.racoes, cu.precoRacao);
+  const cRacao = racaoKg * precoRacaoEf;
+  const cMOfixos = cu.moFixosN * cu.moFixosSalario * 13.33;
+  const cMOtemp = cu.moTempN * cu.moTempCusto * cu.moTempPeriodos;
+  const cOutros = cu.outros.reduce((a, o) => a + (o.v || 0), 0);
+  const cInsumos = (cu.insumos || []).reduce((a, o) => a + (o.v || 0), 0);
+  const ra = S.regimeArea || { tipo: "propria" };
+  const aluguel = ra.tipo !== "propria" ? ra.aluguel || 0 : 0;
+  const coe = cAlevinos + cRacao + cMOfixos + cMOtemp + cOutros + cInsumos + aluguel;
+  const encSociais = cMOfixos * (cu.moFixosEncargos || 0);
+  const cust = S.custeio || CUSTEIO_CFG;
+  const custAtivo = cust.ativo !== false;
+  const pctCust = custAtivo ? (cust.pctFin != null ? cust.pctFin : 1) : 0;
+  const expAnos = ((S.zoo.cicloDias || 0) + (cust.carenciaDias || 0)) / 365;
+  const taxaCicloEf = !custAtivo
+    ? 0
+    : cust.modo === "anual"
+      ? Math.pow(1 + (cust.taxaAA || 0), expAnos) - 1
+      : cust.taxaEfetiva != null
+        ? cust.taxaEfetiva
+        : 0;
+  const custeioFin = coe * pctCust;
+  const encFinanceiros = custeioFin * taxaCicloEf;
+  const cot = coe + encSociais + encFinanceiros + depEquip;
+  const ctpCfg = S.ctp || {};
+  const remEmpregador = ctpCfg.remEmpregadorInc ? ctpCfg.remEmpregador || 0 : 0;
+  const amortizacao = ctpCfg.amortizacaoInc ? investTotal / N : 0;
+  const custoOportArea = ra.tipo === "propria" ? ra.custoOport || 0 : 0;
+  const ctp = cot + depCivil + remEmpregador + amortizacao + custoOportArea;
+  const rb = producao * S.receita.precoProduto;
+  const loOperacional = rb - cot;
+  const resultado = rb - ctp;
+  const fluxoBaseId = (S.params && S.params.fluxoBase) === "ctp" ? "ctp" : "cot";
+  const fluxoBaseVal = fluxoBaseId === "ctp" ? ctp : cot;
+  const fluxoBaseLabel = fluxoBaseId === "ctp" ? "CTP" : "COT";
+  const fluxoNet = rb - fluxoBaseVal;
+  const ebitda = rb - coe - encSociais;
+  const margemEbitda = rb ? (ebitda / rb) * 100 : 0;
+  const variableCost = cRacao + cAlevinos + cInsumos;
+  const contribVar = rb - variableCost;
+  const fixedBase = fluxoBaseVal - variableCost;
+  const rampaAtiva = !!(S.params && S.params.rampaAtiva);
+  const rampaArr = rampaAtiva && Array.isArray(S.params.rampa) ? S.params.rampa : null;
+  const rampaFatorY = (y) => (rampaArr ? (rampaArr[y - 1] != null ? rampaArr[y - 1] : 1) : 1);
+  const netY = (y) => contribVar * rampaFatorY(y) - fixedBase;
+  const fin = S.fin || {};
+  const loan = fin.ativo ? Math.max(0, (fin.pctFin || 0) * investTotal) : 0;
+  const ds = debtSchedule(
+    loan,
+    fin.taxaJuros || 0,
+    Math.round(fin.carencia || 0),
+    Math.max(1, Math.round(fin.prazo || 1)),
+    fin.sistema || "sac",
+    N,
+  );
+  const rows = [{ ano: 0, cf: -investTotal, cum: -investTotal }];
+  const rowsEquity = [{ ano: 0, cf: -(investTotal - loan), cum: -(investTotal - loan) }];
+  const dscrArr = [];
+  let cum = -investTotal,
+    cumE = -(investTotal - loan);
+  for (let y = 1; y <= N; y++) {
+    const nY = netY(y);
+    cum += nY;
+    rows.push({ ano: y, cf: nY, cum });
+    const serv = ds[y - 1] ? ds[y - 1].servico : 0;
+    const nE = nY - serv;
+    cumE += nE;
+    rowsEquity.push({ ano: y, cf: nE, cum: cumE });
+    if (serv > 0) dscrArr.push({ ano: y, dscr: nY / serv });
+  }
+  const cfs = rows.map((r) => r.cf);
+  const cfsEquity = rowsEquity.map((r) => r.cf);
+  const tma = (S.params.tmaOficial || 0) + (S.params.tmaPremio || 0);
+  const varTma = S.params.tmaVariacao || 0;
+  const crfN = crf(S.params.taxaReinv, N);
+  const vpl = npv(tma, cfs),
+    vpla = vpl * crfN;
+  const vplTaxaMenor = npv(Math.max(1e-4, tma - varTma), cfs),
+    vplaTaxaMenor = vplTaxaMenor * crfN;
+  const vplTaxaMaior = npv(tma + varTma, cfs),
+    vplaTaxaMaior = vplTaxaMaior * crfN;
+  const tir = irr(cfs),
+    tirm = mirr(cfs, S.params.taxaReinv),
+    pb = payback(cfs);
+  const vplEquity = fin.ativo ? npv(tma, cfsEquity) : null;
+  const tirEquity = fin.ativo ? irr(cfsEquity) : null;
+  const pbEquity = fin.ativo ? payback(cfsEquity) : null;
+  const dscrMin = dscrArr.length ? Math.min(...dscrArr.map((d) => d.dscr)) : null;
+  const dscrMed = dscrArr.length ? dscrArr.reduce((a, d) => a + d.dscr, 0) / dscrArr.length : null;
+  const rbc = (rb * N) / (investTotal + coe * N);
+  const custoMedio = producao ? ctp / producao : 0;
+  const coePie = [
+    { name: tr("Ração", "Feed"), value: cRacao },
+    { name: tr("Alevinos", "Fingerlings"), value: cAlevinos },
+    { name: tr("Mão de obra", "Labour"), value: cMOfixos + cMOtemp },
+    { name: tr("Outros diretos", "Direct other"), value: cOutros + aluguel },
+    { name: tr("Insumos adicionais", "Extra inputs"), value: cInsumos },
+  ].filter((e) => e.value > 0);
+  const cotPie = [
+    ...coePie,
+    { name: tr("Encargos sociais", "Social charges"), value: encSociais },
+    { name: tr("Encargos financeiros", "Financial charges"), value: encFinanceiros },
+    { name: tr("Deprec. equipamentos", "Equip. deprec."), value: depEquip },
+  ].filter((e) => e.value > 0);
+  const custoPie = [...cotPie, { name: tr("Deprec. constr. civil", "Civil deprec."), value: depCivil }].filter(
+    (e) => e.value > 0,
+  );
+  if (remEmpregador) custoPie.push({ name: tr("Remuneração do empregador", "Employer's pay"), value: remEmpregador });
+  if (amortizacao) custoPie.push({ name: tr("Amortização", "Amortization"), value: amortizacao });
+  if (custoOportArea)
+    custoPie.push({ name: tr("Custo de oportunidade da área", "Area opportunity cost"), value: custoOportArea });
+  const preco = S.receita.precoProduto;
+  const ca = ciclosAno || 1;
+  const peC = producao / ca,
+    peA = producao;
+  const rbC = rb / ca,
+    rbA = rb;
+  const coeUn = producao ? coe / producao : 0,
+    coeC = coe / ca,
+    coeA = coe;
+  const cotUn = producao ? cot / producao : 0,
+    cotC = cot / ca,
+    cotA = cot;
+  const ctpUn = producao ? ctp / producao : 0,
+    ctpC = ctp / ca,
+    ctpA = ctp;
+  const loUnid = preco - cotUn;
+  const loUnidPct = preco ? (loUnid / preco) * 100 : 0;
+  const loCiclo = rbC - cotC;
+  const loCicloPct = rbC ? (loCiclo / rbC) * 100 : 0;
+  const mbNovaLegado = loUnidPct;
+  const mbSobre = (c) => (c ? ((rb - c) / c) * 100 : 0);
+  const mbCoe = mbSobre(coe);
+  const mbCot = mbSobre(cot);
+  const mbCtp = mbSobre(ctp);
+  const ilNova = rbA ? (loOperacional / rbA) * 100 : 0;
+  const pnCoeC = preco ? coeC / preco : 0,
+    pnCoeA = preco ? coeA / preco : 0;
+  const pnCotC = preco ? cotC / preco : 0,
+    pnCotA = preco ? cotA / preco : 0;
+  const pnCtpC = preco ? ctpC / preco : 0,
+    pnCtpA = preco ? ctpA / preco : 0;
+  const pnCiclo = fluxoBaseId === "ctp" ? pnCtpC : pnCotC;
+  const pnAno = fluxoBaseId === "ctp" ? pnCtpA : pnCotA;
+  const ivpCicloAbs = peC - pnCiclo;
+  const ivpCicloRel = peC ? pnCiclo / peC : 0;
+  const ivpAnoAbs = peA - pnAno;
+  const ind = {
+    preco,
+    peC,
+    peA,
+    rbC,
+    rbA,
+    coeUn,
+    coeC,
+    coeA,
+    cotUn,
+    cotC,
+    cotA,
+    ctpUn,
+    ctpC,
+    ctpA,
+    loUnid,
+    loUnidPct,
+    loCiclo,
+    loCicloPct,
+    mbNovaLegado,
+    mbCoe,
+    mbCot,
+    mbCtp,
+    ilNova,
+    pnCoeC,
+    pnCoeA,
+    pnCotC,
+    pnCotA,
+    pnCtpC,
+    pnCtpA,
+    pnCiclo,
+    pnAno,
+    ivpCicloAbs,
+    ivpCicloRel,
+    ivpAnoAbs,
+    fluxoBaseId,
+    fluxoBaseLabel,
+  };
+  return {
+    N,
+    baseTotal,
+    nInicial,
+    biomassaIni,
+    nFinal,
+    producao,
+    biomassaFinal,
+    racaoKg,
+    produtividade,
+    sobrev,
+    ciclosAno,
+    proLab,
+    investTotal,
+    depEquip,
+    depCivil,
+    depAnual,
+    cAlevinos,
+    cRacao,
+    precoRacaoEf,
+    cMOfixos,
+    cMOtemp,
+    cOutros,
+    aluguel,
+    coe,
+    encSociais,
+    encFinanceiros,
+    cot,
+    custAtivo,
+    pctCust,
+    taxaCicloEf,
+    custeioFin,
+    cust,
+    remEmpregador,
+    amortizacao,
+    custoOportArea,
+    ctp,
+    rb,
+    loOperacional,
+    resultado,
+    fluxoBaseId,
+    fluxoBaseVal,
+    fluxoBaseLabel,
+    fluxoNet,
+    ebitda,
+    margemEbitda,
+    lo: resultado,
+    rows,
+    cfs,
+    tma,
+    varTma,
+    vpl,
+    vpla,
+    vplTaxaMenor,
+    vplaTaxaMenor,
+    vplTaxaMaior,
+    vplaTaxaMaior,
+    tir,
+    tirm,
+    pb,
+    rbc,
+    custoMedio,
+    coePie,
+    cotPie,
+    custoPie,
+    cInsumos,
+    variableCost,
+    contribVar,
+    fixedBase,
+    rampaAtiva,
+    rampaArr,
+    rowsEquity,
+    cfsEquity,
+    ds,
+    loan,
+    dscrArr,
+    dscrMin,
+    dscrMed,
+    vplEquity,
+    tirEquity,
+    pbEquity,
+    fin,
+    preco,
+    ind,
+  };
+}
+
+const SENS_VARS = [
+  {
+    key: "fca",
+    label: () => tr("Fator de conversão alimentar (FCA)", "Feed conversion ratio (FCR)"),
+    path: ["zoo", "fca"],
+    levels: [1.2, 1.4, 1.5, 1.6, 1.8],
+  },
+  {
+    key: "mort",
+    label: () => tr("Mortalidade (%)", "Mortality (%)"),
+    path: ["zoo", "mortalidade"],
+    levels: [10, 15, 20, 25, 30],
+  },
+  { key: "dens", label: () => tr("Densidade", "Density"), path: ["zoo", "densidade"], levels: null },
+  {
+    key: "preco",
+    label: () => tr("Preço de venda (US$/kg)", "Sale price (US$/kg)"),
+    path: ["receita", "precoProduto"],
+    levels: null,
+  },
+  {
+    key: "racao",
+    label: () => tr("Preço da ração primária (US$/kg)", "Primary feed price (US$/kg)"),
+    path: ["custo", "racoes", 0, "preco"],
+    levels: null,
+  },
+  {
+    key: "mo",
+    label: () => tr("Nº de funcionários fixos", "Fixed staff count"),
+    path: ["custo", "moFixosN"],
+    levels: [1, 2, 3, 4, 5],
+  },
+];
+
+const RISK_INDS = [
+  {
+    key: "vpl",
+    sh: () => tr("VPL", "NPV"),
+    lab: () => tr("VPL — Valor Presente Líquido", "NPV — Net Present Value"),
+    un: "money",
+    get: (m) => m.vpl,
+    thr: () => 0,
+    dir: "gt",
+  },
+  {
+    key: "vpla",
+    sh: () => tr("VPLa", "ANPV"),
+    lab: () => tr("VPLa — VPL anualizado", "ANPV — Annualized NPV"),
+    un: "money",
+    get: (m) => m.vpla,
+    thr: () => 0,
+    dir: "gt",
+  },
+  {
+    key: "tir",
+    sh: () => tr("TIR", "IRR"),
+    lab: () => tr("TIR — Taxa Interna de Retorno", "IRR — Internal Rate of Return"),
+    un: "pct",
+    get: (m) => m.tir,
+    thr: (m) => m.tma,
+    dir: "gt",
+  },
+  {
+    key: "tirm",
+    sh: () => tr("TIRm", "MIRR"),
+    lab: () => tr("TIRm — TIR modificada", "MIRR — Modified IRR"),
+    un: "pct",
+    get: (m) => m.tirm,
+    thr: (m) => m.tma,
+    dir: "gt",
+  },
+  {
+    key: "rbc",
+    sh: () => tr("RBC", "BCR"),
+    lab: () => tr("RBC — Razão benefício-custo", "BCR — Benefit-cost ratio"),
+    un: "num",
+    get: (m) => m.rbc,
+    thr: () => 1,
+    dir: "gt",
+  },
+  {
+    key: "pb",
+    sh: () => tr("Payback", "Payback"),
+    lab: () => tr("Payback descontado", "Discounted payback"),
+    un: "anos",
+    get: (m) => m.pb,
+    thr: (m) => m.N,
+    dir: "lt",
+  },
+  {
+    key: "lo",
+    sh: () => tr("LO", "OP"),
+    lab: () => tr("LO — Lucro operacional (RB − COT)", "OP — Operating profit"),
+    un: "money",
+    get: (m) => m.loOperacional,
+    thr: () => 0,
+    dir: "gt",
+  },
+  {
+    key: "ebitda",
+    sh: () => "EBITDA",
+    lab: () => tr("EBITDA", "EBITDA"),
+    un: "money",
+    get: (m) => m.ebitda,
+    thr: () => 0,
+    dir: "gt",
+  },
+];
+
+const riskInd = (k) => RISK_INDS.find((x) => x.key === k) || RISK_INDS[0];
+const riskPlot = (ri, v, cur, cx) =>
+  v == null || isNaN(v) ? null : ri.un === "money" ? (cur === "BRL" ? v * cx : v) : ri.un === "pct" ? v * 100 : v;
+const riskFmt = (ri, v, cur, cx) =>
+  v == null || isNaN(v)
+    ? "—"
+    : ri.un === "money"
+      ? money(v, cur, cx)
+      : ri.un === "pct"
+        ? pct(v)
+        : ri.un === "anos"
+          ? nBR(v, 2) + " " + tr("anos", "yrs")
+          : nBR(v, 2);
+const riskAxis = (ri, cur) =>
+  ri.sh() +
+  (ri.un === "money"
+    ? " (" + csym(cur) + ")"
+    : ri.un === "pct"
+      ? " (%)"
+      : ri.un === "anos"
+        ? " (" + tr("anos", "years") + ")"
+        : "");
+const riskTick = (ri, v) =>
+  ri.un === "money"
+    ? Math.abs(v) >= 1e3
+      ? nBR(v / 1e3, 0) + "k"
+      : nBR(v, 0)
+    : ri.un === "pct"
+      ? nBR(v, 0) + "%"
+      : nBR(v, 1);
+const getPath = (o, path) => path.reduce((x, k) => (x == null ? x : x[k]), o);
+const setPath = (o, path, val) => {
+  let x = o;
+  for (let k = 0; k < path.length - 1; k++) x = x[path[k]];
+  x[path[path.length - 1]] = val;
+};
+
+const CHART_COLORS = ["#0E5C55", "#14B8A6", "#5FBF9B", "#B9832E", "#D2603A", "#8A9A97", "#3E7CB1"];
+const GRUPOS_IND = [
+  ["prod", () => tr("Produção", "Production")],
+  ["rec", () => tr("Receita", "Revenue")],
+  ["coe", () => tr("COE — Custo Operacional Efetivo", "EOC — Effective Operating Cost")],
+  ["cot", () => tr("COT — Custo Operacional Total", "TOC — Total Operating Cost")],
+  ["ctp", () => tr("CTP — Custo Total da Produção", "TPC — Total Production Cost")],
+  ["rent", () => tr("Rentabilidade", "Profitability")],
+  ["fin", () => tr("Indicadores financeiros", "Financial indicators")],
+  ["niv", () => tr("Nivelamento e viabilidade", "Break-even & viability")],
+];
+
+const IND_IDS = [
+  "pe_ciclo",
+  "pe_ano",
+  "rb_ciclo",
+  "rb_ano",
+  "coe_un",
+  "coe_ciclo",
+  "coe_ano",
+  "cot_un",
+  "cot_ciclo",
+  "cot_ano",
+  "ctp_un",
+  "ctp_ciclo",
+  "ctp_ano",
+  "lo_un",
+  "lo_ciclo",
+  "mb_coe",
+  "mb_cot",
+  "mb_ctp",
+  "il",
+  "ebitda",
+  "tir",
+  "tirm",
+  "vpl_menor",
+  "vpla_menor",
+  "vpl_tma",
+  "vpla_tma",
+  "vpl_maior",
+  "vpla_maior",
+  "pn_coe_ciclo",
+  "pn_coe_ano",
+  "pn_cot_ciclo",
+  "pn_cot_ano",
+  "pn_ctp_ciclo",
+  "pn_ctp_ano",
+  "ivp_ciclo_abs",
+  "ivp_ciclo_rel",
+  "ivp_ano_abs",
+];
+
+function indicatorList(M, cur, cx) {
+  const i = M.ind,
+    kg = (v) => nBR(v) + " kg",
+    perkg = (v) => money(v, cur, cx, 3) + "/kg",
+    pc = (v) => nBR(v, 1) + "%";
+  return [
+    {
+      id: "pe_ciclo",
+      grupo: "prod",
+      label: tr("Produção estimada / ciclo", "Estimated production / cycle"),
+      value: kg(i.peC),
+      sub: "PE/ciclo",
+    },
+    {
+      id: "pe_ano",
+      grupo: "prod",
+      label: tr("Produção estimada / ano", "Estimated production / year"),
+      value: kg(i.peA),
+      sub: "PE/ano",
+    },
+    {
+      id: "rb_ciclo",
+      grupo: "rec",
+      label: tr("Receita bruta / ciclo", "Gross revenue / cycle"),
+      value: money(i.rbC, cur, cx),
+      sub: "RB/ciclo",
+    },
+    {
+      id: "rb_ano",
+      grupo: "rec",
+      label: tr("Receita bruta / ano", "Gross revenue / year"),
+      value: money(i.rbA, cur, cx),
+      sub: "RB/ano",
+    },
+    {
+      id: "coe_un",
+      grupo: "coe",
+      label: tr("COE / unidade produzida", "EOC / unit produced"),
+      value: perkg(i.coeUn),
+      sub: "COE/kg",
+    },
+    {
+      id: "coe_ciclo",
+      grupo: "coe",
+      label: tr("COE / ciclo", "EOC / cycle"),
+      value: money(i.coeC, cur, cx),
+      sub: "COE/ciclo",
+    },
+    {
+      id: "coe_ano",
+      grupo: "coe",
+      label: tr("COE / ano", "EOC / year"),
+      value: money(i.coeA, cur, cx),
+      sub: "COE/ano",
+    },
+    {
+      id: "cot_un",
+      grupo: "cot",
+      label: tr("COT / unidade produzida", "TOC / unit produced"),
+      value: perkg(i.cotUn),
+      sub: "COT/kg",
+    },
+    {
+      id: "cot_ciclo",
+      grupo: "cot",
+      label: tr("COT / ciclo", "TOC / cycle"),
+      value: money(i.cotC, cur, cx),
+      sub: "COT/ciclo",
+    },
+    {
+      id: "cot_ano",
+      grupo: "cot",
+      label: tr("COT / ano", "TOC / year"),
+      value: money(i.cotA, cur, cx),
+      sub: "COT/ano",
+    },
+    {
+      id: "ctp_un",
+      grupo: "ctp",
+      label: tr("CTP / unidade produzida", "TPC / unit produced"),
+      value: perkg(i.ctpUn),
+      sub: "CTP/kg",
+    },
+    {
+      id: "ctp_ciclo",
+      grupo: "ctp",
+      label: tr("CTP / ciclo", "TPC / cycle"),
+      value: money(i.ctpC, cur, cx),
+      sub: "CTP/ciclo",
+    },
+    {
+      id: "ctp_ano",
+      grupo: "ctp",
+      label: tr("CTP / ano", "TPC / year"),
+      value: money(i.ctpA, cur, cx),
+      sub: "CTP/ano",
+    },
+    {
+      id: "lo_un",
+      grupo: "rent",
+      label: tr("Lucro operacional / unidade", "Operating profit / unit"),
+      value: perkg(i.loUnid),
+      sub: pc(i.loUnidPct) + " " + tr("do preço", "of price"),
+      tone: i.loUnid >= 0 ? t.econ : t.neg,
+    },
+    {
+      id: "lo_ciclo",
+      grupo: "rent",
+      label: tr("Lucro operacional / ciclo", "Operating profit / cycle"),
+      value: money(i.loCiclo, cur, cx),
+      sub: pc(i.loCicloPct) + " " + tr("da RB", "of GR"),
+      tone: i.loCiclo >= 0 ? t.econ : t.neg,
+    },
+    {
+      id: "mb_coe",
+      grupo: "rent",
+      label: tr("Margem bruta sobre o COE", "Gross margin on EOC"),
+      value: pc(i.mbCoe),
+      sub: "(RB − COE) ÷ COE",
+      tone: i.mbCoe >= 0 ? t.econ : t.neg,
+    },
+    {
+      id: "mb_cot",
+      grupo: "rent",
+      label: tr("Margem bruta sobre o COT", "Gross margin on TOC"),
+      value: pc(i.mbCot),
+      sub: "(RB − COT) ÷ COT",
+      tone: i.mbCot >= 0 ? t.econ : t.neg,
+    },
+    {
+      id: "mb_ctp",
+      grupo: "rent",
+      label: tr("Margem bruta sobre o CTP", "Gross margin on TPC"),
+      value: pc(i.mbCtp),
+      sub: "(RB − CTP) ÷ CTP",
+      tone: i.mbCtp >= 0 ? t.econ : t.neg,
+    },
+    {
+      id: "il",
+      grupo: "rent",
+      label: tr("Índice de lucratividade (IL)", "Profitability index (PI)"),
+      value: pc(i.ilNova),
+      sub: "LO ÷ RB",
+    },
+    {
+      id: "ebitda",
+      grupo: "rent",
+      label: "EBITDA",
+      value: money(M.ebitda, cur, cx),
+      sub: tr("margem ", "margin ") + nBR(M.margemEbitda, 1) + "%",
+    },
+    {
+      id: "tir",
+      grupo: "fin",
+      label: "TIR / IRR",
+      value: pct(M.tir),
+      sub: tr("Taxa Interna de Retorno", "Internal Rate of Return"),
+      tone: M.tir != null && M.tir >= M.tma ? t.pos : t.neg,
+    },
+    { id: "tirm", grupo: "fin", label: "TIRm / MIRR", value: pct(M.tirm), sub: tr("TIR modificada", "Modified IRR") },
+    {
+      id: "vpl_menor",
+      grupo: "fin",
+      label: tr("VPL abaixo da TMA", "NPV below MAR"),
+      value: money(M.vplTaxaMenor, cur, cx),
+      sub: "TMA−Δ " + pct(M.tma - M.varTma),
+      tone: M.vplTaxaMenor >= 0 ? t.gold : t.neg,
+    },
+    {
+      id: "vpla_menor",
+      grupo: "fin",
+      label: tr("VPLa abaixo da TMA", "ANPV below MAR"),
+      value: money(M.vplaTaxaMenor, cur, cx),
+      sub: "TMA−Δ",
+    },
+    {
+      id: "vpl_tma",
+      grupo: "fin",
+      label: tr("VPL na TMA", "NPV at MAR"),
+      value: money(M.vpl, cur, cx),
+      sub: "TMA " + pct(M.tma),
+      tone: M.vpl >= 0 ? t.gold : t.neg,
+    },
+    {
+      id: "vpla_tma",
+      grupo: "fin",
+      label: tr("VPLa na TMA", "ANPV at MAR"),
+      value: money(M.vpla, cur, cx),
+      sub: "TMA",
+    },
+    {
+      id: "vpl_maior",
+      grupo: "fin",
+      label: tr("VPL acima da TMA", "NPV above MAR"),
+      value: money(M.vplTaxaMaior, cur, cx),
+      sub: "TMA+Δ " + pct(M.tma + M.varTma),
+      tone: M.vplTaxaMaior >= 0 ? t.gold : t.neg,
+    },
+    {
+      id: "vpla_maior",
+      grupo: "fin",
+      label: tr("VPLa acima da TMA", "ANPV above MAR"),
+      value: money(M.vplaTaxaMaior, cur, cx),
+      sub: "TMA+Δ",
+    },
+    {
+      id: "pn_coe_ciclo",
+      grupo: "niv",
+      label: tr("Ponto de nivelamento (COE) / ciclo", "Break-even (EOC) / cycle"),
+      value: kg(i.pnCoeC),
+      sub: "COE/ciclo ÷ preço",
+    },
+    {
+      id: "pn_coe_ano",
+      grupo: "niv",
+      label: tr("Ponto de nivelamento (COE) / ano", "Break-even (EOC) / year"),
+      value: kg(i.pnCoeA),
+      sub: "COE/ano ÷ preço",
+    },
+    {
+      id: "pn_cot_ciclo",
+      grupo: "niv",
+      label: tr("Ponto de nivelamento (COT) / ciclo", "Break-even (TOC) / cycle"),
+      value: kg(i.pnCotC),
+      sub: "COT/ciclo ÷ preço",
+    },
+    {
+      id: "pn_cot_ano",
+      grupo: "niv",
+      label: tr("Ponto de nivelamento (COT) / ano", "Break-even (TOC) / year"),
+      value: kg(i.pnCotA),
+      sub: "COT/ano ÷ preço",
+    },
+    {
+      id: "pn_ctp_ciclo",
+      grupo: "niv",
+      label: tr("Ponto de nivelamento (CTP) / ciclo", "Break-even (TPC) / cycle"),
+      value: kg(i.pnCtpC),
+      sub: "CTP/ciclo ÷ preço",
+    },
+    {
+      id: "pn_ctp_ano",
+      grupo: "niv",
+      label: tr("Ponto de nivelamento (CTP) / ano", "Break-even (TPC) / year"),
+      value: kg(i.pnCtpA),
+      sub: "CTP/ano ÷ preço",
+    },
+    {
+      id: "ivp_ciclo_abs",
+      grupo: "niv",
+      label: tr("Índice de viab. da produtividade / ciclo", "Productivity viability index / cycle"),
+      value: kg(i.ivpCicloAbs),
+      sub: "PE/ciclo − PN/ciclo (" + i.fluxoBaseLabel + ")",
+      tone: i.ivpCicloAbs >= 0 ? t.pos : t.neg,
+    },
+    {
+      id: "ivp_ciclo_rel",
+      grupo: "niv",
+      label: tr("IVP relativo / ciclo", "Relative PVI / cycle"),
+      value: nBR(i.ivpCicloRel, 2),
+      sub: "(PN/ciclo)/(PE/ciclo) (" + i.fluxoBaseLabel + ")",
+      tone: i.ivpCicloRel <= 1 ? t.pos : t.neg,
+    },
+    {
+      id: "ivp_ano_abs",
+      grupo: "niv",
+      label: tr("Índice de viab. da produtividade / ano", "Productivity viability index / year"),
+      value: kg(i.ivpAnoAbs),
+      sub: "PE/ano − PN/ano (" + i.fluxoBaseLabel + ")",
+      tone: i.ivpAnoAbs >= 0 ? t.pos : t.neg,
+    },
+  ];
+}
+
+function App() {
+  const [lang, setLang] = useState("pt-BR");
+  CURLANG = lang;
+  const TABS = [
+    ["Sistema", tr("Sistema", "System")],
+    ["Zootécnico", tr("Zootécnico", "Zootechnical")],
+    ["Investimentos", tr("Investimentos", "Investments")],
+    ["Custos", tr("Custos", "Costs")],
+    ["Receita", tr("Receita", "Revenue")],
+    ["Resultados", tr("Resultados", "Results")],
+    ["Comparar", tr("Comparar", "Compare")],
+  ];
+  const [cur, setCur] = useState("USD");
+  const [tab, setTab] = useState("Sistema");
+  const [notacao, setNotacao] = useState("slash");
+  const [refs, setRefs] = useState(() => [
+    {
+      autor: "Castilho-Barros et al.",
+      ano: "2020",
+      titulo: "Economic feasibility of tilapia culture in southern Brazil: a small-scale farm model",
+      fonte: "Aquaculture 515, 734551",
+    },
+  ]);
+  const [dolarData, setDolarData] = useState("2018-04-02");
+  const [nomeAnalista, setNomeAnalista] = useState("");
+  const [showReport, setShowReport] = useState(false);
+  const [dolarInfo, setDolarInfo] = useState({
+    fonte: tr("câmbio de referência (abr/2018)", "reference rate (Apr/2018)"),
+    status: "",
+  });
+  const [systems, setSystems] = useState(() => Object.fromEntries(SYSTEM_LIST.map((s) => [s.id, clone(s)])));
+  const [sist, setSist] = useState("viveiro");
+  const [sensVar, setSensVar] = useState("fca");
+  const [selInd, setSelInd] = useState(() => Object.fromEntries(IND_IDS.map((id) => [id, true])));
+  const toggleInd = (id) => setSelInd((s) => ({ ...s, [id]: !s[id] }));
+  const setAllInd = (val) => setSelInd(Object.fromEntries(IND_IDS.map((id) => [id, val])));
+  const [sensLevels, setSensLevels] = useState([1.2, 1.4, 1.5, 1.6, 1.8]);
+  const S = systems[sist];
+  const cx = S.params.cambio;
+  const M = useMemo(() => compute(S), [S]);
+  const setS = (u) =>
+    setSystems((all) => {
+      const c = clone(all[sist]);
+      u(c);
+      return { ...all, [sist]: c };
+    });
+  const upd = (fn) => setS(fn);
+  const changeSensVar = (k) => {
+    setSensVar(k);
+    const v = SENS_VARS.find((x) => x.key === k);
+    setSensLevels(defaultLevels(v, S));
+  };
+  const switchSist = (id) => {
+    setSist(id);
+    const v = SENS_VARS.find((x) => x.key === sensVar);
+    setSensLevels(defaultLevels(v, systems[id]));
+  };
+  const resetSist = () => setSystems((all) => ({ ...all, [sist]: clone(SYSTEMS[sist]) }));
+  const buscarDolar = async () => {
+    setDolarInfo({ fonte: "", status: tr("consultando o BCB…", "querying BCB…") });
+    const r = await fetchDolarBCB(dolarData);
+    if (r) {
+      setS((c) => (c.params.cambio = +r.valor.toFixed(4)));
+      setDolarInfo({ fonte: r.fonte, status: "ok" });
+    } else setDolarInfo({ fonte: "", status: "erro" });
+  };
+  const sensResults = useMemo(() => {
+    const v = SENS_VARS.find((x) => x.key === sensVar);
+    return sensLevels
+      .filter((x) => x !== "" && !isNaN(x))
+      .map((lvl) => {
+        const c = clone(S);
+        setPath(c, v.path, +lvl);
+        const m = compute(c);
+        return {
+          nivel: +lvl,
+          vpl: m.vpl,
+          vpla: m.vpla,
+          tir: m.tir,
+          tirm: m.tirm,
+          pb: m.pb,
+          rbc: m.rbc,
+          lo: m.loOperacional,
+          ebitda: m.ebitda,
+        };
+      });
+  }, [S, sensVar, sensLevels]);
+  return (
+    <div style={{ background: t.bg, minHeight: "100vh", color: t.ink, fontFamily: t.fontB }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+        *{box-sizing:border-box}
+        .num{border:1px solid ${t.line};background:${t.surfaceAlt};border-radius:7px;padding:7px 9px;font-family:${t.fontM};font-size:13px;color:${t.ink};width:100%;text-align:right;outline:none}
+        .num:focus{border-color:${t.accent};background:#fff;box-shadow:0 0 0 3px rgba(20,184,166,.12)}
+        .card{background:${t.surface};border:1px solid ${t.line};border-radius:12px}
+        .btn{font-family:${t.fontD};font-weight:600;font-size:12.5px;border-radius:8px;padding:8px 13px;cursor:pointer;border:1px solid transparent}
+        .lbl{font-size:12px;color:${t.muted}}
+        .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+        .fieldcol{display:flex;flex-direction:column;gap:9px}
+        table{border-collapse:collapse;width:100%;font-family:${t.fontM};font-size:12px}
+        th,td{text-align:right;padding:6px 9px;border-bottom:1px solid ${t.lineSoft}}
+        th:first-child,td:first-child{text-align:left}
+        thead th{color:${t.muted};font-family:${t.fontB};font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+        select{font-family:${t.fontB};font-size:13px;padding:7px 9px;border-radius:7px;border:1px solid ${t.line};background:#fff;color:${t.ink}}
+        input[type=date]{font-family:${t.fontM};font-size:12.5px;padding:6px 8px;border-radius:7px;border:1px solid ${t.line};background:#fff;color:${t.ink}}
+        .hsel{background:rgba(255,255,255,.10);color:#EAF3F1;border:1px solid rgba(255,255,255,.20)}.hsel option{color:#122E2B}
+        .kpi{transition:.15s}.kpi:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(10,63,58,.07)}
+        .rep h2{font-family:${t.fontD};font-size:15px;color:${t.brand};margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid ${t.line}}
+        .rep p{font-size:12.5px;line-height:1.6;color:#233}
+        .rep table{font-size:11.5px}.rep .cover{min-height:88vh;display:flex;flex-direction:column;justify-content:center}
+        .print-header{display:none;position:fixed;top:0;left:0;right:0;align-items:center;gap:7px;padding:3px 0;font-family:${t.fontD};font-weight:600;font-size:10px;color:${t.brand}}
+        @media print{
+          @page{margin:2.4cm 2cm 1.8cm 3cm}
+          body *{visibility:hidden !important}
+          .report-area,.report-area *{visibility:visible !important}
+          .report-area{position:absolute !important;left:0;top:0;width:100%}
+          .no-print{display:none !important}
+          .rep-page{break-after:page}
+          .rep h2{break-after:avoid}
+          .rep table,.rep .recharts-wrapper,.rep p,.rep-block{break-inside:avoid}
+          .print-header{display:flex !important}
+        }
+      `}</style>
+      <div
+        style={{
+          background: t.brandDeep,
+          color: "#EAF3F1",
+          padding: "12px 22px",
+          display: "flex",
+          alignItems: "center",
+          gap: 14,
+          position: "sticky",
+          top: 0,
+          zIndex: 20,
+          flexWrap: "wrap",
+        }}
+      >
+        <Logo />
+        <div style={{ lineHeight: 1.15 }}>
+          <div style={{ fontFamily: t.fontD, fontWeight: 700, fontSize: 16 }}>AquaValis</div>
+          <div style={{ fontSize: 11, color: "#8FB8B2", maxWidth: 360 }}>
+            {tr(
+              "Plataforma de avaliação da viabilidade econômico-financeira de projetos aquícolas",
+              "Platform for economic-financial viability assessment of aquaculture projects",
+            )}
+          </div>
+        </div>
+        <div style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <select
+            className="hsel"
+            value={lang}
+            onChange={(e) => setLang(e.target.value)}
+            style={{ padding: "6px 8px", borderRadius: 7 }}
+          >
+            {LANGS.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.nome}
+                {l.ativo ? "" : " ⧗"}
+              </option>
+            ))}
+          </select>
+          <div style={{ display: "flex", background: "rgba(255,255,255,.08)", borderRadius: 8, padding: 2 }}>
+            {["USD", "BRL"].map((c) => (
+              <button
+                key={c}
+                className="btn"
+                onClick={() => setCur(c)}
+                style={{
+                  background: cur === c ? t.accent : "transparent",
+                  color: cur === c ? "#06302B" : "#BFE3DE",
+                  padding: "5px 11px",
+                }}
+              >
+                {c === "USD" ? "US$" : "R$"}
+              </button>
+            ))}
+          </div>
+          <button
+            className="btn"
+            onClick={resetSist}
+            style={{ background: "transparent", color: "#BFE3DE", border: "1px solid rgba(255,255,255,.18)" }}
+          >
+            {tr("Restaurar base", "Reset")}
+          </button>
+        </div>
+      </div>
+      <div style={{ position: "sticky", top: 54, zIndex: 15, background: t.bg }}>
+        <div
+          style={{
+            background: t.surface,
+            borderBottom: `1px solid ${t.line}`,
+            padding: "9px 22px",
+            display: "flex",
+            gap: 20,
+            alignItems: "center",
+            flexWrap: "wrap",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span className="lbl">{tr("Data de conversão do dólar", "Dollar conversion date")}</span>
+            <input type="date" value={dolarData} onChange={(e) => setDolarData(e.target.value)} />
+            <button className="btn" onClick={buscarDolar} style={{ background: t.brand, color: "#fff" }}>
+              {tr("Buscar (BCB)", "Fetch (BCB)")}
+            </button>
+            <span style={{ fontFamily: t.fontM, fontSize: 12.5, fontWeight: 600 }}>
+              {"R$ "}
+              {nBR(cx, 4)}/US$
+            </span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span className="lbl">{tr("Notação de unidades", "Unit notation")}</span>
+            <div
+              style={{
+                display: "flex",
+                background: t.surfaceAlt,
+                borderRadius: 8,
+                padding: 2,
+                border: `1px solid ${t.line}`,
+              }}
+            >
+              {[
+                ["slash", unit("kg", "m³", "slash")],
+                ["exp", unit("kg", "m³", "exp")],
+              ].map(([k, l]) => (
+                <button
+                  key={k}
+                  className="btn"
+                  onClick={() => setNotacao(k)}
+                  style={{
+                    background: notacao === k ? t.brand : "transparent",
+                    color: notacao === k ? "#fff" : t.muted,
+                    padding: "4px 10px",
+                  }}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div
+            style={{
+              fontSize: 11,
+              color: dolarInfo.status === "erro" ? t.neg : t.faint,
+              fontFamily: t.fontM,
+              maxWidth: 340,
+            }}
+          >
+            {dolarInfo.status === "erro"
+              ? tr(
+                  "Consulta bloqueada pelo navegador — informe a cotação manualmente na aba Sistema. No produto real a busca roda no servidor.",
+                  "Request blocked by the browser — enter the rate manually in the System tab. In production this runs server-side.",
+                )
+              : dolarInfo.status === "consultando o BCB…" || dolarInfo.status === "querying BCB…"
+                ? dolarInfo.status
+                : dolarInfo.fonte
+                  ? tr("Fonte: ", "Source: ") + trL(dolarInfo.fonte)
+                  : ""}
+          </div>
+          <button
+            className="btn"
+            onClick={() => setShowReport(true)}
+            style={{
+              marginLeft: "auto",
+              background: t.gold,
+              color: "#fff",
+              boxShadow: "0 2px 8px rgba(185,131,46,.35)",
+            }}
+          >
+            {tr("Emitir relatório", "Generate report")}
+          </button>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            gap: 4,
+            padding: "10px 22px",
+            flexWrap: "wrap",
+            borderBottom: `1px solid ${t.line}`,
+            boxShadow: "0 4px 10px -6px rgba(11,42,38,.18)",
+          }}
+        >
+          {TABS.map(([id, lbl]) => (
+            <button
+              key={id}
+              className="btn"
+              onClick={() => setTab(id)}
+              style={{
+                background: tab === id ? t.brand : t.surface,
+                color: tab === id ? "#fff" : t.muted,
+                border: `1px solid ${tab === id ? t.brand : t.line}`,
+              }}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div style={{ padding: 22, maxWidth: 1180, margin: "0 auto" }}>
+        {tab === "Sistema" && (
+          <TabSistema
+            S={S}
+            M={M}
+            upd={upd}
+            sist={sist}
+            switchSist={switchSist}
+            notacao={notacao}
+            dolarData={dolarData}
+            cur={cur}
+            cx={cx}
+          />
+        )}
+        {tab === "Zootécnico" && <TabZoo S={S} M={M} upd={upd} notacao={notacao} cur={cur} cx={cx} />}
+        {tab === "Investimentos" && <TabInvest S={S} M={M} cur={cur} cx={cx} upd={upd} notacao={notacao} />}
+        {tab === "Custos" && <TabCustos S={S} M={M} cur={cur} cx={cx} upd={upd} notacao={notacao} />}
+        {tab === "Receita" && <TabReceita S={S} M={M} cur={cur} cx={cx} upd={upd} notacao={notacao} />}
+        {tab === "Resultados" && (
+          <TabResultados
+            S={S}
+            upd={upd}
+            dolarData={dolarData}
+            M={M}
+            cur={cur}
+            cx={cx}
+            selInd={selInd}
+            toggleInd={toggleInd}
+            setAllInd={setAllInd}
+            sensVar={sensVar}
+            sensLevels={sensLevels}
+            setSensLevels={setSensLevels}
+            changeSensVar={changeSensVar}
+            sensResults={sensResults}
+          />
+        )}
+        {tab === "Comparar" && <TabComparar cur={cur} cx={cx} />}
+      </div>
+      <div
+        style={{
+          padding: "16px 22px",
+          borderTop: `1px solid ${t.line}`,
+          fontSize: 11,
+          color: t.faint,
+          lineHeight: 1.55,
+        }}
+      >
+        <div style={{ marginBottom: 6, color: t.muted }}>
+          <b style={{ color: t.ink }}>{tr("Equipe técnica", "Technical team")}:</b>{" "}
+          <a href="mailto:contato@aquavalis.example" style={{ color: t.brand }}>
+            contato@aquavalis.example
+          </a>
+          {" · "}
+          {tr("suporte e feedback", "support & feedback")}
+        </div>
+        {tr(
+          "Privacidade (LGPD): esta plataforma segue os princípios de proteção de dados da Lei 13.709/2018. Os dados inseridos permanecem no seu navegador; nada é enviado a servidores nesta versão. Você pode limpar tudo em ‘Restaurar base’.",
+          "Privacy (Brazilian LGPD): this platform follows the data-protection principles of Law 13.709/2018. Data stays in your browser; nothing is sent to servers in this version. You can clear everything with ‘Reset’.",
+        )}
+        {!ACTIVE_LANGS.has(lang) && (
+          <span style={{ color: t.gold }}>
+            {" · "}
+            {tr(
+              "Tradução deste idioma em andamento (exibindo PT-BR).",
+              "Translation for this language is in progress (showing English).",
+            )}
+          </span>
+        )}
+      </div>
+      {showReport && (
+        <Report
+          S={S}
+          M={M}
+          refs={refs}
+          setRefs={setRefs}
+          cur={cur}
+          cx={cx}
+          notacao={notacao}
+          dolarData={dolarData}
+          nomeAnalista={nomeAnalista}
+          setNomeAnalista={setNomeAnalista}
+          selInd={selInd}
+          onClose={() => setShowReport(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function TabSistema({ S, M, upd, sist, switchSist, notacao, dolarData, cur, cx }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <Card title={tr("Sistema de produção", "Production system")} icon="◆" note={statusLabel(S.status)}>
+        <p style={{ fontSize: 12.5, color: t.muted, margin: "0 0 12px", lineHeight: 1.55 }}>
+          {tr(
+            "Escolha o sistema a avaliar. Cada sistema define a base de estocagem e o conjunto típico de investimentos e custos.",
+            "Choose the system to assess. Each system sets the stocking basis and its typical investment and cost items.",
+          )}
+        </p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 10 }}>
+          {SYSTEM_LIST.map((s) => {
+            const sel = s.id === sist;
+            return (
+              <button
+                key={s.id}
+                onClick={() => switchSist(s.id)}
+                style={{
+                  textAlign: "left",
+                  cursor: "pointer",
+                  borderRadius: 10,
+                  padding: "11px 13px",
+                  border: `1.5px solid ${sel ? t.brand : t.line}`,
+                  background: sel ? "#EAF7F4" : t.surface,
+                }}
+              >
+                <div style={{ fontFamily: t.fontD, fontWeight: 600, fontSize: 13.5, color: t.ink }}>{trL(s.nome)}</div>
+                <div style={{ fontSize: 11, color: t.muted, marginTop: 2 }}>
+                  {tr("base", "basis")} {s.unidade}
+                  {" · "}
+                  {statusLabel(s.status)}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </Card>
+      <div className="grid2" style={{ alignItems: "start" }}>
+        <Card title={tr("Classificação e dimensionamento", "Classification and sizing")} icon="◆">
+          <div className="fieldcol" style={{ marginBottom: 8 }}>
+            <div>
+              <div className="lbl" style={{ marginBottom: 4 }}>
+                {tr("Tipo de produção", "Production type")}
+              </div>
+              <select value={S.tipo} onChange={(e) => upd((c) => (c.tipo = e.target.value))} style={{ width: "100%" }}>
+                {TIPOS.map((tp) => (
+                  <option key={tp} value={tp}>
+                    {trL(tp)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <div className="lbl" style={{ marginBottom: 4 }}>
+                {tr("Fase de cultivo", "Culture phase")}
+              </div>
+              <select value={S.fase} onChange={(e) => upd((c) => (c.fase = e.target.value))} style={{ width: "100%" }}>
+                {FASES.map((f) => (
+                  <option key={f} value={f}>
+                    {trL(f)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          {S.base === "area" ? (
+            <div className="fieldcol">
+              <Field
+                label={tr("Número de", "Number of") + " " + (trL(S.unidadeNome) || tr("unidades", "units"))}
+                v={S.zoo.nUnidades}
+                on={(x) => upd((c) => (c.zoo.nUnidades = x))}
+                step={1}
+              />
+              <Field
+                label={tr("Área por unidade (ha)", "Area per unit (ha)")}
+                v={S.zoo.areaPorUnidade}
+                on={(x) => upd((c) => (c.zoo.areaPorUnidade = x))}
+                step={0.5}
+                d={2}
+              />
+              <Field
+                label={tr("Densidade", "Density") + " (" + unit(tr("peixes", "fish"), "m²", notacao) + ")"}
+                v={S.zoo.densidade}
+                on={(x) => upd((c) => (c.zoo.densidade = x))}
+                lever={true}
+              />
+            </div>
+          ) : (
+            <div className="fieldcol">
+              <Field
+                label={tr("Número de", "Number of") + " " + (trL(S.unidadeNome) || tr("unidades", "units"))}
+                v={S.zoo.nUnidades}
+                on={(x) => upd((c) => (c.zoo.nUnidades = x))}
+                step={1}
+              />
+              <Field
+                label={tr("Volume/unidade (m³)", "Volume/unit (m³)")}
+                v={S.zoo.volUnidade}
+                on={(x) => upd((c) => (c.zoo.volUnidade = x))}
+                step={1}
+              />
+              <Field
+                label={tr("Densidade", "Density") + " (" + unit(tr("peixes", "fish"), "m³", notacao) + ")"}
+                v={S.zoo.densidade}
+                on={(x) => upd((c) => (c.zoo.densidade = x))}
+                lever={true}
+              />
+            </div>
+          )}
+          <Row
+            label={tr("Base de estocagem total", "Total stocking basis")}
+            value={nBR(M.baseTotal) + " " + S.unidade}
+            last={true}
+          />
+        </Card>
+        <Card title={tr("Parâmetros financeiros", "Financial parameters")} icon="◆">
+          <div className="fieldcol">
+            <Field
+              label={tr("Horizonte (anos)", "Horizon (years)")}
+              v={S.params.horizonte}
+              on={(x) => upd((c) => (c.params.horizonte = x))}
+              step={1}
+            />
+            <Field
+              label={tr("Câmbio (R$/US$)", "Exchange (R$/US$)")}
+              v={S.params.cambio}
+              on={(x) => upd((c) => (c.params.cambio = x))}
+              step={0.01}
+              d={2}
+            />
+            <PctF
+              label={tr("Reinvest./anualização", "Reinvest./annualization")}
+              v={S.params.taxaReinv}
+              on={(x) => upd((c) => (c.params.taxaReinv = x))}
+            />
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function validarZoo(z) {
+  const esp = ESPECIES_FW.find((e) => e.id === (z.especie || "tilapia")) || null;
+  if (!esp) return { esp: null, flags: [] };
+  const flags = [];
+  const chk = (label, val, rng, un) => {
+    if (val != null && !isNaN(val) && (val < rng[0] || val > rng[1]))
+      flags.push({ label, val, lo: rng[0], hi: rng[1], un });
+  };
+  chk(tr("FCA", "FCR"), z.fca, esp.fca, "");
+  chk(tr("Duração do ciclo", "Cycle length"), z.cicloDias, esp.ciclo, tr(" dias", " d"));
+  chk(tr("Peso de abate", "Harvest weight"), z.pesoFinal, esp.peso, " kg");
+  chk(tr("Mortalidade", "Mortality"), z.mortalidade, esp.mort, "%");
+  return { esp, flags };
+}
+
+function TabZoo({ S, M, upd, notacao, cur, cx }) {
+  const z = S.zoo;
+  const val = validarZoo(z);
+  return (
+    <div>
+      <div className="grid2" style={{ alignItems: "start" }}>
+        <Card
+          title={
+            tr("Premissas de produção", "Production assumptions") + " (" + trL(S.fase || "Engorda").toLowerCase() + ")"
+          }
+          icon="◆"
+        >
+          <div style={{ marginBottom: 8 }}>
+            <div className="lbl" style={{ marginBottom: 4 }}>
+              {tr("Espécie (referência zootécnica)", "Species (zootechnical reference)")}
+            </div>
+            <select
+              value={z.especie || "tilapia"}
+              onChange={(e) => upd((c) => (c.zoo.especie = e.target.value))}
+              style={{ width: "100%" }}
+            >
+              {ESPECIES_FW.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {trL(e.nome)}
+                  {" — "}
+                  {e.sp}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div style={{ marginBottom: 8 }}>
+            <div className="lbl" style={{ marginBottom: 4 }}>
+              {tr("Escalonamento da produção", "Production staggering")}
+            </div>
+            <select
+              value={z.escalonamento}
+              onChange={(e) => upd((c) => (c.zoo.escalonamento = e.target.value))}
+              style={{ width: "100%" }}
+            >
+              {ESCALON.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.label()}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="fieldcol">
+            <Field
+              label={tr("Densidade", "Density")}
+              v={z.densidade}
+              on={(x) => upd((c) => (c.zoo.densidade = x))}
+              lever={true}
+            />
+            <Field
+              label={tr("Mortalidade (%)", "Mortality (%)")}
+              v={z.mortalidade}
+              on={(x) => upd((c) => (c.zoo.mortalidade = x))}
+              lever={true}
+            />
+            <Field
+              label={tr("Peso inicial (kg)", "Initial weight (kg)")}
+              v={z.pesoInicial}
+              on={(x) => upd((c) => (c.zoo.pesoInicial = x))}
+              step={1e-3}
+              d={4}
+            />
+            <Field
+              label={tr("Peso final (kg)", "Final weight (kg)")}
+              v={z.pesoFinal}
+              on={(x) => upd((c) => (c.zoo.pesoFinal = x))}
+              step={0.05}
+              d={2}
+            />
+            <Field
+              label={tr("FCA", "FCR")}
+              v={z.fca}
+              on={(x) => upd((c) => (c.zoo.fca = x))}
+              step={0.1}
+              d={1}
+              lever={true}
+            />
+            <Field
+              label={tr("Duração do ciclo (dias)", "Cycle duration (days)")}
+              v={z.cicloDias}
+              on={(x) => upd((c) => (c.zoo.cicloDias = x))}
+              step={5}
+            />
+          </div>
+          {val.esp && (
+            <div
+              style={{
+                marginTop: 10,
+                padding: "9px 11px",
+                borderRadius: 8,
+                border: `1px solid ${val.flags.length ? "#E7C27D" : t.line}`,
+                background: val.flags.length ? "#FCF4E4" : t.surfaceAlt,
+              }}
+            >
+              {val.flags.length === 0 ? (
+                <div style={{ fontSize: 12, color: t.brand, fontWeight: 600 }}>
+                  {"✓ "}
+                  {tr("Parâmetros dentro das faixas típicas de", "Parameters within typical ranges for")}{" "}
+                  {trL(val.esp.nome)}
+                </div>
+              ) : (
+                <div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: "#9A6A16", marginBottom: 5 }}>
+                    {"⚠ "}
+                    {tr("Fora da faixa típica de", "Outside typical range for")} {trL(val.esp.nome)}:
+                  </div>
+                  {val.flags.map((f, i) => (
+                    <div key={i} style={{ fontSize: 11.5, color: "#7A5410", lineHeight: 1.5 }}>
+                      {"• "}
+                      {f.label}
+                      {": "}
+                      {nBR(f.val, f.un === " kg" ? 2 : f.un === "" ? 1 : 0) + f.un}
+                      {" — "}
+                      {tr("típico", "typical")} {nBR(f.lo, f.un === " kg" ? 2 : f.un === "" ? 1 : 0)}–
+                      {nBR(f.hi, f.un === " kg" ? 2 : f.un === "" ? 1 : 0) + f.un}
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div style={{ fontSize: 10.5, color: t.faint, marginTop: 6 }}>
+                {tr("Referência", "Reference")}
+                {": "}
+                {val.esp.ref}
+                {" · DOI "}
+                {val.esp.doi}
+              </div>
+            </div>
+          )}
+          <div style={{ fontSize: 11, color: t.faint, marginTop: 8, lineHeight: 1.5 }}>
+            {tr(
+              "Ciclos/ano = 365 ÷ dias do ciclo (valor fracionado), inclusive no povoamento único — a mesma unidade pode repetir o ciclo ao longo do ano. Produção, receita e custos variáveis (ração, alevinos) escalam com os ciclos; mão de obra, encargos e depreciação são anuais. A relação crescimento × tempo (TGC/SGR) refina esse cálculo no próximo pacote.",
+              "Cycles/year = 365 ÷ cycle days (fractional), including single stocking — the same unit can repeat the cycle over the year. Production, revenue and variable costs (feed, fingerlings) scale with cycles; labour, charges and depreciation are annual. The growth × time relationship (TGC/SGR) refines it in the next package.",
+            )}
+          </div>
+        </Card>
+        <Card title={tr("Resultados derivados", "Derived results")} icon="◇">
+          <Row
+            label={tr("Ciclos por ano (calculado)", "Cycles per year (computed)")}
+            value={nBR(M.ciclosAno, 2)}
+            strong={true}
+          />
+          <Row label={tr("Nº inicial de peixes", "Initial fish count")} value={nBR(M.nInicial)} />
+          <Row label={tr("Sobrevivência", "Survival")} value={nBR(M.sobrev * 100, 0) + "%"} />
+          <Row label={tr("Nº final de peixes", "Final fish count")} value={nBR(M.nFinal)} />
+          <Row label={tr("Produção anual", "Annual production")} value={nBR(M.producao) + " kg"} strong={true} />
+          <Row
+            label={tr("Ração consumida", "Feed consumed")}
+            value={nBR(M.racaoKg) + " " + unit("kg", tr("ano", "yr"), notacao)}
+          />
+          <Row
+            label={tr("Produtividade", "Productivity") + " (" + unit("kg", S.unidade, notacao) + ")"}
+            value={nBR(M.produtividade, 1)}
+            last={true}
+          />
+        </Card>
+      </div>
+      <div style={{ marginTop: 12 }}>
+        <Card
+          title={tr("Programa alimentar (rações do ciclo)", "Feeding program (cycle feeds)")}
+          icon="◆"
+          note={unit(money(M.precoRacaoEf, cur, cx, 3), "kg", notacao) + " " + tr("(médio)", "(avg)")}
+        >
+          <table>
+            <thead>
+              <tr>
+                <th>{tr("Ração", "Feed")}</th>
+                <th>{tr("Preço", "Price")}</th>
+                <th>{tr("Unidade", "Unit")}</th>
+                <th>{tr("Uso no ciclo", "Cycle use")}</th>
+                <th>{csym(cur) + "/kg"}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {(S.custo.racoes || []).map((r, i) => (
+                <tr key={i}>
+                  <td>
+                    <select
+                      value={r.cat}
+                      onChange={(e) => upd((c) => (c.custo.racoes[i].cat = e.target.value))}
+                      style={{ width: "100%", padding: "3px 4px", fontSize: 11.5 }}
+                    >
+                      <optgroup label={tr("Fareladas", "Mash")}>
+                        {RACOES_CAT.farelada.map((n) => (
+                          <option key={n} value={n}>
+                            {trL(n)}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label={tr("Granuladas", "Pelleted")}>
+                        {RACOES_CAT.granulada.map((n) => (
+                          <option key={n} value={n}>
+                            {trL(n)}
+                          </option>
+                        ))}
+                      </optgroup>
+                    </select>
+                  </td>
+                  <td>
+                    <input
+                      className="num"
+                      style={{ width: 80, padding: "3px 6px" }}
+                      type="number"
+                      step={0.01}
+                      value={r.preco}
+                      onChange={(e) => upd((c) => (c.custo.racoes[i].preco = +e.target.value))}
+                    />
+                  </td>
+                  <td>
+                    <select
+                      value={r.unidade}
+                      onChange={(e) => upd((c) => (c.custo.racoes[i].unidade = e.target.value))}
+                      style={{ padding: "3px 4px", fontSize: 11 }}
+                    >
+                      <option value="kg">{tr("por kg", "per kg")}</option>
+                      <option value="saca25">{tr("saca 25 kg", "25 kg sack")}</option>
+                    </select>
+                  </td>
+                  <td>
+                    <div style={{ position: "relative", width: 66 }}>
+                      <input
+                        className="num"
+                        style={{ width: 66, padding: "3px 18px 3px 6px" }}
+                        type="number"
+                        value={r.share}
+                        onChange={(e) => upd((c) => (c.custo.racoes[i].share = +e.target.value))}
+                      />
+                      <span style={{ position: "absolute", right: 6, top: 5, fontSize: 10, color: t.faint }}>%</span>
+                    </div>
+                  </td>
+                  <td style={{ fontFamily: t.fontM, fontSize: 12 }}>{money(precoRacaoKg(r), cur, cx, 3)}</td>
+                  <td>
+                    <button onClick={() => upd((c) => c.custo.racoes.splice(i, 1))} style={rmBtn}>
+                      ×
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
+            <button
+              className="btn"
+              onClick={() =>
+                upd((c) => {
+                  c.custo.racoes = c.custo.racoes || [];
+                  c.custo.racoes.push({ cat: "Granulada 4 mm", preco: 0.5, unidade: "kg", share: 0 });
+                })
+              }
+              style={{ background: t.brand, color: "#fff" }}
+            >
+              {"+ "}
+              {tr("Adicionar ração", "Add feed")}
+            </button>
+            <span style={{ marginLeft: "auto", fontFamily: t.fontM, fontSize: 13, fontWeight: 600 }}>
+              {tr("Preço médio ponderado", "Weighted avg price")}
+              {": "}
+              {unit(money(M.precoRacaoEf, cur, cx, 3), "kg", notacao)}
+              {" · "}
+              {tr("custo de ração", "feed cost")} {unit(money(M.cRacao, cur, cx), tr("ano", "yr"), notacao)}
+            </span>
+          </div>
+          <div style={{ fontSize: 11, color: t.faint, marginTop: 8, lineHeight: 1.5 }}>
+            {tr(
+              "Informe o preço por kg ou por saca de 25 kg — a plataforma padroniza tudo em US$/kg. ‘Uso no ciclo’ é a participação de cada ração no consumo total (ponderação). O custo total decorre do FCA e da produção. Muitas produções usam mais de uma ração ao longo do ciclo; adicione quantas forem necessárias.",
+              "Enter the price per kg or per 25 kg sack — the platform standardises everything to US$/kg. ‘Cycle use’ is each feed’s share of total consumption (weighting). Total cost derives from FCR and production. Many operations use more than one feed across the cycle; add as many as needed.",
+            )}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function TabInvest({ S, M, cur, cx, upd, notacao }) {
+  const total = M.investTotal || 1;
+  const nUn = S.zoo.nUnidades || 1;
+  const ivEff = (it) => (it.porUnidade ? (it.v || 0) * nUn : it.v || 0);
+  const proInc = !!(S.proLabore && S.proLabore.incluir);
+  const proShare = proInc ? ((S.proLabore.valor || 0) / total) * 100 : 0;
+  const maxShare = Math.max(1e-4, proShare, ...S.invest.map((it) => (ivEff(it) / total) * 100));
+  const withIdx = S.invest.map((it, i) => ({ it, i }));
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <Card title={tr("Investimento inicial", "Initial investment")} icon="◆" note={money(M.investTotal, cur, cx)}>
+        <table>
+          <thead>
+            <tr>
+              <th>{tr("Item", "Item")}</th>
+              <th style={{ textAlign: "center" }}>{tr("un.", "unit")}</th>
+              <th>{tr("Valor", "Value")}</th>
+              <th>{tr("Vida", "Life")}</th>
+              <th>{unit(tr("Deprec.", "Deprec."), tr("ano", "yr"), notacao)}</th>
+              <th>%</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {CATEGORIAS.map(([cid, clabel]) => {
+              const grp = withIdx.filter(({ it }) => (it.classe || "buro") === cid);
+              if (!grp.length) return null;
+              return (
+                <React.Fragment key={cid}>
+                  <tr>
+                    <td
+                      colSpan={7}
+                      style={{
+                        background: t.surfaceAlt,
+                        fontFamily: t.fontD,
+                        fontWeight: 600,
+                        fontSize: 11,
+                        color: t.brand,
+                        padding: "6px 9px",
+                        textTransform: "uppercase",
+                        letterSpacing: ".04em",
+                      }}
+                    >
+                      {clabel()}
+                    </td>
+                  </tr>
+                  {grp.map(({ it, i }) => (
+                    <tr key={i}>
+                      <td>
+                        <input
+                          className="num"
+                          style={{ textAlign: "left", fontFamily: t.fontB, width: "100%" }}
+                          value={trL(it.nome)}
+                          onChange={(e) => upd((c) => (c.invest[i].nome = e.target.value))}
+                        />
+                      </td>
+                      <td style={{ textAlign: "center" }}>
+                        <input
+                          type="checkbox"
+                          checked={!!it.porUnidade}
+                          onChange={(e) => upd((c) => (c.invest[i].porUnidade = e.target.checked))}
+                          title={tr("multiplicar pelo nº de unidades", "multiply by number of units")}
+                        />
+                        {it.porUnidade ? (
+                          <div style={{ fontSize: 9, color: t.faint, fontFamily: t.fontM }}>×{nBR(nUn)}</div>
+                        ) : null}
+                      </td>
+                      <td>
+                        <input
+                          className="num"
+                          style={{ width: 82, padding: "3px 6px" }}
+                          type="number"
+                          value={it.v}
+                          onChange={(e) => upd((c) => (c.invest[i].v = +e.target.value))}
+                        />
+                        {it.porUnidade ? (
+                          <div style={{ fontSize: 9, color: t.faint, fontFamily: t.fontM, textAlign: "right" }}>
+                            {"= "}
+                            {money(ivEff(it), cur, cx)}
+                          </div>
+                        ) : null}
+                      </td>
+                      <td>
+                        <input
+                          className="num"
+                          style={{ width: 46, padding: "3px 6px" }}
+                          type="number"
+                          value={it.vida}
+                          onChange={(e) => upd((c) => (c.invest[i].vida = +e.target.value))}
+                        />
+                      </td>
+                      <td>{it.vida > 0 ? money(ivEff(it) / it.vida, cur, cx) : "—"}</td>
+                      <td>
+                        <Pct share={(ivEff(it) / total) * 100} maxShare={maxShare} />
+                      </td>
+                      <td>
+                        <button onClick={() => upd((c) => c.invest.splice(i, 1))} style={rmBtn}>
+                          ×
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </React.Fragment>
+              );
+            })}
+            {proInc && (
+              <tr>
+                <td style={{ fontFamily: t.fontB, fontSize: 12 }}>
+                  {tr("Pró-labore do analista", "Analyst owner's draw")}
+                </td>
+                <td />
+                <td>
+                  <input
+                    className="num"
+                    style={{ width: 82, padding: "3px 6px" }}
+                    type="number"
+                    value={S.proLabore.valor}
+                    onChange={(e) => upd((c) => (c.proLabore.valor = +e.target.value))}
+                  />
+                </td>
+                <td>—</td>
+                <td>—</td>
+                <td>
+                  <Pct share={proShare} maxShare={maxShare} />
+                </td>
+                <td />
+              </tr>
+            )}
+          </tbody>
+        </table>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
+          <span style={{ fontSize: 12, color: t.muted }}>{tr("Adicionar em:", "Add to:")}</span>
+          {CATEGORIAS.map(([cid, clabel]) => (
+            <button
+              key={cid}
+              className="btn"
+              onClick={() =>
+                upd((c) =>
+                  c.invest.push({
+                    nome: tr("Novo item", "New item"),
+                    v: 0,
+                    vida: cid === "equip" ? 10 : cid === "civil" ? 20 : 0,
+                    classe: cid,
+                  }),
+                )
+              }
+              style={{ background: t.surface, color: t.brand, border: `1px solid ${t.line}`, fontSize: 11 }}
+            >
+              {"+ "}
+              {clabel()}
+            </button>
+          ))}
+        </div>
+        <div style={{ display: "flex", gap: 14, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
+          <label
+            style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: t.muted, cursor: "pointer" }}
+          >
+            <input
+              type="checkbox"
+              checked={proInc}
+              onChange={(e) => upd((c) => (c.proLabore.incluir = e.target.checked))}
+            />
+            {tr("Incluir pró-labore do analista", "Include analyst owner's draw")}
+          </label>
+          <span style={{ marginLeft: "auto", fontFamily: t.fontM, fontSize: 13, fontWeight: 600 }}>
+            {tr("Total", "Total")}
+            {": "}
+            {money(M.investTotal, cur, cx)}
+            {" · "}
+            {tr("deprec. equip.", "equip. deprec.")} {unit(money(M.depEquip, cur, cx), tr("ano", "yr"), notacao)}
+            {" · "}
+            {tr("deprec. civil", "civil deprec.")} {unit(money(M.depCivil, cur, cx), tr("ano", "yr"), notacao)}
+          </span>
+        </div>
+        <div style={{ fontSize: 11, color: t.faint, marginTop: 8 }}>
+          {tr(
+            "‘un.’ multiplica o valor pelo número de unidades de produção. Gradiente na coluna %: verde = menor participação, vermelho = maior.",
+            "‘unit’ multiplies the value by the number of production units. % gradient: green = smallest share, red = largest.",
+          )}
+        </div>
+      </Card>
+      <Card
+        title={tr("Financiamento (crédito rural)", "Financing (rural credit)")}
+        icon="◆"
+        note={S.fin && S.fin.ativo ? money(M.loan, cur, cx) : tr("sem financiamento", "unfinanced")}
+      >
+        <label
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            fontSize: 12.5,
+            color: t.muted,
+            cursor: "pointer",
+            marginBottom: 8,
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={!!(S.fin && S.fin.ativo)}
+            onChange={(e) =>
+              upd((c) => {
+                if (!c.fin) c.fin = { ...FIN_CFG };
+                c.fin.ativo = e.target.checked;
+              })
+            }
+          />
+          {tr("Incluir financiamento do investimento", "Include investment financing")}
+        </label>
+        {S.fin && S.fin.ativo && (
+          <div>
+            <div className="fieldcol">
+              <PctF
+                label={tr("% financiado do investimento", "% of investment financed")}
+                v={S.fin.pctFin}
+                on={(x) => upd((c) => (c.fin.pctFin = x))}
+              />
+              <PctF
+                label={tr("Taxa de juros (a.a.)", "Interest rate (p.a.)")}
+                v={S.fin.taxaJuros}
+                on={(x) => upd((c) => (c.fin.taxaJuros = x))}
+              />
+              <Field
+                label={tr("Carência (anos)", "Grace (years)")}
+                v={S.fin.carencia}
+                on={(x) => upd((c) => (c.fin.carencia = x))}
+                step={1}
+              />
+              <Field
+                label={tr("Prazo de amortização (anos)", "Amortization term (years)")}
+                v={S.fin.prazo}
+                on={(x) => upd((c) => (c.fin.prazo = x))}
+                step={1}
+              />
+            </div>
+            <div style={{ marginTop: 6 }}>
+              <div className="lbl" style={{ marginBottom: 4 }}>
+                {tr("Sistema de amortização", "Amortization system")}
+              </div>
+              <select
+                value={S.fin.sistema}
+                onChange={(e) => upd((c) => (c.fin.sistema = e.target.value))}
+                style={{ width: "100%" }}
+              >
+                <option value="sac">
+                  {"SAC — "}
+                  {tr("amortização constante", "constant amortization")}
+                </option>
+                <option value="price">
+                  {"Price — "}
+                  {tr("parcela constante", "constant payment")}
+                </option>
+              </select>
+            </div>
+            <Row label={tr("Valor financiado", "Loan amount")} value={money(M.loan, cur, cx)} />
+            <Row
+              label={tr("Capital próprio (ano 0)", "Equity (year 0)")}
+              value={money(M.investTotal - M.loan, cur, cx)}
+            />
+            <Row
+              label={tr("VPL do capital próprio", "Equity NPV")}
+              value={M.vplEquity != null ? money(M.vplEquity, cur, cx) : "—"}
+            />
+            <Row
+              label={tr("TIR do capital próprio", "Equity IRR")}
+              value={M.tirEquity != null ? pct(M.tirEquity) : "—"}
+            />
+            <Row
+              label={tr("DSCR (mín. · médio)", "DSCR (min · avg)")}
+              value={M.dscrMin != null ? nBR(M.dscrMin, 2) + " · " + nBR(M.dscrMed, 2) : "—"}
+              strong={true}
+              last={true}
+            />
+            <div style={{ fontSize: 11, color: t.faint, marginTop: 8, lineHeight: 1.5 }}>
+              {tr(
+                "Durante a carência paga-se só juros. DSCR = fluxo do projeto ÷ serviço da dívida; bancos costumam exigir DSCR ≥ 1,2–1,3.",
+                "During grace only interest is paid. DSCR = project cash flow ÷ debt service; banks usually require DSCR ≥ 1.2–1.3.",
+              )}
+            </div>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function TabCustos({ S, M, cur, cx, upd, notacao }) {
+  const cust = S.custeio || CUSTEIO_CFG;
+  const cu = S.custo;
+  const ra = S.regimeArea || { tipo: "propria" };
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div className="grid2" style={{ alignItems: "start" }}>
+        <Card title={tr("Insumos", "Inputs")} icon="◆">
+          <div className="fieldcol">
+            <Field
+              label={
+                tr("Preço do alevino", "Fingerling price") + " (" + unit(csym(cur), tr("un.", "ea."), notacao) + ")"
+              }
+              v={cu.precoAlevino}
+              on={(x) => upd((c) => (c.custo.precoAlevino = x))}
+              step={0.01}
+              d={2}
+            />
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div className="lbl" style={{ flex: 1, minWidth: 0 }}>
+                {tr("Preço médio da ração", "Avg feed price") + " (" + unit(csym(cur), "kg", notacao) + ")"}
+              </div>
+              <div
+                className="num"
+                style={{
+                  width: 210,
+                  flexShrink: 0,
+                  background: t.surfaceAlt,
+                  cursor: "default",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <span>{money(M.precoRacaoEf, cur, cx, 3)}</span>
+                <span style={{ fontSize: 9, color: t.faint }}>{tr("edite no Zootécnico", "edit in Zootechnical")}</span>
+              </div>
+            </div>
+          </div>
+          <Row label={tr("Custo de alevinos", "Fingerling cost")} value={money(M.cAlevinos, cur, cx)} />
+          <Row label={tr("Custo de ração", "Feed cost")} value={money(M.cRacao, cur, cx)} strong={true} />
+          <div style={{ borderTop: `1px solid ${t.line}`, marginTop: 10, paddingTop: 8 }}>
+            <div className="lbl" style={{ marginBottom: 6 }}>
+              {tr("Insumos adicionais", "Extra inputs")}
+            </div>
+            {(cu.insumos || []).map((o, i) => (
+              <div
+                key={i}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 62px 84px 24px",
+                  gap: 6,
+                  alignItems: "center",
+                  marginBottom: 6,
+                }}
+              >
+                <input
+                  className="num"
+                  style={{ textAlign: "left", fontFamily: t.fontB }}
+                  placeholder={tr("Insumo", "Input")}
+                  value={trL(o.nome)}
+                  onChange={(e) => upd((c) => (c.custo.insumos[i].nome = e.target.value))}
+                />
+                <input
+                  className="num"
+                  style={{ textAlign: "left" }}
+                  placeholder={tr("un.", "unit")}
+                  value={o.unidade}
+                  onChange={(e) => upd((c) => (c.custo.insumos[i].unidade = e.target.value))}
+                />
+                <input
+                  className="num"
+                  type="number"
+                  value={o.v}
+                  onChange={(e) => upd((c) => (c.custo.insumos[i].v = +e.target.value))}
+                />
+                <button onClick={() => upd((c) => c.custo.insumos.splice(i, 1))} style={rmBtn}>
+                  ×
+                </button>
+              </div>
+            ))}
+            <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 4, flexWrap: "wrap" }}>
+              <button
+                className="btn"
+                onClick={() =>
+                  upd((c) => {
+                    if (!c.custo.insumos) c.custo.insumos = [];
+                    c.custo.insumos.push({ nome: tr("Novo insumo", "New input"), unidade: "kg", v: 0 });
+                  })
+                }
+                style={{ background: t.brand, color: "#fff" }}
+              >
+                {"+ "}
+                {tr("Adicionar insumo", "Add input")}
+              </button>
+              <span style={{ fontSize: 11, color: t.faint }}>
+                {tr("nome · unidade · custo no ciclo", "name · unit · cycle cost")}
+                {" ("}
+                {csym(cur)})
+              </span>
+            </div>
+            <Row
+              label={tr("Total de insumos adicionais", "Extra inputs total")}
+              value={money(M.cInsumos, cur, cx)}
+              last={true}
+            />
+          </div>
+        </Card>
+        <Card title={tr("Mão de obra", "Labour")} icon="◆" note={money(M.cMOfixos + M.cMOtemp, cur, cx)}>
+          <div
+            style={{
+              fontSize: 11,
+              color: t.faint,
+              fontWeight: 600,
+              textTransform: "uppercase",
+              letterSpacing: ".05em",
+              margin: "2px 0 6px",
+            }}
+          >
+            {tr("Contrato fixo", "Permanent")}
+          </div>
+          <div className="fieldcol">
+            <Field
+              label={tr("Nº fixos", "No. fixed")}
+              v={cu.moFixosN}
+              on={(x) => upd((c) => (c.custo.moFixosN = x))}
+              step={1}
+              lever={true}
+            />
+            <Field
+              label={tr("Salário/mês", "Salary/mo")}
+              v={cu.moFixosSalario}
+              on={(x) => upd((c) => (c.custo.moFixosSalario = x))}
+              step={10}
+            />
+            <PctF
+              label={tr("Encargos sociais (CLT)", "Social charges (CLT)")}
+              v={cu.moFixosEncargos}
+              on={(x) => upd((c) => (c.custo.moFixosEncargos = x))}
+            />
+          </div>
+          <div
+            style={{
+              fontSize: 11,
+              color: t.faint,
+              fontWeight: 600,
+              textTransform: "uppercase",
+              letterSpacing: ".05em",
+              margin: "10px 0 6px",
+            }}
+          >
+            {tr("Temporário", "Temporary")}
+          </div>
+          <div className="fieldcol">
+            <Field
+              label={tr("Nº temp.", "No. temp")}
+              v={cu.moTempN}
+              on={(x) => upd((c) => (c.custo.moTempN = x))}
+              step={1}
+              lever={true}
+            />
+            <Field
+              label={tr("Custo/período", "Cost/period")}
+              v={cu.moTempCusto}
+              on={(x) => upd((c) => (c.custo.moTempCusto = x))}
+              step={10}
+            />
+            <Field
+              label={tr("Nº períodos", "No. periods")}
+              v={cu.moTempPeriodos}
+              on={(x) => upd((c) => (c.custo.moTempPeriodos = x))}
+              step={1}
+            />
+          </div>
+        </Card>
+      </div>
+      <Card title={tr("Outros custos operacionais", "Other operating costs")} icon="◆">
+        {cu.outros.map((o, i) => {
+          const base = M.coe || 1;
+          const maxShare = Math.max(1e-4, ...cu.outros.map((x) => ((x.v || 0) / base) * 100));
+          return (
+            <div
+              key={i}
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 96px 56px 24px",
+                gap: 8,
+                alignItems: "center",
+                marginBottom: 6,
+              }}
+            >
+              <input
+                className="num"
+                style={{ textAlign: "left", fontFamily: t.fontB }}
+                value={trL(o.nome)}
+                onChange={(e) => upd((c) => (c.custo.outros[i].nome = e.target.value))}
+              />
+              <input
+                className="num"
+                type="number"
+                value={o.v}
+                onChange={(e) => upd((c) => (c.custo.outros[i].v = +e.target.value))}
+              />
+              <Pct share={((o.v || 0) / base) * 100} maxShare={maxShare} />
+              <button onClick={() => upd((c) => c.custo.outros.splice(i, 1))} style={rmBtn}>
+                ×
+              </button>
+            </div>
+          );
+        })}
+        <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 8, flexWrap: "wrap" }}>
+          <button
+            className="btn"
+            onClick={() => upd((c) => c.custo.outros.push({ nome: tr("Novo custo", "New cost"), v: 0 }))}
+            style={{ background: t.brand, color: "#fff" }}
+          >
+            {"+ "}
+            {tr("Adicionar custo", "Add cost")}
+          </button>
+          <span style={{ fontSize: 11, color: t.faint }}>{tr("% sobre o COE", "% of EOC")}</span>
+        </div>
+      </Card>
+      <Card title={tr("Regime de posse da área/instalação", "Area/facility tenure")} icon="◆">
+        <div className="fieldcol">
+          <div>
+            <div className="lbl" style={{ marginBottom: 4 }}>
+              {tr("Regime", "Tenure")}
+            </div>
+            <select
+              value={ra.tipo}
+              onChange={(e) => upd((c) => (c.regimeArea.tipo = e.target.value))}
+              style={{ width: "100%" }}
+            >
+              <option value="propria">{tr("Própria", "Owned")}</option>
+              <option value="alugada">{tr("Alugada", "Rented")}</option>
+              <option value="arrendada">{tr("Arrendada", "Leased")}</option>
+            </select>
+          </div>
+          {ra.tipo === "propria" ? (
+            <Field
+              label={
+                tr("Custo de oportunidade da área", "Area opportunity cost") +
+                " (" +
+                unit(csym(cur), tr("ano", "yr"), notacao) +
+                ")"
+              }
+              v={ra.custoOport}
+              on={(x) => upd((c) => (c.regimeArea.custoOport = x))}
+              step={100}
+            />
+          ) : (
+            <Field
+              label={tr("Aluguel/arrendamento", "Rent/lease") + " (" + unit(csym(cur), tr("ano", "yr"), notacao) + ")"}
+              v={ra.aluguel}
+              on={(x) => upd((c) => (c.regimeArea.aluguel = x))}
+              step={100}
+            />
+          )}
+        </div>
+        <div style={{ fontSize: 11, color: t.faint, marginTop: 6 }}>
+          {tr(
+            "Área própria: entra como custo de oportunidade no CTP. Alugada/arrendada: entra como custo operacional (COE).",
+            "Owned: enters as opportunity cost in TPC. Rented/leased: enters as an operating cost (EOC).",
+          )}
+        </div>
+      </Card>
+      <Card title={tr("Estrutura de custos (COE → COT → CTP)", "Cost structure (EOC → TOC → TPC)")} icon="◇">
+        <CostRow
+          label="COE"
+          desc={tr(
+            "Custo Operacional Efetivo — desembolsos do ciclo produtivo",
+            "Effective Operating Cost — cycle cash outlays",
+          )}
+          value={money(M.coe, cur, cx)}
+        />
+        <CostSub
+          label={tr("+ Encargos sociais (CLT)", "+ Social charges (CLT)")}
+          value={money(M.encSociais, cur, cx)}
+        />
+        <CostSub
+          label={tr("+ Encargos financeiros (custeio)", "+ Financial charges (working cap.)")}
+          value={money(M.encFinanceiros, cur, cx)}
+        />
+        <CostSub
+          label={tr("+ Depreciação dos equipamentos", "+ Equipment depreciation")}
+          value={money(M.depEquip, cur, cx)}
+        />
+        <CostRow
+          label="COT"
+          desc={tr("Custo Operacional Total", "Total Operating Cost")}
+          value={money(M.cot, cur, cx)}
+        />
+        <CostSub
+          label={tr("+ Depreciação da construção civil", "+ Civil construction depreciation")}
+          value={money(M.depCivil, cur, cx)}
+        />
+        <div
+          style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, alignItems: "center", padding: "3px 0" }}
+        >
+          <label
+            style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: t.muted, cursor: "pointer" }}
+          >
+            <input
+              type="checkbox"
+              checked={!!S.ctp.remEmpregadorInc}
+              onChange={(e) => upd((c) => (c.ctp.remEmpregadorInc = e.target.checked))}
+            />
+            {tr("+ Remuneração do empregador (opcional)", "+ Employer's pay (optional)")}
+          </label>
+          <input
+            className="num"
+            style={{ width: 96 }}
+            type="number"
+            value={S.ctp.remEmpregador}
+            disabled={!S.ctp.remEmpregadorInc}
+            onChange={(e) => upd((c) => (c.ctp.remEmpregador = +e.target.value))}
+          />
+        </div>
+        <div
+          style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, alignItems: "center", padding: "3px 0" }}
+        >
+          <label
+            style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: t.muted, cursor: "pointer" }}
+          >
+            <input
+              type="checkbox"
+              checked={!!S.ctp.amortizacaoInc}
+              onChange={(e) => upd((c) => (c.ctp.amortizacaoInc = e.target.checked))}
+            />
+            {tr("+ Amortização do investimento (opcional)", "+ Investment amortization (optional)")}
+          </label>
+          <span style={{ fontFamily: t.fontM, fontSize: 12.5, color: t.muted }}>{money(M.amortizacao, cur, cx)}</span>
+        </div>
+        <CostSub
+          label={
+            ra.tipo === "propria"
+              ? tr("+ Custo de oportunidade da área", "+ Area opportunity cost")
+              : tr("aluguel/arrendamento (já no COE)", "rent/lease (already in EOC)")
+          }
+          value={ra.tipo === "propria" ? money(M.custoOportArea, cur, cx) : "—"}
+        />
+        <CostRow
+          label="CTP"
+          desc={tr("Custo Total da Produção", "Total Production Cost")}
+          value={money(M.ctp, cur, cx)}
+          strong={true}
+        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr auto",
+            gap: 8,
+            alignItems: "center",
+            padding: "8px 0 3px",
+            borderTop: `1px solid ${t.line}`,
+            marginTop: 6,
+          }}
+        >
+          <label style={{ fontSize: 12.5, color: t.text, fontWeight: 600 }}>
+            {tr("Base do fluxo de caixa", "Cash-flow basis")}
+          </label>
+          <select
+            value={S.params.fluxoBase === "ctp" ? "ctp" : "cot"}
+            onChange={(e) => upd((c) => (c.params.fluxoBase = e.target.value))}
+            style={{ width: 150 }}
+          >
+            <option value="cot">
+              {"COT — "}
+              {tr("Custo Operacional Total (padrão)", "Total Operating Cost (default)")}
+            </option>
+            <option value="ctp">
+              {"CTP — "}
+              {tr("Custo Total da Produção", "Total Production Cost")}
+            </option>
+          </select>
+        </div>
+        <div style={{ fontSize: 11, color: t.faint, marginTop: 6, lineHeight: 1.5 }}>
+          {tr(
+            "Base de cálculo por ciclo produtivo. O fluxo de caixa anual usa (Receita − base selecionada) × ",
+            "Per-production-cycle basis. The annual cash flow uses (Revenue − selected basis) × ",
+          ) +
+            nBR(M.ciclosAno, 2) +
+            tr(
+              " ciclos/ano. Sem seleção do analista, a plataforma adota o COT como padrão. A base escolhida também define o ponto de nivelamento de referência do IVP.",
+              " cycles/year. Without the analyst's selection, the platform adopts the TOC as default. The chosen basis also sets the reference break-even point used by the PVI.",
+            )}
+        </div>
+      </Card>
+      <Card
+        title={tr("Financiamento do custeio (capital de giro)", "Working-capital financing")}
+        icon="◆"
+        note={M.custAtivo ? pct(M.taxaCicloEf) + tr(" por ciclo", " per cycle") : tr("sem financiamento", "unfinanced")}
+      >
+        <label
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            fontSize: 12.5,
+            color: t.muted,
+            cursor: "pointer",
+            marginBottom: 8,
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={M.custAtivo}
+            onChange={(e) =>
+              upd((c) => {
+                if (!c.custeio) c.custeio = { ...CUSTEIO_CFG };
+                c.custeio.ativo = e.target.checked;
+              })
+            }
+          />
+          {tr(
+            "O projeto necessita de financiamento para o custeio da produção",
+            "The project needs financing for production working capital",
+          )}
+        </label>
+        {M.custAtivo ? (
+          <div>
+            <div style={{ marginBottom: 8 }}>
+              <div className="lbl" style={{ marginBottom: 4 }}>
+                {tr("Programa / linha de crédito", "Program / credit line")}
+              </div>
+              <select
+                value={cust.programa}
+                onChange={(e) => upd((c) => (c.custeio.programa = e.target.value))}
+                style={{ width: "100%" }}
+              >
+                {PROG_CUSTEIO.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome()}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div style={{ marginBottom: 8 }}>
+              <div className="lbl" style={{ marginBottom: 4 }}>
+                {tr("Forma de informar o encargo", "How to enter the charge")}
+              </div>
+              <select
+                value={cust.modo}
+                onChange={(e) => upd((c) => (c.custeio.modo = e.target.value))}
+                style={{ width: "100%" }}
+              >
+                <option value="efetiva">
+                  {tr("Taxa efetiva por ciclo (direta)", "Effective rate per cycle (direct)")}
+                </option>
+                <option value="anual">
+                  {tr("Taxa anual + carência (calculada)", "Annual rate + grace (computed)")}
+                </option>
+              </select>
+            </div>
+            <div className="fieldcol">
+              <PctF
+                label={tr("% do custeio financiado", "% of working capital financed")}
+                v={cust.pctFin}
+                on={(x) => upd((c) => (c.custeio.pctFin = x))}
+              />
+              {cust.modo === "efetiva" ? (
+                <PctF
+                  label={tr(
+                    "Taxa efetiva sobre o custeio (por ciclo)",
+                    "Effective rate on working capital (per cycle)",
+                  )}
+                  v={cust.taxaEfetiva}
+                  on={(x) => upd((c) => (c.custeio.taxaEfetiva = x))}
+                />
+              ) : (
+                <>
+                  <PctF
+                    label={tr("Taxa de juros (a.a.)", "Interest rate (p.a.)")}
+                    v={cust.taxaAA}
+                    on={(x) => upd((c) => (c.custeio.taxaAA = x))}
+                  />
+                  <Field
+                    label={tr("Carência após a colheita (dias)", "Grace after harvest (days)")}
+                    v={cust.carenciaDias}
+                    on={(x) => upd((c) => (c.custeio.carenciaDias = x))}
+                    step={15}
+                  />
+                  <Field
+                    label={tr("Prazo de pagamento (meses)", "Repayment term (months)")}
+                    v={cust.prazoMeses}
+                    on={(x) => upd((c) => (c.custeio.prazoMeses = x))}
+                    step={1}
+                  />
+                </>
+              )}
+            </div>
+            <Row
+              label={tr("Custeio financiado (por ciclo)", "Financed working capital (per cycle)")}
+              value={money(M.custeioFin / (M.ciclosAno || 1), cur, cx)}
+            />
+            {cust.modo === "anual" && (
+              <Row
+                label={tr("Exposição (ciclo + carência)", "Exposure (cycle + grace)")}
+                value={nBR(((S.zoo.cicloDias || 0) + (cust.carenciaDias || 0)) / 365, 2) + tr(" ano", " yr")}
+              />
+            )}
+            <Row
+              label={tr("Taxa efetiva sobre o custeio", "Effective rate on working capital")}
+              value={pct(M.taxaCicloEf, 2)}
+            />
+            <Row
+              label={tr("Encargos financeiros (por ciclo)", "Financial charges (per cycle)")}
+              value={money(M.encFinanceiros / (M.ciclosAno || 1), cur, cx)}
+            />
+            <Row
+              label={tr("Encargos financeiros (por ano)", "Financial charges (per year)")}
+              value={money(M.encFinanceiros, cur, cx)}
+              strong={true}
+              last={true}
+            />
+            <div style={{ fontSize: 11, color: t.faint, marginTop: 8, lineHeight: 1.5 }}>
+              {tr(
+                "O encargo é rateado por item na proporção do custeio financiado (valor do item × % financiado × taxa efetiva) e compõe o COT. As taxas variam por programa, safra e enquadramento: informe a taxa vigente (fonte: Manual de Crédito Rural — MCR/Bacen).",
+                "The charge is allocated per item in proportion to the financed working capital (item × % financed × effective rate) and composes the TOC. Rates vary by program, season and eligibility: enter the current rate (source: Rural Credit Manual — MCR/Bacen).",
+              )}
+            </div>
+          </div>
+        ) : (
+          <div style={{ fontSize: 11.5, color: t.faint, lineHeight: 1.5 }}>
+            {tr(
+              "Custeio bancado com recursos próprios: não há encargos financeiros, e a coluna correspondente é omitida do relatório.",
+              "Working capital funded with own resources: there are no financial charges, and the matching column is omitted from the report.",
+            )}
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function TabReceita({ S, M, cur, cx, upd, notacao }) {
+  return (
+    <div className="grid2" style={{ alignItems: "start" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <Card title={tr("Preço de venda", "Sale price")} icon="◆">
+          <Field
+            label={tr("Preço do produto", "Product price") + " (" + unit(csym(cur), "kg", notacao) + ")"}
+            v={S.receita.precoProduto}
+            on={(x) => upd((c) => (c.receita.precoProduto = x))}
+            step={0.02}
+            d={2}
+            lever={true}
+          />
+          <Row label={tr("Produção anual", "Annual production")} value={nBR(M.producao) + " kg"} />
+          <Row
+            label={tr("Receita bruta anual", "Annual gross revenue")}
+            value={money(M.rb, cur, cx)}
+            strong={true}
+            last={true}
+          />
+        </Card>
+        <Card title={tr("Variação para sensibilidade (±%)", "Sensitivity variation (±%)")} icon="◈">
+          <div style={{ fontSize: 11.5, color: t.muted, marginBottom: 8, lineHeight: 1.4 }}>
+            {tr(
+              "Amplitude de variação, para cima e para baixo, aplicada nos cenários de sensibilidade do relatório (TIR e TIRm).",
+              "Up-and-down variation range applied to the report's sensitivity scenarios (IRR and MIRR).",
+            )}
+          </div>
+          <div className="fieldcol">
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div className="lbl" style={{ flex: 1, minWidth: 0 }}>
+                {tr("Preço de comercialização (±%)", "Sale price (±%)")}
+              </div>
+              <input
+                className="num"
+                style={{ width: 118, flexShrink: 0 }}
+                type="number"
+                step={1}
+                value={Math.round((S.params.varPreco || 0) * 100)}
+                onChange={(e) => upd((c) => (c.params.varPreco = Math.max(0, (+e.target.value || 0) / 100)))}
+              />
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div className="lbl" style={{ flex: 1, minWidth: 0 }}>
+                {tr("Preço da ração (±%)", "Feed price (±%)")}
+              </div>
+              <input
+                className="num"
+                style={{ width: 118, flexShrink: 0 }}
+                type="number"
+                step={1}
+                value={Math.round((S.params.varRacao || 0) * 100)}
+                onChange={(e) => upd((c) => (c.params.varRacao = Math.max(0, (+e.target.value || 0) / 100)))}
+              />
+            </div>
+          </div>
+        </Card>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <Card
+          title={tr("Rampa de produção (primeiros anos)", "Production ramp (early years)")}
+          icon="◆"
+          note={S.params.rampaAtiva ? tr("ativa", "on") : tr("desativada", "off")}
+        >
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              fontSize: 12.5,
+              color: t.muted,
+              cursor: "pointer",
+              marginBottom: 8,
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={!!S.params.rampaAtiva}
+              onChange={(e) => upd((c) => (c.params.rampaAtiva = e.target.checked))}
+            />
+            {tr(
+              "Aplicar rampa (produção parcial nos primeiros anos)",
+              "Apply ramp (partial production in early years)",
+            )}
+          </label>
+          {S.params.rampaAtiva && (
+            <div>
+              {(S.params.rampa || []).map((r, i) => (
+                <div
+                  key={i}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "70px 1fr 52px 24px",
+                    gap: 8,
+                    alignItems: "center",
+                    marginBottom: 6,
+                  }}
+                >
+                  <span style={{ fontSize: 12, color: t.muted }}>
+                    {tr("Ano", "Year")} {i + 1}
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={r}
+                    onChange={(e) => upd((c) => (c.params.rampa[i] = +e.target.value))}
+                  />
+                  <span style={{ fontFamily: t.fontM, fontSize: 12.5, textAlign: "right" }}>{nBR(r * 100, 0)}%</span>
+                  <button onClick={() => upd((c) => c.params.rampa.splice(i, 1))} style={rmBtn}>
+                    ×
+                  </button>
+                </div>
+              ))}
+              <button
+                className="btn"
+                onClick={() =>
+                  upd((c) => {
+                    if (!c.params.rampa) c.params.rampa = [];
+                    c.params.rampa.push(1);
+                  })
+                }
+                style={{
+                  background: t.surface,
+                  color: t.brand,
+                  border: `1px solid ${t.line}`,
+                  fontSize: 11,
+                  marginTop: 2,
+                }}
+              >
+                {"+ "}
+                {tr("Ano", "Year")}
+              </button>
+              <div style={{ fontSize: 11, color: t.faint, marginTop: 8, lineHeight: 1.5 }}>
+                {tr(
+                  "Fração da produção plena em cada ano inicial; anos além da lista assumem 100%. Escala receita e custos variáveis; os custos fixos permanecem integrais.",
+                  "Fraction of full production in each early year; years beyond the list assume 100%. Scales revenue and variable costs; fixed costs stay full.",
+                )}
+              </div>
+            </div>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function HeadKpi({ label, value, accent }) {
+  return (
+    <div>
+      <div style={{ fontSize: 11.5, color: "rgba(234,243,241,.78)", marginBottom: 3 }}>{label}</div>
+      <div style={{ fontFamily: t.fontM, fontSize: 23, fontWeight: 700, color: accent }}>{value}</div>
+    </div>
+  );
+}
+
+function TileKpi({ label, value, sub, tone }) {
+  return (
+    <div style={{ border: `1px solid ${t.line}`, borderRadius: 10, padding: "10px 12px", background: t.surface }}>
+      <div style={{ fontSize: 11, color: t.muted, marginBottom: 5, lineHeight: 1.25, minHeight: 28 }}>{label}</div>
+      <div style={{ fontFamily: t.fontM, fontSize: 17, fontWeight: 700, color: tone || t.ink }}>{value}</div>
+      {sub && <div style={{ fontSize: 10, color: t.faint, fontFamily: t.fontM, marginTop: 2 }}>{trF(sub)}</div>}
+    </div>
+  );
+}
+
+function simWith(S, dPreco, dRacao, dFca, dMortPP) {
+  const S2 = JSON.parse(JSON.stringify(S));
+  S2.receita.precoProduto = (S.receita.precoProduto || 0) * (1 + dPreco);
+  if (S2.custo && Array.isArray(S2.custo.racoes))
+    S2.custo.racoes.forEach((r) => {
+      r.preco = (r.preco || 0) * (1 + dRacao);
+    });
+  S2.zoo.fca = (S.zoo.fca || 0) * (1 + dFca);
+  S2.zoo.mortalidade = Math.min(95, Math.max(0, (S.zoo.mortalidade || 0) + dMortPP));
+  return compute(S2);
+}
+
+const triSample = (min, mode, max) => {
+  if (max <= min) return mode;
+  const u = Math.random(),
+    f = (mode - min) / (max - min);
+  return u < f
+    ? min + Math.sqrt(u * (max - min) * (mode - min))
+    : max - Math.sqrt((1 - u) * (max - min) * (max - mode));
+};
+
+function PieComp({ data, title, cur, cx }) {
+  const tot = data.reduce((a, e) => a + e.value, 0) || 1;
+  return (
+    <div className="card" style={{ padding: 16 }}>
+      <CardT>{title}</CardT>
+      <div style={{ display: "grid", gridTemplateColumns: "170px 1fr", gap: 14, alignItems: "center" }}>
+        <div style={{ height: 180 }}>
+          <ResponsiveContainer>
+            <PieChart>
+              <Pie data={data} dataKey="value" nameKey="name" innerRadius={40} outerRadius={70} paddingAngle={2}>
+                {data.map((e, i) => (
+                  <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip
+                formatter={(v) => money(v, cur, cx)}
+                contentStyle={{ fontFamily: t.fontM, fontSize: 12, borderRadius: 8 }}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+        <div>
+          {data.map((e, i) => (
+            <div
+              key={i}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                padding: "3px 0",
+                borderBottom: `1px solid ${t.lineSoft}`,
+              }}
+            >
+              <span
+                style={{ width: 10, height: 10, borderRadius: 3, background: CHART_COLORS[i % CHART_COLORS.length] }}
+              />
+              <span style={{ fontSize: 12, color: t.muted, flex: 1 }}>{e.name}</span>
+              <span style={{ fontFamily: t.fontM, fontSize: 12 }}>{money(e.value, cur, cx)}</span>
+              <span style={{ fontFamily: t.fontM, fontSize: 12, fontWeight: 600, width: 52, textAlign: "right" }}>
+                {nBR((e.value / tot) * 100, 1)}%
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TabResultados({
+  S,
+  upd,
+  dolarData,
+  M,
+  cur,
+  cx,
+  selInd,
+  toggleInd,
+  setAllInd,
+  sensVar,
+  sensLevels,
+  setSensLevels,
+  changeSensVar,
+  sensResults,
+}) {
+  const [selOpen, setSelOpen] = useState(false);
+  const [mc, setMc] = useState(null);
+  const [riskKey, setRiskKey] = useState("vpl");
+  const [sensInd, setSensInd] = useState("vpl");
+  const ri = riskInd(riskKey);
+  const vp = S.params.varPreco || 0,
+    vr = S.params.varRacao || 0;
+  const vf = S.params.varFca != null ? S.params.varFca : 0.1;
+  const vm = S.params.varMort != null ? S.params.varMort : 5;
+  const setP = (k, v) => upd((c) => (c.params[k] = v));
+  const tornado = useMemo(() => {
+    const base = ri.get(M);
+    const items = [
+      {
+        k: tr("Preço de venda", "Sale price"),
+        faixa: "±" + nBR(vp * 100, 0) + "%",
+        lo: ri.get(simWith(S, -vp, 0, 0, 0)),
+        hi: ri.get(simWith(S, vp, 0, 0, 0)),
+      },
+      {
+        k: tr("Preço da ração", "Feed price"),
+        faixa: "±" + nBR(vr * 100, 0) + "%",
+        lo: ri.get(simWith(S, 0, vr, 0, 0)),
+        hi: ri.get(simWith(S, 0, -vr, 0, 0)),
+      },
+      {
+        k: tr("FCA", "FCR"),
+        faixa: "±" + nBR(vf * 100, 0) + "%",
+        lo: ri.get(simWith(S, 0, 0, vf, 0)),
+        hi: ri.get(simWith(S, 0, 0, -vf, 0)),
+      },
+      {
+        k: tr("Mortalidade", "Mortality"),
+        faixa: "±" + nBR(vm, 0) + "pp",
+        lo: ri.get(simWith(S, 0, 0, 0, vm)),
+        hi: ri.get(simWith(S, 0, 0, 0, -vm)),
+      },
+    ]
+      .filter((it) => it.lo != null && it.hi != null && !isNaN(it.lo) && !isNaN(it.hi))
+      .map((it) => ({
+        ...it,
+        min: Math.min(it.lo, it.hi),
+        max: Math.max(it.lo, it.hi),
+        swing: Math.abs(it.hi - it.lo),
+      }));
+    items.sort((a, b) => b.swing - a.swing);
+    return { base, items };
+  }, [S, M, riskKey, vp, vr, vf, vm]);
+  const runMC = () => {
+    const N = 800,
+      vals = [];
+    for (let i = 0; i < N; i++) {
+      const m = simWith(S, triSample(-vp, 0, vp), triSample(-vr, 0, vr), triSample(-vf, 0, vf), triSample(-vm, 0, vm));
+      const v = ri.get(m);
+      if (v != null && !isNaN(v)) vals.push(v);
+    }
+    if (!vals.length) {
+      setMc(null);
+      return;
+    }
+    vals.sort((a, b) => a - b);
+    const n = vals.length,
+      q = (p) => vals[Math.floor(p * (n - 1))];
+    const thr = ri.thr(M);
+    const ok = (ri.dir === "gt" ? vals.filter((v) => v > thr) : vals.filter((v) => v < thr)).length / n;
+    const lo = vals[0],
+      hi = vals[n - 1],
+      bins = 16,
+      w = (hi - lo) / bins || 1;
+    const hist = Array.from({ length: bins }, (_, k) => ({ x: lo + w * (k + 0.5), n: 0 }));
+    vals.forEach((v) => {
+      const k = Math.min(bins - 1, Math.max(0, Math.floor((v - lo) / w)));
+      hist[k].n++;
+    });
+    setMc({
+      n,
+      ok,
+      thr,
+      key: riskKey,
+      p5: q(0.05),
+      p50: q(0.5),
+      p95: q(0.95),
+      mean: vals.reduce((a, b) => a + b, 0) / n,
+      hist,
+    });
+  };
+  const tRange = (() => {
+    const vs = tornado.items.flatMap((i) => [i.min, i.max]).concat([tornado.base]);
+    const mn = Math.min(...vs),
+      mx = Math.max(...vs);
+    return { mn, mx, span: mx - mn || 1 };
+  })();
+  const ris = riskInd(sensInd);
+  const sensVarLabel = (SENS_VARS.find((v) => v.key === sensVar) || SENS_VARS[0]).label();
+  const sensPlot = sensResults.map((r) => {
+    const raw = r[sensInd];
+    const thr = ris.thr(M);
+    return {
+      nivel: r.nivel,
+      raw,
+      v: riskPlot(ris, raw, cur, cx),
+      ok: raw == null || isNaN(raw) ? false : ris.dir === "gt" ? raw > thr : raw < thr,
+    };
+  });
+  const inds = indicatorList(M, cur, cx);
+  const bySel = (g) => inds.filter((x) => x.grupo === g && selInd[x.id]);
+  const viavel = M.vpl >= 0 && M.tir != null && M.tir >= M.tma;
+  const nSel = inds.filter((x) => selInd[x.id]).length;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div
+        className="card"
+        style={{
+          padding: 18,
+          background: `linear-gradient(135deg, ${t.brandDeep}, ${t.brand})`,
+          color: "#EAF3F1",
+          border: "none",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
+          <span style={{ fontFamily: t.fontD, fontWeight: 600, fontSize: 15 }}>
+            {tr("Painel de resultados", "Results dashboard")}
+          </span>
+          <span
+            style={{
+              padding: "3px 10px",
+              borderRadius: 20,
+              fontSize: 12,
+              fontWeight: 700,
+              background: viavel ? "rgba(95,191,155,.25)" : "rgba(210,96,58,.28)",
+              color: viavel ? "#BFF3E0" : "#FFC9B4",
+              border: `1px solid ${viavel ? "rgba(95,191,155,.5)" : "rgba(210,96,58,.5)"}`,
+            }}
+          >
+            {viavel
+              ? tr("✓ Projeto viável na TMA", "✓ Viable at MAR")
+              : tr("△ Atenção: abaixo da TMA", "△ Caution: below MAR")}
+          </span>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 14 }}>
+          <HeadKpi
+            label={tr("VPL na TMA", "NPV at MAR")}
+            value={money(M.vpl, cur, cx)}
+            accent={M.vpl >= 0 ? "#F2C879" : "#FFB199"}
+          />
+          <HeadKpi label="TIR" value={pct(M.tir)} accent="#8FE8D2" />
+          <HeadKpi
+            label="Payback"
+            value={M.pb == null ? "—" : nBR(M.pb, 2) + " " + tr("anos", "yrs")}
+            accent="#8FE8D2"
+          />
+          <HeadKpi
+            label={tr("Resultado líquido / ano", "Net result / year")}
+            value={money(M.resultado, cur, cx)}
+            accent={M.resultado >= 0 ? "#F2C879" : "#FFB199"}
+          />
+        </div>
+      </div>
+      <div className="card" style={{ padding: 16 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
+          <CardT nomb={true}>{tr("Indicadores", "Indicators")}</CardT>
+          <span style={{ fontSize: 12, color: t.faint }}>
+            {nSel}/{inds.length} {tr("selecionados", "selected")}
+          </span>
+          <button
+            className="btn"
+            onClick={() => setSelOpen((o) => !o)}
+            style={{
+              marginLeft: "auto",
+              background: selOpen ? t.brand : t.surface,
+              color: selOpen ? "#fff" : t.brand,
+              border: `1px solid ${t.line}`,
+            }}
+          >
+            {selOpen ? tr("Fechar seleção", "Close selection") : tr("Selecionar indicadores", "Select indicators")}
+          </button>
+        </div>
+        {selOpen && (
+          <div
+            style={{
+              border: `1px solid ${t.line}`,
+              borderRadius: 10,
+              padding: 12,
+              marginBottom: 14,
+              background: t.surfaceAlt,
+            }}
+          >
+            <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+              <button
+                className="btn"
+                onClick={() => setAllInd(true)}
+                style={{ background: t.surface, border: `1px solid ${t.line}`, fontSize: 11 }}
+              >
+                {tr("Marcar todos", "Select all")}
+              </button>
+              <button
+                className="btn"
+                onClick={() => setAllInd(false)}
+                style={{ background: t.surface, border: `1px solid ${t.line}`, fontSize: 11 }}
+              >
+                {tr("Limpar", "Clear")}
+              </button>
+            </div>
+            {GRUPOS_IND.map(([gid, glabel]) => {
+              const gi = inds.filter((x) => x.grupo === gid);
+              if (!gi.length) return null;
+              return (
+                <div key={gid} style={{ marginBottom: 8 }}>
+                  <div
+                    style={{
+                      fontFamily: t.fontD,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: t.brand,
+                      textTransform: "uppercase",
+                      letterSpacing: ".03em",
+                      marginBottom: 4,
+                    }}
+                  >
+                    {glabel()}
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {gi.map((x) => (
+                      <label
+                        key={x.id}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 5,
+                          fontSize: 11.5,
+                          color: t.muted,
+                          cursor: "pointer",
+                          background: selInd[x.id] ? "rgba(20,184,166,.12)" : t.surface,
+                          border: `1px solid ${selInd[x.id] ? t.accent : t.line}`,
+                          padding: "3px 8px",
+                          borderRadius: 6,
+                        }}
+                      >
+                        <input type="checkbox" checked={!!selInd[x.id]} onChange={() => toggleInd(x.id)} />
+                        {x.label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {GRUPOS_IND.map(([gid, glabel]) => {
+          const gi = bySel(gid);
+          if (!gi.length) return null;
+          return (
+            <div key={gid} style={{ marginBottom: 14 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <span style={{ width: 4, height: 14, borderRadius: 2, background: t.accent }} />
+                <span style={{ fontFamily: t.fontD, fontWeight: 600, fontSize: 12.5, color: t.ink }}>{glabel()}</span>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(158px, 1fr))", gap: 10 }}>
+                {gi.map((x) => (
+                  <TileKpi key={x.id} label={x.label} value={x.value} sub={x.sub} tone={x.tone} />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+        {nSel === 0 && (
+          <div style={{ fontSize: 12.5, color: t.faint, padding: 8 }}>
+            {tr(
+              "Nenhum indicador selecionado. Use ‘Selecionar indicadores’.",
+              "No indicator selected. Use ‘Select indicators’.",
+            )}
+          </div>
+        )}
+      </div>
+      <Card title={tr("Taxa Mínima de Atratividade (TMA)", "Minimum Attractive Rate (MAR)")} icon="◆" note={pct(M.tma)}>
+        <div className="fieldcol">
+          <div>
+            <div className="lbl" style={{ marginBottom: 4 }}>
+              {tr("Fonte da taxa oficial", "Official rate source")}
+            </div>
+            <select
+              value={S.params.tmaFonte}
+              onChange={(e) => upd((c) => (c.params.tmaFonte = e.target.value))}
+              style={{ width: "100%" }}
+            >
+              {TMA_FONTES.map(([id, lb]) => (
+                <option key={id} value={id}>
+                  {trL(lb)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <PctF
+            label={tr("Taxa oficial", "Official rate")}
+            v={S.params.tmaOficial}
+            on={(x) => upd((c) => (c.params.tmaOficial = x))}
+          />
+          <PctF
+            label={tr("Prêmio de risco (EMBI+)", "Risk premium (EMBI+)")}
+            v={S.params.tmaPremio}
+            on={(x) => upd((c) => (c.params.tmaPremio = x))}
+          />
+        </div>
+        <div className="fieldcol" style={{ marginTop: 4 }}>
+          <PctF
+            label={tr("Variação ± da faixa", "Band variation ±")}
+            v={S.params.tmaVariacao}
+            on={(x) => upd((c) => (c.params.tmaVariacao = x))}
+          />
+          <div style={{ gridColumn: "span 2" }}>
+            <Row
+              label={tr("TMA = taxa oficial + prêmio de risco", "MAR = official rate + risk premium")}
+              value={pct(M.tma)}
+              strong={true}
+              last={true}
+            />
+          </div>
+        </div>
+        <div style={{ fontSize: 11, color: t.faint, marginTop: 8, lineHeight: 1.5 }}>
+          {tr(
+            "Fontes: SELIC/SGS — Banco Central; prêmio de risco — EMBI+ Brasil (IPEAData); Tesouro Direto para rentabilidade de títulos. A data herda a data do câmbio (",
+            "Sources: SELIC/SGS — Central Bank; risk premium — EMBI+ Brazil (IPEAData); Treasury Direct for bond yields. Date inherits the exchange date (",
+          ) +
+            dolarData +
+            tr(
+              "); a busca ao vivo entra no produto real. A TMA baliza o VPL/VPLa e é marcada no gráfico de TIR/TIRm.",
+              "); live lookup ships in production. MAR benchmarks NPV/ANPV and is marked on the IRR/MIRR chart.",
+            )}
+        </div>
+      </Card>
+      <div className="grid2" style={{ alignItems: "start" }}>
+        <div className="card" style={{ padding: 16 }}>
+          <CardT>{tr("VPL e VPLa em torno da TMA", "NPV & ANPV around the MAR")}</CardT>
+          <table>
+            <thead>
+              <tr>
+                <th>{tr("Taxa de desconto", "Discount rate")}</th>
+                <th>VPL</th>
+                <th>VPLa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style={{ fontFamily: t.fontB }}>
+                  {tr("TMA − Δ", "MAR − Δ")}
+                  {" ("}
+                  {pct(M.tma - M.varTma)})
+                </td>
+                <td style={{ color: M.vplTaxaMenor >= 0 ? t.pos : t.neg }}>{money(M.vplTaxaMenor, cur, cx)}</td>
+                <td>{money(M.vplaTaxaMenor, cur, cx)}</td>
+              </tr>
+              <tr style={{ background: t.surfaceAlt, fontWeight: 700 }}>
+                <td style={{ fontFamily: t.fontB }}>
+                  {tr("TMA", "MAR")}
+                  {" ("}
+                  {pct(M.tma)})
+                </td>
+                <td style={{ color: M.vpl >= 0 ? t.gold : t.neg }}>{money(M.vpl, cur, cx)}</td>
+                <td>{money(M.vpla, cur, cx)}</td>
+              </tr>
+              <tr>
+                <td style={{ fontFamily: t.fontB }}>
+                  {tr("TMA + Δ", "MAR + Δ")}
+                  {" ("}
+                  {pct(M.tma + M.varTma)})
+                </td>
+                <td style={{ color: M.vplTaxaMaior >= 0 ? t.pos : t.neg }}>{money(M.vplTaxaMaior, cur, cx)}</td>
+                <td>{money(M.vplaTaxaMaior, cur, cx)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style={{ fontSize: 11, color: t.faint, marginTop: 8 }}>
+            {tr(
+              "A TMA é o valor central; Δ é a variação escolhida na aba Sistema. Taxa menor ⇒ VPL maior.",
+              "MAR is the central value; Δ is the variation set in the System tab. Lower rate ⇒ higher NPV.",
+            )}
+          </div>
+        </div>
+        <div className="card" style={{ padding: 16 }}>
+          <CardT>{tr("TIR e TIRm × TMA", "IRR & MIRR × MAR")}</CardT>
+          <div style={{ height: 190 }}>
+            <ResponsiveContainer>
+              <BarChart
+                data={[
+                  { name: "TIR", v: M.tir },
+                  { name: "TIRm", v: M.tirm },
+                ]}
+                margin={{ top: 8, right: 8, left: 4, bottom: 0 }}
+              >
+                <CartesianGrid stroke={t.lineSoft} vertical={false} />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 12, fill: t.muted, fontFamily: t.fontM }}
+                  axisLine={{ stroke: t.line }}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 10, fill: t.muted, fontFamily: t.fontM }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) => nBR(v * 100, 0) + "%"}
+                  width={38}
+                />
+                <Tooltip
+                  formatter={(v) => pct(v)}
+                  contentStyle={{ fontFamily: t.fontM, fontSize: 12, borderRadius: 8 }}
+                />
+                <ReferenceLine
+                  y={M.tma}
+                  stroke={t.gold}
+                  strokeDasharray="4 3"
+                  label={{ value: "TMA " + pct(M.tma), position: "insideTopRight", fontSize: 10, fill: t.gold }}
+                />
+                <Bar dataKey="v" maxBarSize={70} radius={[4, 4, 0, 0]}>
+                  {[M.tir, M.tirm].map((x, i) => (
+                    <Cell key={i} fill={x != null && x >= M.tma ? t.pos : t.neg} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div style={{ fontSize: 11.5, color: t.muted, marginTop: 4 }}>
+            {tr(
+              "Verde: taxa acima da TMA (projeto atrativo). Vermelho: abaixo.",
+              "Green: rate above MAR (attractive). Red: below.",
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="card" style={{ padding: 16 }}>
+        <CardT>{tr("Fluxo de caixa e saldo acumulado", "Cash flow and accumulated balance")}</CardT>
+        <div style={{ height: 240 }}>
+          <ResponsiveContainer>
+            <ComposedChart data={M.rows} margin={{ top: 8, right: 8, left: 4, bottom: 0 }}>
+              <CartesianGrid stroke={t.lineSoft} vertical={false} />
+              <XAxis
+                dataKey="ano"
+                tick={{ fontSize: 11, fill: t.muted, fontFamily: t.fontM }}
+                axisLine={{ stroke: t.line }}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fontSize: 10, fill: t.muted, fontFamily: t.fontM }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(v) => (cur === "BRL" ? v * cx : v) / 1e3 + "k"}
+                width={40}
+              />
+              <Tooltip
+                formatter={(v, n) => [
+                  money(v, cur, cx),
+                  n === "cf" ? tr("Fluxo do ano", "Year flow") : tr("Acumulado", "Accumulated"),
+                ]}
+                labelFormatter={(l) => tr("Ano ", "Year ") + l}
+                contentStyle={{ fontFamily: t.fontM, fontSize: 12, borderRadius: 8, border: `1px solid ${t.line}` }}
+              />
+              <ReferenceLine y={0} stroke={t.faint} />
+              <Bar dataKey="cf" radius={[3, 3, 0, 0]} maxBarSize={26}>
+                {M.rows.map((r, i) => (
+                  <Cell key={i} fill={r.cf < 0 ? t.neg : t.pos} />
+                ))}
+              </Bar>
+              <Line dataKey="cum" stroke={t.brand} strokeWidth={2.4} dot={{ r: 2.5, fill: t.brand }} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+      <PieComp data={M.coePie} title={tr("Composição do custo (COE)", "Cost composition (EOC)")} cur={cur} cx={cx} />
+      <PieComp data={M.cotPie} title={tr("Composição do custo (COT)", "Cost composition (TOC)")} cur={cur} cx={cx} />
+      <PieComp data={M.custoPie} title={tr("Composição do custo (CTP)", "Cost composition (TPC)")} cur={cur} cx={cx} />
+      <div className="card" style={{ padding: 16 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 6 }}>
+          <CardT nomb={true}>{tr("Análise de risco", "Risk analysis")}</CardT>
+          <select
+            value={riskKey}
+            onChange={(e) => {
+              setRiskKey(e.target.value);
+              setMc(null);
+            }}
+            style={{ minWidth: 260 }}
+          >
+            {RISK_INDS.map((r) => (
+              <option key={r.key} value={r.key}>
+                {r.lab()}
+              </option>
+            ))}
+          </select>
+          <span style={{ marginLeft: "auto", fontFamily: t.fontM, fontSize: 13, fontWeight: 700, color: t.brand }}>
+            {tr("valor base", "base value")}
+            {": "}
+            {riskFmt(ri, tornado.base, cur, cx)}
+          </span>
+        </div>
+        <div style={{ fontSize: 12, color: t.muted, marginBottom: 10, lineHeight: 1.5 }}>
+          {tr(
+            "Cada variável é movida sozinha, para cima e para baixo, dentro da amplitude definida abaixo — as demais permanecem no valor base. A barra mostra o intervalo em que o indicador fica, e a lista é ordenada da variável mais influente para a menos influente. A simulação sorteia todas as variáveis ao mesmo tempo (distribuição triangular).",
+            "Each variable is moved on its own, up and down, within the range set below — the others stay at base. The bar shows the resulting interval, and the list is ordered from the most to the least influential variable. The simulation draws all variables at once (triangular distribution).",
+          )}
+        </div>
+        <div style={{ background: t.surfaceAlt, borderRadius: 8, padding: "9px 11px", marginBottom: 12 }}>
+          <div className="lbl" style={{ marginBottom: 6 }}>
+            {tr("Amplitude de variação (definida pelo analista)", "Variation range (set by the analyst)")}
+          </div>
+          <div className="grid2" style={{ gap: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div className="lbl" style={{ flex: 1 }}>
+                {tr("Preço de venda (±%)", "Sale price (±%)")}
+              </div>
+              <input
+                className="num"
+                style={{ width: 84 }}
+                type="number"
+                step={1}
+                value={Math.round(vp * 100)}
+                onChange={(e) => setP("varPreco", Math.max(0, (+e.target.value || 0) / 100))}
+              />
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div className="lbl" style={{ flex: 1 }}>
+                {tr("Preço da ração (±%)", "Feed price (±%)")}
+              </div>
+              <input
+                className="num"
+                style={{ width: 84 }}
+                type="number"
+                step={1}
+                value={Math.round(vr * 100)}
+                onChange={(e) => setP("varRacao", Math.max(0, (+e.target.value || 0) / 100))}
+              />
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div className="lbl" style={{ flex: 1 }}>
+                {tr("FCA (±%)", "FCR (±%)")}
+              </div>
+              <input
+                className="num"
+                style={{ width: 84 }}
+                type="number"
+                step={1}
+                value={Math.round(vf * 100)}
+                onChange={(e) => setP("varFca", Math.max(0, (+e.target.value || 0) / 100))}
+              />
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div className="lbl" style={{ flex: 1 }}>
+                {tr("Mortalidade (± pontos %)", "Mortality (± % points)")}
+              </div>
+              <input
+                className="num"
+                style={{ width: 84 }}
+                type="number"
+                step={1}
+                value={vm}
+                onChange={(e) => setP("varMort", Math.max(0, +e.target.value || 0))}
+              />
+            </div>
+          </div>
+        </div>
+        <div className="grid2" style={{ alignItems: "start" }}>
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: t.brand, marginBottom: 8 }}>
+              {tr("Sensibilidade por variável — impacto no ", "Sensitivity by variable — impact on ") + ri.sh()}
+            </div>
+            {tornado.items.map((it, i) => {
+              const l = ((it.min - tRange.mn) / tRange.span) * 100,
+                w = ((it.max - it.min) / tRange.span) * 100,
+                b = ((tornado.base - tRange.mn) / tRange.span) * 100;
+              return (
+                <div key={i} style={{ marginBottom: 10 }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      fontSize: 11,
+                      color: t.muted,
+                      marginBottom: 2,
+                    }}
+                  >
+                    <span>
+                      {it.k} <span style={{ color: t.faint }}>{it.faixa}</span>
+                    </span>
+                    <span style={{ fontFamily: t.fontM }}>
+                      {riskFmt(ri, it.min, cur, cx)}
+                      {" → "}
+                      {riskFmt(ri, it.max, cur, cx)}
+                    </span>
+                  </div>
+                  <div style={{ position: "relative", height: 16, background: t.surfaceAlt, borderRadius: 4 }}>
+                    <div
+                      style={{
+                        position: "absolute",
+                        left: l + "%",
+                        width: Math.max(w, 0.6) + "%",
+                        top: 0,
+                        bottom: 0,
+                        background: t.brand,
+                        opacity: 0.75,
+                        borderRadius: 4,
+                      }}
+                    />
+                    <div
+                      style={{ position: "absolute", left: b + "%", top: -2, bottom: -2, width: 2, background: t.gold }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+            <div style={{ fontSize: 10.5, color: t.faint, marginTop: 4, lineHeight: 1.5 }}>
+              {tr("Linha dourada = valor base", "Gold line = base value")}
+              {" ("}
+              {riskFmt(ri, tornado.base, cur, cx)}
+              {"). "}
+              {tr(
+                "Quanto mais larga a barra, mais o indicador depende daquela variável.",
+                "The wider the bar, the more the indicator depends on that variable.",
+              )}
+            </div>
+          </div>
+          <div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: t.brand }}>
+                {tr("Simulação de Monte Carlo (800 cenários)", "Monte Carlo simulation (800 runs)")}
+              </div>
+              <button className="btn" onClick={runMC} style={{ background: t.brand, color: "#fff", fontSize: 11 }}>
+                {tr("Rodar simulação", "Run simulation")}
+              </button>
+            </div>
+            {!mc || mc.key !== riskKey ? (
+              <div style={{ fontSize: 12, color: t.faint, padding: "22px 0", textAlign: "center" }}>
+                {tr(
+                  "Clique em “Rodar simulação” para estimar a probabilidade de o indicador atingir o limiar de referência.",
+                  "Click “Run simulation” to estimate the probability of the indicator meeting the reference threshold.",
+                )}
+              </div>
+            ) : (
+              <div>
+                <div style={{ display: "flex", gap: 10, marginBottom: 8 }}>
+                  <div
+                    style={{
+                      flex: 1,
+                      background: mc.ok >= 0.5 ? "#EAF6F0" : "#FCF4E4",
+                      borderRadius: 8,
+                      padding: "8px 10px",
+                    }}
+                  >
+                    <div style={{ fontSize: 10.5, color: t.muted }}>
+                      P({ri.sh()} {ri.dir === "gt" ? ">" : "<"} {riskFmt(ri, mc.thr, cur, cx)})
+                    </div>
+                    <div
+                      style={{
+                        fontFamily: t.fontM,
+                        fontSize: 20,
+                        fontWeight: 700,
+                        color: mc.ok >= 0.5 ? t.brand : t.gold,
+                      }}
+                    >
+                      {nBR(mc.ok * 100, 1)}%
+                    </div>
+                  </div>
+                  <div style={{ flex: 1, background: t.surfaceAlt, borderRadius: 8, padding: "8px 10px" }}>
+                    <div style={{ fontSize: 10.5, color: t.muted }}>
+                      {ri.sh()} {tr("médio", "mean")}
+                    </div>
+                    <div style={{ fontFamily: t.fontM, fontSize: 20, fontWeight: 700 }}>
+                      {riskFmt(ri, mc.mean, cur, cx)}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ height: 132 }}>
+                  <ResponsiveContainer>
+                    <BarChart data={mc.hist} margin={{ top: 4, right: 6, left: 2, bottom: 14 }}>
+                      <XAxis
+                        dataKey="x"
+                        tickFormatter={(v) => riskTick(ri, riskPlot(ri, v, cur, cx))}
+                        tick={{ fontSize: 9, fontFamily: t.fontM }}
+                        label={{
+                          value: riskAxis(ri, cur),
+                          position: "insideBottom",
+                          offset: -10,
+                          style: { fontSize: 10, fill: t.muted },
+                        }}
+                      />
+                      <YAxis
+                        tick={{ fontSize: 9, fontFamily: t.fontM }}
+                        width={26}
+                        label={{
+                          value: tr("cenários", "runs"),
+                          angle: -90,
+                          position: "insideLeft",
+                          style: { fontSize: 10, fill: t.muted, textAnchor: "middle" },
+                        }}
+                      />
+                      <Tooltip
+                        formatter={(v) => [v, tr("cenários", "runs")]}
+                        labelFormatter={(v) => ri.sh() + " ≈ " + riskFmt(ri, v, cur, cx)}
+                        contentStyle={{ fontFamily: t.fontM, fontSize: 11, borderRadius: 8 }}
+                      />
+                      <ReferenceLine x={mc.thr} stroke={t.gold} strokeDasharray="3 3" />
+                      <Bar dataKey="n" fill={t.brand} radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    fontSize: 11,
+                    color: t.muted,
+                    marginTop: 4,
+                    fontFamily: t.fontM,
+                  }}
+                >
+                  <span>
+                    {"P5 "}
+                    {riskFmt(ri, mc.p5, cur, cx)}
+                  </span>
+                  <span>
+                    {"P50 "}
+                    {riskFmt(ri, mc.p50, cur, cx)}
+                  </span>
+                  <span>
+                    {"P95 "}
+                    {riskFmt(ri, mc.p95, cur, cx)}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="card" style={{ padding: 16 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, flexWrap: "wrap" }}>
+          <CardT nomb={true}>{tr("Sensibilidade por níveis", "Sensitivity by levels")}</CardT>
+          <select value={sensVar} onChange={(e) => changeSensVar(e.target.value)}>
+            {SENS_VARS.map((v) => (
+              <option key={v.key} value={v.key}>
+                {v.label()}
+              </option>
+            ))}
+          </select>
+          <span style={{ fontSize: 11.5, color: t.faint }}>→</span>
+          <select value={sensInd} onChange={(e) => setSensInd(e.target.value)} style={{ minWidth: 230 }}>
+            {RISK_INDS.map((r) => (
+              <option key={r.key} value={r.key}>
+                {r.lab()}
+              </option>
+            ))}
+          </select>
+          <div style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>
+            <span style={{ fontSize: 11, color: t.faint }}>{tr("níveis", "levels")}</span>
+            {sensLevels.map((lv, i) => (
+              <input
+                key={i}
+                className="num"
+                style={{ width: 62 }}
+                type="number"
+                value={lv}
+                onChange={(e) => {
+                  const a = [...sensLevels];
+                  a[i] = e.target.value === "" ? "" : +e.target.value;
+                  setSensLevels(a);
+                }}
+              />
+            ))}
+          </div>
+        </div>
+        <div style={{ fontSize: 11.5, color: t.muted, marginBottom: 10, lineHeight: 1.45 }}>
+          {tr(
+            "Recalcula o indicador escolhido para cada nível da variável, mantendo o restante do projeto constante. Edite os níveis à direita.",
+            "Recomputes the chosen indicator at each level of the variable, holding the rest of the project constant. Edit the levels on the right.",
+          )}
+        </div>
+        <div style={{ height: 210 }}>
+          <ResponsiveContainer>
+            <BarChart data={sensPlot} margin={{ top: 8, right: 8, left: 12, bottom: 22 }}>
+              <CartesianGrid stroke={t.lineSoft} vertical={false} />
+              <XAxis
+                dataKey="nivel"
+                tick={{ fontSize: 11, fill: t.muted, fontFamily: t.fontM }}
+                axisLine={{ stroke: t.line }}
+                tickLine={false}
+                label={{
+                  value: sensVarLabel,
+                  position: "insideBottom",
+                  offset: -12,
+                  style: { fontSize: 11, fill: t.muted, fontFamily: t.fontB },
+                }}
+              />
+              <YAxis
+                tick={{ fontSize: 10, fill: t.muted, fontFamily: t.fontM }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(v) => riskTick(ris, v)}
+                width={58}
+                label={{
+                  value: riskAxis(ris, cur),
+                  angle: -90,
+                  position: "insideLeft",
+                  style: { fontSize: 11, fill: t.muted, fontFamily: t.fontB, textAnchor: "middle" },
+                }}
+              />
+              <Tooltip
+                formatter={(v, n, p) => [riskFmt(ris, p.payload.raw, cur, cx), ris.sh()]}
+                labelFormatter={(l) => tr("Nível: ", "Level: ") + l}
+                contentStyle={{ fontFamily: t.fontM, fontSize: 12, borderRadius: 8 }}
+              />
+              <ReferenceLine
+                y={riskPlot(ris, ris.thr(M), cur, cx)}
+                stroke={t.econ}
+                strokeDasharray="4 3"
+                label={{
+                  value: tr("limiar ", "threshold ") + riskFmt(ris, ris.thr(M), cur, cx),
+                  position: "right",
+                  style: { fontSize: 9.5, fill: t.econ },
+                }}
+              />
+              <Bar dataKey="v" radius={[4, 4, 0, 0]} maxBarSize={54}>
+                {sensPlot.map((r, i) => (
+                  <Cell key={i} fill={r.ok ? t.brand : t.gold} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const rmBtn = {
+  border: "none",
+  background: "transparent",
+  color: "#D2603A",
+  cursor: "pointer",
+  fontSize: 16,
+  fontWeight: 700,
+  lineHeight: 1,
+};
+
+function Pct({ share, maxShare }) {
+  return (
+    <span
+      style={{
+        display: "inline-block",
+        minWidth: 46,
+        textAlign: "center",
+        padding: "2px 6px",
+        borderRadius: 4,
+        background: gradColor(share, maxShare),
+        color: "#fff",
+        fontFamily: t.fontM,
+        fontSize: 11,
+        fontWeight: 600,
+      }}
+    >
+      {nBR(share, 1)}%
+    </span>
+  );
+}
+
+function TabRefs({ refs, setRefs }) {
+  const set = (i, k, v) => setRefs(refs.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  return (
+    <Card
+      title={tr("Base bibliográfica", "Bibliographic base")}
+      icon="◆"
+      note={refs.length + " " + tr("referências", "references")}
+    >
+      <p style={{ fontSize: 12.5, color: t.muted, margin: "0 0 12px", lineHeight: 1.5 }}>
+        {tr(
+          "Referências que embasam os parâmetros e servem de base para novas análises. Constarão no relatório emitido pela plataforma.",
+          "References that support the parameters and feed new analyses. They will appear in the platform's report.",
+        )}
+      </p>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1.3fr 56px 2.2fr 1.6fr 24px",
+          gap: 8,
+          marginBottom: 6,
+          fontSize: 11,
+          color: t.muted,
+          fontWeight: 600,
+          textTransform: "uppercase",
+          letterSpacing: ".04em",
+        }}
+      >
+        <span>{tr("Autor(es)", "Author(s)")}</span>
+        <span>{tr("Ano", "Year")}</span>
+        <span>{tr("Título", "Title")}</span>
+        <span>{tr("Fonte", "Source")}</span>
+        <span />
+      </div>
+      {refs.map((r, i) => (
+        <div
+          key={i}
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1.3fr 56px 2.2fr 1.6fr 24px",
+            gap: 8,
+            alignItems: "center",
+            marginBottom: 6,
+          }}
+        >
+          <input
+            className="num"
+            style={{ textAlign: "left", fontFamily: t.fontB }}
+            value={r.autor}
+            onChange={(e) => set(i, "autor", e.target.value)}
+          />
+          <input
+            className="num"
+            style={{ textAlign: "left", fontFamily: t.fontB }}
+            value={r.ano}
+            onChange={(e) => set(i, "ano", e.target.value)}
+          />
+          <input
+            className="num"
+            style={{ textAlign: "left", fontFamily: t.fontB }}
+            value={r.titulo}
+            onChange={(e) => set(i, "titulo", e.target.value)}
+          />
+          <input
+            className="num"
+            style={{ textAlign: "left", fontFamily: t.fontB }}
+            value={r.fonte}
+            onChange={(e) => set(i, "fonte", e.target.value)}
+          />
+          <button onClick={() => setRefs(refs.filter((_, j) => j !== i))} style={rmBtn}>
+            ×
+          </button>
+        </div>
+      ))}
+      <button
+        className="btn"
+        onClick={() => setRefs([...refs, { autor: "", ano: "", titulo: "", fonte: "" }])}
+        style={{ background: t.brand, color: "#fff", marginTop: 6 }}
+      >
+        {"+ "}
+        {tr("Adicionar referência", "Add reference")}
+      </button>
+    </Card>
+  );
+}
+
+function defaultLevels(v, S) {
+  if (v.levels) return [...v.levels];
+  const base = getPath(S, v.path);
+  const d = base * 0.15;
+  return [base - 2 * d, base - d, base, base + d, base + 2 * d].map((x) => +x.toFixed(2));
+}
+
+function RepTable({ rows }) {
+  return (
+    <table style={{ marginBottom: 6 }}>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i}>
+            <td style={{ fontFamily: t.fontB, color: t.muted }}>{r[0]}</td>
+            <td style={{ fontWeight: 600 }}>{r[1]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNomeAnalista, selInd, onClose }) {
+  const [refsOpen, setRefsOpen] = useState(false);
+  const setRef = (idx, k, v) => setRefs(refs.map((r, j) => (j === idx ? { ...r, [k]: v } : r)));
+  const hoje = new Date().toLocaleDateString(locale(), { day: "2-digit", month: "2-digit", year: "numeric" });
+  const totInv = M.investTotal || 1;
+  const totCusto = M.custoPie.reduce((a, e) => a + e.value, 0) || 1;
+  const esc = ESCALON.find((e) => e.id === S.zoo.escalonamento) || ESCALON[0];
+  const abnt = (r) =>
+    `${(r.autor || "").toUpperCase()}. ${r.titulo || ""}. ${r.fonte || ""}${r.ano ? ", " + r.ano : ""}.`.replace(
+      /\.\.+/g,
+      ".",
+    );
+  const inds = indicatorList(M, cur, cx);
+  const sel = selInd || {};
+  const selCount = inds.filter((x) => sel[x.id]).length;
+  const showInd = (x) => (selCount > 0 ? sel[x.id] : true);
+  const viavel = M.vpl >= 0 && M.tir != null && M.tir >= M.tma;
+  const i = M.ind;
+  return (
+    <div
+      className="report-area"
+      style={{ position: "fixed", inset: 0, background: "#fff", zIndex: 100, overflow: "auto" }}
+    >
+      <div className="print-header">
+        <Logo size={15} />
+        <span>
+          {"AquaValis · "}
+          {tr("Relatório de Viabilidade", "Viability Report")}
+          {" · LCB Research & Innovation"}
+        </span>
+      </div>
+      <div
+        className="no-print"
+        style={{
+          position: "sticky",
+          top: 0,
+          background: t.brandDeep,
+          color: "#fff",
+          padding: "10px 20px",
+          display: "flex",
+          gap: 12,
+          alignItems: "center",
+          zIndex: 2,
+          flexWrap: "wrap",
+        }}
+      >
+        <b style={{ fontFamily: t.fontD }}>{tr("Relatório", "Report")}</b>
+        <input
+          placeholder={tr("Nome do analista", "Analyst name")}
+          value={nomeAnalista}
+          onChange={(e) => setNomeAnalista(e.target.value)}
+          style={{
+            padding: "6px 9px",
+            borderRadius: 7,
+            border: "none",
+            fontFamily: t.fontB,
+            fontSize: 13,
+            minWidth: 220,
+          }}
+        />
+        <span style={{ fontSize: 10.5, color: "rgba(255,255,255,.65)", maxWidth: 240, lineHeight: 1.3 }}>
+          {tr(
+            "Na caixa de impressão, escolha “Salvar como PDF” (destino).",
+            "In the print dialog, choose “Save as PDF” (destination).",
+          )}
+        </span>
+        <button
+          className="btn"
+          onClick={() => setRefsOpen((o) => !o)}
+          style={{
+            background: refsOpen ? "#fff" : "transparent",
+            color: refsOpen ? t.brand : "#fff",
+            border: "1px solid rgba(255,255,255,.3)",
+            marginLeft: "auto",
+          }}
+        >
+          {tr("Referências", "References")}
+        </button>
+        <button
+          className="btn"
+          onClick={() => window.print()}
+          style={{ background: t.gold, color: "#fff", fontWeight: 600 }}
+        >
+          {"⬇ "}
+          {tr("Baixar PDF", "Download PDF")}
+        </button>
+        <button
+          className="btn"
+          onClick={onClose}
+          style={{ background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,.3)" }}
+        >
+          {tr("Fechar", "Close")}
+        </button>
+      </div>
+      {refsOpen && (
+        <div
+          className="no-print"
+          style={{ background: t.surfaceAlt, borderBottom: `1px solid ${t.line}`, padding: "12px 20px" }}
+        >
+          <div style={{ fontFamily: t.fontD, fontWeight: 600, fontSize: 12.5, color: t.brand, marginBottom: 8 }}>
+            {tr(
+              "Base bibliográfica (aparece na seção 7 do relatório)",
+              "Bibliographic base (appears in report section 7)",
+            )}
+          </div>
+          {refs.map((r, idx) => (
+            <div
+              key={idx}
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1.6fr .5fr 3fr 2fr auto",
+                gap: 6,
+                marginBottom: 6,
+                alignItems: "center",
+              }}
+            >
+              <input
+                className="num"
+                style={{ textAlign: "left", fontFamily: t.fontB }}
+                placeholder={tr("Autor", "Author")}
+                value={r.autor}
+                onChange={(e) => setRef(idx, "autor", e.target.value)}
+              />
+              <input
+                className="num"
+                style={{ textAlign: "left", fontFamily: t.fontB }}
+                placeholder={tr("Ano", "Year")}
+                value={r.ano}
+                onChange={(e) => setRef(idx, "ano", e.target.value)}
+              />
+              <input
+                className="num"
+                style={{ textAlign: "left", fontFamily: t.fontB }}
+                placeholder={tr("Título", "Title")}
+                value={r.titulo}
+                onChange={(e) => setRef(idx, "titulo", e.target.value)}
+              />
+              <input
+                className="num"
+                style={{ textAlign: "left", fontFamily: t.fontB }}
+                placeholder={tr("Fonte", "Source")}
+                value={r.fonte}
+                onChange={(e) => setRef(idx, "fonte", e.target.value)}
+              />
+              <button onClick={() => setRefs(refs.filter((_, j) => j !== idx))} style={rmBtn}>
+                ×
+              </button>
+            </div>
+          ))}
+          <button
+            className="btn"
+            onClick={() => setRefs([...refs, { autor: "", ano: "", titulo: "", fonte: "" }])}
+            style={{ background: t.brand, color: "#fff", marginTop: 4 }}
+          >
+            {"+ "}
+            {tr("Adicionar referência", "Add reference")}
+          </button>
+        </div>
+      )}
+      <div className="rep" style={{ maxWidth: 820, margin: "0 auto", padding: "28px 44px 60px" }}>
+        <div className="cover rep-page" style={{ textAlign: "center" }}>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
+            <Logo size={96} />
+          </div>
+          <div style={{ fontFamily: t.fontD, fontWeight: 700, fontSize: 26, color: t.brand }}>AquaValis</div>
+          <div
+            style={{
+              fontSize: 11.5,
+              color: t.muted,
+              marginBottom: 44,
+              maxWidth: 460,
+              marginLeft: "auto",
+              marginRight: "auto",
+            }}
+          >
+            {tr(
+              "Plataforma de avaliação da viabilidade econômico-financeira de projetos aquícolas",
+              "Platform for economic-financial viability assessment of aquaculture projects",
+            )}
+            {" · v"}
+            {VERSION}
+          </div>
+          <div
+            style={{
+              fontFamily: t.fontD,
+              fontWeight: 600,
+              fontSize: 20,
+              margin: "0 auto 10px",
+              maxWidth: 560,
+              lineHeight: 1.3,
+            }}
+          >
+            {tr(
+              "Relatório de Avaliação de Viabilidade Econômico-Financeira",
+              "Economic-Financial Viability Assessment Report",
+            )}
+          </div>
+          <div style={{ fontSize: 14, color: t.ink, marginBottom: 44 }}>
+            {trL(S.nome)}
+            {" · "}
+            {trL(S.tipo)}
+          </div>
+          <div style={{ fontSize: 13, color: t.muted, lineHeight: 1.9 }}>
+            <div>
+              <b style={{ color: t.ink }}>{tr("Analista", "Analyst")}:</b> {nomeAnalista || "—"}
+            </div>
+            <div>
+              <b style={{ color: t.ink }}>{tr("Data da elaboração", "Date")}:</b> {hoje}
+            </div>
+            <div>
+              <b style={{ color: t.ink }}>{tr("Plataforma", "Platform")}:</b>
+              {" AquaValis v"}
+              {VERSION}
+            </div>
+          </div>
+        </div>
+        <h2>
+          {"1. "}
+          {tr("Identificação do projeto", "Project identification")}
+        </h2>
+        <RepTable
+          rows={[
+            [tr("Sistema de produção", "Production system"), trL(S.nome)],
+            [tr("Tipo de produção", "Production type"), trL(S.tipo)],
+            [tr("Fase de cultivo", "Culture phase"), S.fase ? trL(S.fase) : "—"],
+            [tr("Base de estocagem", "Stocking basis"), nBR(M.baseTotal) + " " + S.unidade],
+            [tr("Horizonte de análise", "Analysis horizon"), M.N + " " + tr("anos", "years")],
+            [tr("Câmbio de referência", "Reference exchange"), "R$ " + nBR(cx, 4) + "/US$ (" + dolarData + ")"],
+          ]}
+        />
+        <h2>
+          {"2. "}
+          {tr("Premissas zootécnicas", "Zootechnical assumptions")}
+        </h2>
+        <RepTable
+          rows={[
+            [tr("Escalonamento", "Staggering"), esc.label()],
+            [tr("Duração do ciclo", "Cycle duration"), nBR(S.zoo.cicloDias) + " " + tr("dias", "days")],
+            [tr("Ciclos por ano", "Cycles per year"), nBR(M.ciclosAno, 2)],
+            [
+              tr("Peso inicial → final", "Initial → final weight"),
+              nBR(S.zoo.pesoInicial, 4) + " → " + nBR(S.zoo.pesoFinal, 2) + " kg",
+            ],
+            [tr("Mortalidade", "Mortality"), nBR(S.zoo.mortalidade) + "%"],
+            [tr("FCA", "FCR"), nBR(S.zoo.fca, 1)],
+            [tr("Produção anual", "Annual production"), nBR(M.producao) + " kg"],
+          ]}
+        />
+        <h2>
+          {"3. "}
+          {tr("Investimento", "Investment")}
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>{tr("Item", "Item")}</th>
+              <th>{tr("Valor", "Value")}</th>
+              <th>%</th>
+            </tr>
+          </thead>
+          <tbody>
+            {S.invest.map((it, k) => {
+              const ev = it.porUnidade ? (it.v || 0) * (S.zoo.nUnidades || 1) : it.v || 0;
+              return (
+                <tr key={k}>
+                  <td>
+                    {trL(it.nome)}
+                    {it.porUnidade ? " (×" + nBR(S.zoo.nUnidades || 1) + ")" : ""}
+                  </td>
+                  <td>{money(ev, cur, cx)}</td>
+                  <td>{nBR((ev / totInv) * 100, 1)}%</td>
+                </tr>
+              );
+            })}
+            {S.proLabore && S.proLabore.incluir && (
+              <tr>
+                <td>{tr("Pró-labore do analista", "Analyst owner's draw")}</td>
+                <td>{money(S.proLabore.valor, cur, cx)}</td>
+                <td>{nBR((S.proLabore.valor / totInv) * 100, 1)}%</td>
+              </tr>
+            )}
+            <tr style={{ fontWeight: 700 }}>
+              <td>{tr("Total", "Total")}</td>
+              <td>{money(M.investTotal, cur, cx)}</td>
+              <td>100%</td>
+            </tr>
+          </tbody>
+        </table>
+        <h2>
+          {"4. "}
+          {tr("Custos de produção", "Production costs")}
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>{tr("Componente", "Component")}</th>
+              <th>{tr("Valor/ano", "Value/yr")}</th>
+              <th>%</th>
+            </tr>
+          </thead>
+          <tbody>
+            {M.custoPie.map((e, i2) => (
+              <tr key={i2}>
+                <td>{e.name}</td>
+                <td>{money(e.value, cur, cx)}</td>
+                <td>{nBR((e.value / totCusto) * 100, 1)}%</td>
+              </tr>
+            ))}
+            <tr style={{ fontWeight: 700 }}>
+              <td>
+                {"COE — "}
+                {tr("Custo Operacional Efetivo", "Effective Operating Cost")}
+              </td>
+              <td>{money(M.coe, cur, cx)}</td>
+              <td />
+            </tr>
+            <tr style={{ fontWeight: 700 }}>
+              <td>
+                {"COT — "}
+                {tr("Custo Operacional Total", "Total Operating Cost")}
+              </td>
+              <td>{money(M.cot, cur, cx)}</td>
+              <td />
+            </tr>
+            <tr style={{ fontWeight: 700, color: t.brand }}>
+              <td>
+                {"CTP — "}
+                {tr("Custo Total da Produção", "Total Production Cost")}
+              </td>
+              <td>{money(M.ctp, cur, cx)}</td>
+              <td>100%</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style={{ height: 200, margin: "8px 0" }}>
+          <ResponsiveContainer>
+            <PieChart>
+              <Pie data={M.custoPie} dataKey="value" nameKey="name" innerRadius={44} outerRadius={78} paddingAngle={2}>
+                {M.custoPie.map((e, i2) => (
+                  <Cell key={i2} fill={CHART_COLORS[i2 % CHART_COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip formatter={(v) => money(v, cur, cx)} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+        <h2>
+          {"5. "}
+          {tr("Resultados", "Results")}
+        </h2>
+        <p>
+          {tr("O projeto apresenta VPL de ", "The project shows an NPV of ")}
+          <b>{money(M.vpl, cur, cx)}</b>
+          {tr(" e TIR de ", " and IRR of ")}
+          <b>{pct(M.tir)}</b>
+          {tr(", para um horizonte de ", ", over a horizon of ")}
+          {M.N}
+          {tr(" anos e TMA de ", " years and a MAR of ")}
+          {pct(M.tma)}
+          {". "}
+          {tr("O payback ocorre em ", "Payback occurs in ")}
+          <b>{M.pb == null ? "—" : nBR(M.pb, 2) + tr(" anos", " years")}</b>
+          {tr(". O resultado líquido anual é ", ". Annual net result is ")}
+          <b>{money(M.resultado, cur, cx)}</b>
+          {tr(", com margens brutas de ", ", with gross margins of ")}
+          {nBR(i.mbCoe, 1)}
+          {"% "}
+          {tr("sobre o COE, ", "on the EOC, ")}
+          {nBR(i.mbCot, 1)}
+          {"% "}
+          {tr("sobre o COT e ", "on the TOC and ")}
+          {nBR(i.mbCtp, 1)}
+          {"% "}
+          {tr("sobre o CTP", "on the TPC")}
+          {tr(
+            ". O ponto de nivelamento na base adotada no fluxo de caixa (",
+            ". The break-even point on the basis adopted for the cash flow (",
+          )}
+          {M.fluxoBaseLabel}
+          {tr(") é de ", ") is ")}
+          {nBR(i.pnAno)}
+          {" kg/"}
+          {tr("ano", "yr")}.
+        </p>
+        <p
+          className="rep-block"
+          style={{
+            background: viavel ? "rgba(95,191,155,.12)" : "rgba(210,96,58,.10)",
+            borderLeft: `3px solid ${viavel ? t.pos : t.neg}`,
+            padding: "8px 12px",
+            borderRadius: 6,
+          }}
+        >
+          <b>{tr("Leitura de viabilidade: ", "Viability reading: ")}</b>
+          {viavel
+            ? tr(
+                "nos parâmetros informados, o projeto é economicamente viável — o VPL é positivo e a TIR supera a TMA.",
+                "under the given assumptions, the project is economically viable — NPV is positive and IRR exceeds the MAR.",
+              )
+            : tr(
+                "nos parâmetros informados, o projeto não alcança a viabilidade na TMA adotada — o VPL é negativo e/ou a TIR fica abaixo da TMA.",
+                "under the given assumptions, the project does not reach viability at the adopted MAR — NPV is negative and/or IRR is below the MAR.",
+              )}{" "}
+          {i.ivpCicloAbs >= 0
+            ? tr("O ponto de nivelamento (base ", "Break-even (") +
+              trL(M.fluxoBaseLabel) +
+              tr(
+                ") situa-se abaixo da produção estimada — Índice de Viabilidade da Produtividade positivo (+",
+                " basis) is below estimated production — positive Productivity Viability Index (+",
+              ) +
+              nBR(i.ivpCicloAbs) +
+              tr(" kg/ciclo), sinal favorável.", " kg/cycle), a favorable sign.")
+            : tr("O ponto de nivelamento (base ", "Break-even (") +
+              trL(M.fluxoBaseLabel) +
+              tr(
+                ") situa-se acima da produção estimada — Índice de Viabilidade da Produtividade negativo (",
+                " basis) is above estimated production — negative Productivity Viability Index (",
+              ) +
+              nBR(i.ivpCicloAbs) +
+              tr(
+                " kg/ciclo): a produção não cobre o custo adotado como base do fluxo.",
+                " kg/cycle): production does not cover the cost adopted as the cash-flow basis.",
+              )}
+        </p>
+        <div style={{ display: "flex", gap: 16 }}>
+          <table style={{ flex: 1 }}>
+            <thead>
+              <tr>
+                <th>{tr("Financeiro", "Financial")}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>VPL</td>
+                <td>{money(M.vpl, cur, cx)}</td>
+              </tr>
+              <tr>
+                <td>VPLa</td>
+                <td>{money(M.vpla, cur, cx)}</td>
+              </tr>
+              <tr>
+                <td>TIR</td>
+                <td>{pct(M.tir)}</td>
+              </tr>
+              <tr>
+                <td>TIRm</td>
+                <td>{pct(M.tirm)}</td>
+              </tr>
+              <tr>
+                <td>RBC</td>
+                <td>{nBR(M.rbc, 2)}</td>
+              </tr>
+              <tr>
+                <td>Payback</td>
+                <td>{M.pb == null ? "—" : nBR(M.pb, 2)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <table style={{ flex: 1 }}>
+            <thead>
+              <tr>
+                <th>{tr("Econômico", "Economic")}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{tr("Receita bruta", "Gross revenue")}</td>
+                <td>{money(M.rb, cur, cx)}</td>
+              </tr>
+              <tr>
+                <td>EBITDA ({nBR(M.margemEbitda, 1)}%)</td>
+                <td>{money(M.ebitda, cur, cx)}</td>
+              </tr>
+              <tr>
+                <td>{tr("Resultado (RB−CTP)", "Net result (GR−TPC)")}</td>
+                <td>{money(M.resultado, cur, cx)}</td>
+              </tr>
+              <tr>
+                <td>{tr("Margem bruta s/ COE", "Gross margin on EOC")}</td>
+                <td>{nBR(i.mbCoe, 1)}%</td>
+              </tr>
+              <tr>
+                <td>{tr("Margem bruta s/ COT", "Gross margin on TOC")}</td>
+                <td>{nBR(i.mbCot, 1)}%</td>
+              </tr>
+              <tr>
+                <td>{tr("Margem bruta s/ CTP", "Gross margin on TPC")}</td>
+                <td>{nBR(i.mbCtp, 1)}%</td>
+              </tr>
+              <tr>
+                <td>{tr("Índice de lucrat.", "Profitability idx")}</td>
+                <td>{nBR(i.ilNova, 1)}%</td>
+              </tr>
+              <tr>
+                <td>{tr("PN/ano s/ COE", "BE/yr on EOC")}</td>
+                <td>
+                  {nBR(i.pnCoeA)}
+                  {" kg"}
+                </td>
+              </tr>
+              <tr>
+                <td>{tr("PN/ano s/ COT", "BE/yr on TOC")}</td>
+                <td>
+                  {nBR(i.pnCotA)}
+                  {" kg"}
+                </td>
+              </tr>
+              <tr>
+                <td>{tr("PN/ano s/ CTP", "BE/yr on TPC")}</td>
+                <td>
+                  {nBR(i.pnCtpA)}
+                  {" kg"}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style={{ height: 210, margin: "10px 0" }}>
+          <ResponsiveContainer>
+            <ComposedChart data={M.rows}>
+              <CartesianGrid stroke={t.lineSoft} vertical={false} />
+              <XAxis dataKey="ano" tick={{ fontSize: 10, fill: t.muted }} />
+              <YAxis
+                tick={{ fontSize: 9, fill: t.muted }}
+                tickFormatter={(v) => (cur === "BRL" ? v * cx : v) / 1e3 + "k"}
+                width={40}
+              />
+              <Tooltip formatter={(v) => money(v, cur, cx)} />
+              <ReferenceLine y={0} stroke={t.faint} />
+              <Bar dataKey="cf" maxBarSize={24}>
+                {M.rows.map((r, i2) => (
+                  <Cell key={i2} fill={r.cf < 0 ? t.neg : t.pos} />
+                ))}
+              </Bar>
+              <Line dataKey="cum" stroke={t.brand} strokeWidth={2} dot={false} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+        <div style={{ fontFamily: t.fontD, fontWeight: 600, fontSize: 13, color: t.brand, margin: "16px 0 6px" }}>
+          {"5.1 "}
+          {tr("Indicadores selecionados", "Selected indicators")}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 20px" }}>
+          {GRUPOS_IND.map(([gid, glabel]) => {
+            const gi = inds.filter((x) => x.grupo === gid && showInd(x));
+            if (!gi.length) return null;
+            return (
+              <div key={gid} className="rep-block" style={{ marginBottom: 8, breakInside: "avoid" }}>
+                <div
+                  style={{
+                    fontFamily: t.fontB,
+                    fontWeight: 600,
+                    fontSize: 11,
+                    color: t.ink,
+                    textTransform: "uppercase",
+                    letterSpacing: ".03em",
+                    margin: "6px 0 2px",
+                  }}
+                >
+                  {glabel()}
+                </div>
+                <table>
+                  <tbody>
+                    {gi.map((x) => (
+                      <tr key={x.id}>
+                        <td>
+                          {x.label}
+                          {x.sub ? " (" + trF(x.sub) + ")" : ""}
+                        </td>
+                        <td>{x.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
+          })}
+        </div>
+        <div
+          className="rep-block"
+          style={{
+            fontSize: 11,
+            color: t.muted,
+            marginTop: 8,
+            lineHeight: 1.5,
+            background: t.surfaceAlt,
+            padding: "8px 12px",
+            borderRadius: 6,
+          }}
+        >
+          <b>
+            {tr(
+              "Interpretação do Índice de Viabilidade da Produtividade (IVP): ",
+              "Productivity Viability Index (PVI) interpretation: ",
+            )}
+          </b>
+          {tr(
+            "no índice absoluto (PE − PN), valores positivos indicam o ponto de nivelamento abaixo da produção estimada — a produção cobre o custo total com folga (favorável); valores negativos indicam o ponto de nivelamento acima da produção estimada — a produção é insuficiente para cobrir o custo total. No índice relativo (PN/PE), valores abaixo de 1 são favoráveis.",
+            "in the absolute index (EP − BE), positive values mean break-even is below estimated production — output covers total cost with a margin (favorable); negative values mean break-even is above estimated production — output is insufficient to cover total cost. In the relative index (BE/EP), values below 1 are favorable.",
+          )}
+        </div>
+        <h2>
+          {"6. "}
+          {tr("Metodologia e validação", "Methodology and validation")}
+        </h2>
+        <p>
+          {tr(
+            "Os indicadores seguem o fluxo de caixa descontado (VPL, VPLa, TIR, TIRm, RBC e payback) e os índices econômicos de rentabilidade (margem bruta, índice de lucratividade, ponto de nivelamento e índice de viabilidade da produtividade). A margem bruta é medida sobre o custo — MB = (RB − custo) ÷ custo × 100 — e é apresentada nos três níveis (COE, COT e CTP), assim como o ponto de nivelamento (PN = custo ÷ preço). O índice de lucratividade é medido sobre a receita: IL = LO ÷ RB × 100, com LO = RB − COT. A base de cálculo do COE, COT e CTP é o ciclo produtivo; o fluxo de caixa anual multiplica o custo do ciclo pelo número de ciclos por ano, tomando como base o custo selecionado pelo analista (COT ou CTP; padrão COT). O motor de cálculo da plataforma foi desenvolvido e aferido tendo como modelo de referência Castilho-Barros et al. (2020), reproduzindo os indicadores publicados para o cenário-base com diferença inferior a 0,2%. As demais referências da base bibliográfica embasam parâmetros e servem de balizadores para a interpretação dos resultados pelo analista.",
+            "Indicators follow discounted cash flow (NPV, ANPV, IRR, MIRR, BCR and payback) and economic profitability indices (gross margin, profitability index and break-even). The platform's engine was developed and checked against Castilho-Barros et al. (2020) as a reference model, reproducing the published indicators for the base scenario within 0.2%. The other references support parameters and guide the analyst's interpretation.",
+          )}
+        </p>
+        <h2>
+          {"7. "}
+          {tr("Referências", "References")}
+        </h2>
+        {refs.length === 0 ? (
+          <p style={{ color: t.faint }}>{tr("Nenhuma referência cadastrada.", "No references registered.")}</p>
+        ) : (
+          refs.map((r, i2) => (
+            <p key={i2} style={{ marginBottom: 6, fontSize: 12 }}>
+              {abnt(r)}
+            </p>
+          ))
+        )}
+        <div style={{ marginTop: 30, paddingTop: 12, borderTop: `1px solid ${t.line}`, fontSize: 10, color: t.faint }}>
+          {tr("Documento gerado pela plataforma AquaValis v", "Document generated by AquaValis v")}
+          {VERSION}
+          {" · "}
+          {hoje}
+          {" · "}
+          {tr("valores em", "values in")} {cur === "BRL" ? "R$" : "US$"}.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CostRow({ label, desc, value, strong }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "baseline",
+        padding: "7px 0",
+        borderTop: `2px solid ${strong ? t.brand : t.line}`,
+        marginTop: 3,
+      }}
+    >
+      <span>
+        <b style={{ fontFamily: t.fontD, fontSize: 13.5, color: strong ? t.brand : t.ink }}>{label}</b>
+        {"  "}
+        <span style={{ fontSize: 11, color: t.muted }}>{desc}</span>
+      </span>
+      <span style={{ fontFamily: t.fontM, fontSize: 14, fontWeight: 700, color: strong ? t.brand : t.ink }}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function CostSub({ label, value }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", padding: "3px 0 3px 14px" }}>
+      <span style={{ fontSize: 12, color: t.muted }}>{label}</span>
+      <span style={{ fontFamily: t.fontM, fontSize: 12.5, color: t.ink }}>{value}</span>
+    </div>
+  );
+}
+
+function Logo({ size = 32 }) {
+  return (
+    <img
+      src={LOGO_SRC}
+      alt={"LCB Research & Innovation"}
+      width={size}
+      height={size}
+      style={{ borderRadius: 8, display: "block", objectFit: "cover", boxShadow: "0 1px 3px rgba(0,0,0,.25)" }}
+    />
+  );
+}
+
+function TabComparar({ cur, cx }) {
+  const [harmonizar, setHarmonizar] = useState(true);
+  const [precoComp, setPrecoComp] = useState(1.7);
+  const IDS = ["viveiro", "tanquerede", "bioflocos"];
+  const COLORS = { viveiro: t.brand, tanquerede: t.gold, bioflocos: t.accent };
+  const res = useMemo(
+    () =>
+      IDS.map((id) => {
+        const S = clone(SYSTEMS[id]);
+        if (harmonizar) S.receita.precoProduto = precoComp;
+        const M = compute(S);
+        return { id, nome: S.nome, status: S.status, precoUsado: S.receita.precoProduto, M, i: M.ind };
+      }),
+    [harmonizar, precoComp],
+  );
+  const stLabel = (s) =>
+    s === "calibrado"
+      ? tr("caso-base calibrado", "calibrated base case")
+      : s === "literatura"
+        ? tr("parâmetros de literatura", "literature parameters")
+        : tr("template", "template");
+  const stColor = (s) => (s === "calibrado" ? t.econ : s === "literatura" ? t.gold : t.faint);
+  const linhas = [
+    { grupo: tr("Escala e estrutura", "Scale and structure") },
+    { l: tr("Produção", "Production") + " (kg/" + tr("ano", "yr") + ")", f: (r) => nBR(r.M.producao) },
+    { l: tr("Investimento total", "Total investment"), f: (r) => money(r.M.investTotal, cur, cx) },
+    { l: tr("Custo operacional total (COT/ano)", "Total operating cost (TOC/yr)"), f: (r) => money(r.M.cot, cur, cx) },
+    { l: tr("Preço de venda", "Sale price") + " (" + csym(cur) + "/kg)", f: (r) => money(r.precoUsado, cur, cx, 2) },
+    { l: tr("Receita bruta (RB/ano)", "Gross revenue (GR/yr)"), f: (r) => money(r.M.rb, cur, cx) },
+    { grupo: tr("Eficiência — independe da escala", "Efficiency — scale-independent") },
+    {
+      l: tr("Custo médio", "Average cost") + " (" + csym(cur) + "/kg)",
+      f: (r) => money(r.M.custoMedio, cur, cx, 2),
+      key: true,
+    },
+    { l: tr("Margem bruta s/ COT", "Gross margin on TOC"), f: (r) => nBR(r.i.mbCot, 1) + "%", key: true },
+    {
+      l: tr("Índice de lucratividade (IL)", "Profitability index (PI)"),
+      f: (r) => nBR(r.i.ilNova, 1) + "%",
+      key: true,
+    },
+    { l: "TIR", f: (r) => pct(r.M.tir), key: true },
+    { l: "TIRm", f: (r) => pct(r.M.tirm) },
+    { l: tr("Payback", "Payback"), f: (r) => (r.M.pb == null ? "—" : nBR(r.M.pb, 2) + " " + tr("anos", "yr")) },
+    { l: "RBC", f: (r) => nBR(r.M.rbc, 2) },
+    { l: "VPL", f: (r) => money(r.M.vpl, cur, cx), key: true },
+  ];
+  const chartData = res.map((r) => ({
+    nome: trL(r.nome).replace(" (BFT)", ""),
+    TIR: +(r.M.tir * 100).toFixed(1),
+    "MB s/COT": +r.i.mbCot.toFixed(1),
+    IL: +r.i.ilNova.toFixed(1),
+  }));
+  return (
+    <div style={{ display: "grid", gap: 14 }}>
+      <Card
+        title={tr("Comparação de sistemas de produção", "Production systems comparison")}
+        icon="◆"
+        note={tr("tilápia · casos-base", "tilapia · base cases")}
+      >
+        <p style={{ fontSize: 12.5, color: t.muted, margin: "0 0 12px", lineHeight: 1.5 }}>
+          {tr(
+            "Compara os casos-base de viveiro escavado, tanque-rede e bioflocos para o mesmo produto (tilápia). Para ser justa, usa a mesma TMA, horizonte e câmbio e, opcionalmente, o mesmo preço de venda.",
+            "Compares the base cases of earthen pond, net cage and biofloc for the same product (tilapia). To be fair, it uses the same MAR, horizon and exchange rate, and optionally the same sale price.",
+          )}
+        </p>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", marginBottom: 8 }}>
+          <label
+            style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12.5, color: t.ink, cursor: "pointer" }}
+          >
+            <input type="checkbox" checked={harmonizar} onChange={(e) => setHarmonizar(e.target.checked)} />
+            {tr("Harmonizar o preço de venda entre os sistemas", "Harmonise sale price across systems")}
+          </label>
+          {harmonizar && (
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span className="lbl" style={{ fontSize: 12.5 }}>
+                {tr("Preço de comparação", "Comparison price")}
+                {" ("}
+                {csym(cur)}/kg)
+              </span>
+              <input
+                className="num"
+                type="number"
+                step={0.05}
+                value={precoComp}
+                onChange={(e) => setPrecoComp(+e.target.value)}
+                style={{ width: 100 }}
+              />
+            </div>
+          )}
+        </div>
+        {!harmonizar && (
+          <div style={{ fontSize: 11.5, color: t.faint, marginBottom: 8 }}>
+            {tr("Cada sistema usa o preço do seu próprio caso-base.", "Each system uses its own base-case price.")}
+          </div>
+        )}
+        <div style={{ display: "grid", gridTemplateColumns: "1.5fr repeat(3, 1fr)", gap: 0, marginTop: 6 }}>
+          <div />
+          {res.map((r) => (
+            <div key={r.id} style={{ textAlign: "center", padding: "6px 4px" }}>
+              <div style={{ fontFamily: t.fontD, fontWeight: 700, fontSize: 13.5, color: COLORS[r.id] }}>
+                {trL(r.nome)}
+              </div>
+              <div style={{ fontSize: 10, color: stColor(r.status), fontWeight: 600 }}>{stLabel(r.status)}</div>
+            </div>
+          ))}
+          {linhas.map((ln, idx) =>
+            ln.grupo ? (
+              <div
+                key={idx}
+                style={{
+                  gridColumn: "1 / -1",
+                  fontFamily: t.fontD,
+                  fontWeight: 600,
+                  fontSize: 11.5,
+                  color: t.brand,
+                  textTransform: "uppercase",
+                  letterSpacing: ".04em",
+                  padding: "11px 0 4px",
+                  borderBottom: `1px solid ${t.line}`,
+                }}
+              >
+                {ln.grupo}
+              </div>
+            ) : (
+              <React.Fragment key={idx}>
+                <div
+                  className="lbl"
+                  style={{
+                    fontSize: 12.5,
+                    padding: "7px 0",
+                    borderBottom: `1px solid ${t.lineSoft}`,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 5,
+                  }}
+                >
+                  {ln.l}
+                  {ln.key && (
+                    <span
+                      style={{
+                        fontSize: 8.5,
+                        background: "rgba(20,184,166,.14)",
+                        color: t.brand,
+                        padding: "1px 4px",
+                        borderRadius: 3,
+                        fontWeight: 700,
+                      }}
+                    >
+                      ★
+                    </span>
+                  )}
+                </div>
+                {res.map((r) => (
+                  <div
+                    key={r.id}
+                    style={{
+                      textAlign: "center",
+                      fontFamily: t.fontM,
+                      fontSize: 13,
+                      fontWeight: ln.key ? 700 : 600,
+                      color: ln.key ? t.ink : t.muted,
+                      padding: "7px 0",
+                      borderBottom: `1px solid ${t.lineSoft}`,
+                    }}
+                  >
+                    {ln.f(r)}
+                  </div>
+                ))}
+              </React.Fragment>
+            ),
+          )}
+        </div>
+        <div style={{ fontSize: 11, color: t.faint, marginTop: 10, lineHeight: 1.5 }}>
+          {tr(
+            "★ indicadores independentes de escala — os mais confiáveis para comparar sistemas. Produção, investimento e VPL absolutos refletem a escala de cada caso-base, não apenas a eficiência do sistema. O bioflocos está em parâmetros de literatura (ainda não calibrado contra um estudo econômico de engorda) e é intensivo em energia e capital, o que eleva o custo por quilo.",
+            "★ scale-independent indicators — the most reliable for comparing systems. Absolute production, investment and NPV reflect each base case's scale, not only system efficiency. Biofloc uses literature parameters (not yet calibrated against a grow-out economic study) and is energy- and capital-intensive, which raises its cost per kilo.",
+          )}
+        </div>
+      </Card>
+      <Card title={tr("Indicadores de rentabilidade (%)", "Profitability indicators (%)")} icon="◆">
+        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 8, fontSize: 11.5, color: t.muted }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <span style={{ width: 10, height: 10, borderRadius: 2, background: t.brand }} />
+            TIR
+          </span>
+          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <span style={{ width: 10, height: 10, borderRadius: 2, background: t.gold }} />
+            {tr("Margem bruta s/ COT", "Gross margin on TOC")}
+          </span>
+          <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <span style={{ width: 10, height: 10, borderRadius: 2, background: t.accent }} />
+            IL
+          </span>
+        </div>
+        <div style={{ height: 260 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke={t.lineSoft} />
+              <XAxis dataKey="nome" tick={{ fontSize: 12, fill: t.muted }} />
+              <YAxis tick={{ fontSize: 11, fill: t.muted }} unit="%" />
+              <Tooltip formatter={(v) => nBR(v, 1) + "%"} />
+              <ReferenceLine y={0} stroke={t.line} />
+              <Bar dataKey="TIR" fill={t.brand} radius={[3, 3, 0, 0]} />
+              <Bar dataKey="MB s/COT" fill={t.gold} radius={[3, 3, 0, 0]} />
+              <Bar dataKey="IL" fill={t.accent} radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function Card({ title, icon, note, children }) {
+  return (
+    <div className="card" style={{ padding: 16 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 12 }}>
+        <span style={{ color: t.accent, fontSize: 10 }}>{icon}</span>
+        <span style={{ fontFamily: t.fontD, fontWeight: 600, fontSize: 14 }}>{title}</span>
+        {note && (
+          <span style={{ marginLeft: "auto", fontFamily: t.fontM, fontSize: 12, color: t.brand, fontWeight: 500 }}>
+            {note}
+          </span>
+        )}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function CardT({ children, nomb }) {
+  return (
+    <div style={{ fontFamily: t.fontD, fontWeight: 600, fontSize: 14, marginBottom: nomb ? 0 : 12 }}>{children}</div>
+  );
+}
+
+function SectionLabel({ children, color }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+      <span style={{ width: 4, height: 16, borderRadius: 2, background: color }} />
+      <span style={{ fontFamily: t.fontD, fontWeight: 600, fontSize: 14, color: t.ink }}>{children}</span>
+    </div>
+  );
+}
+
+function Field({ label, v, on, step = 1, d, lever }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div className="lbl" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 5 }}>
+        {label}
+        {lever && (
+          <span
+            style={{
+              fontSize: 9,
+              background: "rgba(20,184,166,.14)",
+              color: t.brand,
+              padding: "1px 5px",
+              borderRadius: 4,
+              fontWeight: 600,
+            }}
+          >
+            S
+          </span>
+        )}
+      </div>
+      <input
+        className="num"
+        type="number"
+        step={step}
+        value={v}
+        onChange={(e) => on(+e.target.value)}
+        style={{ width: 118, flexShrink: 0 }}
+      />
+    </div>
+  );
+}
+
+function PctF({ label, v, on }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div className="lbl" style={{ flex: 1, minWidth: 0 }}>
+        {label}
+      </div>
+      <div style={{ position: "relative", width: 118, flexShrink: 0 }}>
+        <input
+          className="num"
+          type="number"
+          step={5e-3}
+          value={v}
+          onChange={(e) => on(+e.target.value)}
+          style={{ width: "100%" }}
+        />
+        <span style={{ position: "absolute", right: 9, top: 8, fontSize: 11, color: t.faint, fontFamily: t.fontM }}>
+          {nBR(v * 100, 1)}%
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function Row({ label, value, strong, last }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        padding: "8px 0",
+        borderBottom: last ? "none" : `1px solid ${t.lineSoft}`,
+      }}
+    >
+      <span className="lbl" style={{ fontSize: 12.5 }}>
+        {label}
+      </span>
+      <span
+        style={{ fontFamily: t.fontM, fontSize: 13.5, fontWeight: strong ? 700 : 600, color: strong ? t.brand : t.ink }}
+      >
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function Kpi({ label, value, sub, tone = t.ink, big }) {
+  return (
+    <div className="card kpi" style={{ padding: "13px 15px", borderTop: `3px solid ${tone}` }}>
+      <div
+        style={{ fontSize: 11, color: t.muted, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".05em" }}
+      >
+        {label}
+      </div>
+      <div
+        style={{
+          fontFamily: t.fontM,
+          fontWeight: 600,
+          fontSize: big ? 22 : 18,
+          color: tone,
+          margin: "3px 0 1px",
+          letterSpacing: "-.5px",
+        }}
+      >
+        {value}
+      </div>
+      <div style={{ fontSize: 10.5, color: t.faint }}>{sub}</div>
+    </div>
+  );
+}
+
+export default App;
