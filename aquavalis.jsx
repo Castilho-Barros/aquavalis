@@ -337,7 +337,9 @@ const DE = {
   "Novo insumo": "Neues Betriebsmittel",
   "Adicionar insumo": "Betriebsmittel hinzufügen",
   "nome · unidade · custo no ciclo": "Name · Einheit · Kosten je Zyklus",
-  "Total de insumos adicionais": "Summe zusätzlicher Betriebsmittel",
+  "Total de insumos adicionais por ciclo": "Summe zusätzlicher Betriebsmittel je Zyklus",
+  "Total por ano": "Summe pro Jahr",
+  ciclos: "Zyklen",
   "Contrato fixo": "Festanstellung",
   "Encargos sociais (CLT)": "Lohnnebenkosten (CLT)",
   Temporário: "Saisonkräfte",
@@ -1641,7 +1643,9 @@ function compute(S) {
   const cMOfixos = cu.moFixosN * emUSD(cu, "moFixosSalario", cx) * 13.33;
   const cMOtemp = cu.moTempN * emUSD(cu, "moTempCusto", cx) * cu.moTempPeriodos * diariasPor(cu).vezes(cu, ciclosAno);
   const cOutros = cu.outros.reduce((a, o) => a + emUSD(o, "v", cx), 0);
-  const cInsumos = (cu.insumos || []).reduce((a, o) => a + emUSD(o, "v", cx), 0);
+  // Insumos adicionais são informados por ciclo; o custo anual acompanha os ciclos do ano.
+  const cInsumosCiclo = (cu.insumos || []).reduce((a, o) => a + emUSD(o, "v", cx), 0);
+  const cInsumos = cInsumosCiclo * ciclosAno;
   const ra = S.regimeArea || { tipo: "propria" };
   const aluguel = ra.tipo !== "propria" ? emUSD(ra, "aluguel", cx) : 0;
   const coe = cAlevinos + cRacao + cMOfixos + cMOtemp + cOutros + cInsumos + aluguel;
@@ -1886,6 +1890,7 @@ function compute(S) {
     coePie,
     cotPie,
     custoPie,
+    cInsumosCiclo,
     cInsumos,
     variableCost,
     contribVar,
@@ -4767,8 +4772,20 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
               </span>
             </div>
             <Row
-              label={tr("Total de insumos adicionais", "Extra inputs total")}
+              label={tr("Total de insumos adicionais por ciclo", "Extra inputs total per cycle")}
+              value={money(M.cInsumosCiclo, cur, cx)}
+            />
+            <Row
+              label={
+                tr("Total por ano", "Total per year") +
+                " (× " +
+                nBR(M.ciclosAno, 2) +
+                " " +
+                tr("ciclos", "cycles") +
+                ")"
+              }
               value={money(M.cInsumos, cur, cx)}
+              strong={true}
               last={true}
             />
           </div>
