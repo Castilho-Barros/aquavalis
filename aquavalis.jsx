@@ -83,6 +83,9 @@ const US_MAP = {
   Fertilisation: "Fertilization",
   fibreglass: "fiberglass",
   Aquaria: "Aquariums",
+  Litres: "Liters",
+  Metres: "Meters",
+  Tonnes: "Metric tons",
 };
 
 const US_RE = new RegExp("\\b(" + Object.keys(US_MAP).join("|") + ")\\b", "g");
@@ -280,12 +283,11 @@ const DE = {
   Fareladas: "Mehlfutter",
   Granuladas: "Pelletfutter",
   "por kg": "je kg",
-  "saca 25 kg": "Sack 25 kg",
   "Adicionar ração": "Futter hinzufügen",
   "Preço médio ponderado": "Gewichteter Durchschnittspreis",
   "custo de ração": "Futterkosten",
-  "Informe o preço por kg ou por saca de 25 kg — a plataforma padroniza tudo em US$/kg. ‘Uso no ciclo’ é a participação de cada ração no consumo total (ponderação). O custo total decorre do FCA e da produção. Muitas produções usam mais de uma ração ao longo do ciclo; adicione quantas forem necessárias.":
-    "Geben Sie den Preis je kg oder je 25-kg-Sack an — die Plattform rechnet alles einheitlich in US$/kg um. ‚Anteil im Zyklus‘ ist der Anteil jedes Futters am Gesamtverbrauch (Gewichtung). Die Gesamtkosten ergeben sich aus FCR und Produktion. Viele Betriebe setzen im Zyklus mehr als ein Futter ein; fügen Sie so viele hinzu, wie nötig.",
+  "Escolha a moeda e a unidade em que o preço foi cotado (kg, saca ou outra embalagem); a plataforma converte tudo para preço por kg. Trocar a moeda ou a unidade não altera o número digitado, só a forma de interpretá-lo. Em ‘Unidade’ e ‘Outra unidade’, informe quantos kg ela tem. ‘Uso no ciclo’ é a participação de cada ração no consumo total (ponderação). O custo total decorre do FCA e da produção. Muitas produções usam mais de uma ração ao longo do ciclo; adicione quantas forem necessárias.":
+    "Wählen Sie die Währung und die Einheit, in der der Preis angegeben wurde (kg, Sack oder andere Verpackung); die Plattform rechnet alles in den Preis je kg um. Ein Wechsel der Währung oder der Einheit ändert nicht die eingegebene Zahl, sondern nur ihre Auslegung. Bei ‚Einheit‘ und ‚Andere Einheit‘ geben Sie an, wie viele kg sie enthält. ‚Anteil im Zyklus‘ ist der Anteil jedes Futters am Gesamtverbrauch (Gewichtung). Die Gesamtkosten ergeben sich aus FCR und Produktion. Viele Betriebe setzen im Zyklus mehr als ein Futter ein; fügen Sie beliebig viele hinzu.",
   "Investimento inicial": "Anfangsinvestition",
   Item: "Position",
   "un.": "Einh.",
@@ -300,8 +302,8 @@ const DE = {
   Total: "Gesamt",
   "deprec. equip.": "Abschr. Ausrüstung",
   "deprec. civil": "Abschr. Bauwerke",
-  "Valor total = quantidade × valor unitário. Marcar ‘× unid.’ multiplica também pelo número de unidades de produção (a quantidade passa a valer por unidade). Gradiente na coluna %: verde = menor participação, vermelho = maior.":
-    "Gesamtwert = Menge × Einzelwert. ‚× Einh.‘ multipliziert zusätzlich mit der Zahl der Produktionseinheiten (die Menge gilt dann je Einheit). %-Verlauf: grün = kleinster Anteil, rot = größter.",
+  "Valor total = quantidade × valor unitário. Digite o valor unitário em R$ ou em US$: o outro é calculado pela cotação, e o digitado fica fixo quando a cotação muda. Depreciação = valor total ÷ vida útil (vida útil 0 = não deprecia). Marcar ‘× unid.’ multiplica também pelo número de unidades de produção (a quantidade passa a valer por unidade). Gradiente na coluna %: verde = menor participação, vermelho = maior.":
+    "Gesamtwert = Menge × Einzelwert. Geben Sie den Einzelwert in R$ oder US$ ein: Der andere wird über den Wechselkurs berechnet, und der eingegebene bleibt bei einer Kursänderung unverändert. Abschreibung = Gesamtwert ÷ Nutzungsdauer (Nutzungsdauer 0 = keine Abschreibung). ‚× Einh.‘ multipliziert zusätzlich mit der Zahl der Produktionseinheiten (die Menge gilt dann je Einheit). %-Verlauf: grün = kleinster Anteil, rot = größter.",
   "quantidade necessária do item": "benötigte Menge des Postens",
   "valor de uma unidade do item": "Wert einer Einheit des Postens",
   "Qtd.": "Menge",
@@ -337,13 +339,8 @@ const DE = {
   "nome · unidade · custo no ciclo": "Name · Einheit · Kosten je Zyklus",
   "Total de insumos adicionais": "Summe zusätzlicher Betriebsmittel",
   "Contrato fixo": "Festanstellung",
-  "Nº fixos": "Anz. fest",
-  "Salário/mês": "Gehalt/Monat",
   "Encargos sociais (CLT)": "Lohnnebenkosten (CLT)",
   Temporário: "Saisonkräfte",
-  "Nº temp.": "Anz. temp.",
-  "Custo/período": "Kosten/Periode",
-  "Nº períodos": "Anz. Perioden",
   "Outros custos operacionais": "Sonstige Betriebskosten",
   "Novo custo": "Neue Kostenposition",
   "Adicionar custo": "Kostenposition hinzufügen",
@@ -567,6 +564,41 @@ const DE = {
   "★ indicadores independentes de escala — os mais confiáveis para comparar sistemas. Produção, investimento e VPL absolutos refletem a escala de cada caso-base, não apenas a eficiência do sistema. O bioflocos está em parâmetros de literatura (ainda não calibrado contra um estudo econômico de engorda) e é intensivo em energia e capital, o que eleva o custo por quilo.":
     "★ größenunabhängige Kennzahlen — die verlässlichsten für den Systemvergleich. Absolute Produktion, Investition und NPV spiegeln die Größe des jeweiligen Basisfalls wider, nicht nur die Effizienz des Systems. Biofloc beruht auf Literaturparametern (noch nicht gegen eine ökonomische Mast-Studie kalibriert) und ist energie- und kapitalintensiv, was die Kosten je Kilogramm erhöht.",
   "Indicadores de rentabilidade (%)": "Rentabilitätskennzahlen (%)",
+  "Saca de": "Sack zu",
+  "Outra unidade": "Andere Einheit",
+  "moeda do preço digitado": "Währung des eingegebenen Preises",
+  "peso de uma unidade, em kg": "Gewicht einer Einheit in kg",
+  "informe o peso; até lá, conta como 1 kg": "Gewicht angeben; bis dahin gilt 1 kg",
+  Unidades: "Stück",
+  Conjunto: "Satz",
+  Litros: "Liter",
+  Toneladas: "Tonnen",
+  Metros: "Meter",
+  Horas: "Stunden",
+  Serviço: "Dienstleistung",
+  "qual?": "welche?",
+  "por semana": "pro Woche",
+  "por mês": "pro Monat",
+  "por ano": "pro Jahr",
+  "por ciclo": "pro Zyklus",
+  "outro período": "anderer Zeitraum",
+  Quantidade: "Menge",
+  "Unit value": "Einzelwert",
+  "Total value": "Gesamtwert",
+  "Vida útil": "Nutzungsdauer",
+  Depreciação: "Abschreibung",
+  Depreciation: "Abschreibung",
+  "valor digitado": "eingegebener Wert",
+  "calculado pela cotação": "aus dem Wechselkurs berechnet",
+  "Pagamento/mês": "Lohn/Monat",
+  "Nº de funcionários temporários": "Anzahl Aushilfskräfte",
+  "Valor da diária": "Tagessatz",
+  "Total de diárias": "Tagewerke insgesamt",
+  "As diárias são contadas": "Tagewerke werden gezählt",
+  "Quantas vezes por ano esse período se repete": "Wie oft im Jahr sich dieser Zeitraum wiederholt",
+  "Custo anual dos temporários": "Jahreskosten der Aushilfskräfte",
+  "Nº de temporários × valor da diária × total de diárias de cada um × repetições no ano (semana = 52, mês = 12, ciclo = ciclos por ano).":
+    "Aushilfskräfte × Tagessatz × Tagewerke je Person × Wiederholungen im Jahr (Woche = 52, Monat = 12, Zyklus = Zyklen pro Jahr).",
 };
 
 const DE_X = { "anos|yrs": "J.", "anos|yr": "J.", "Duração do ciclo|Cycle duration": "Zyklusdauer", "un.|ea.": "St." };
@@ -911,6 +943,20 @@ const nBR = (v, d = 0) =>
   v == null || isNaN(v) ? "—" : v.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 const money = (vUSD, cur, cx, d = 0) => (cur === "BRL" ? "R$ " : "US$ ") + nBR(cur === "BRL" ? vUSD * cx : vUSD, d);
 const csym = (cur) => (cur === "BRL" ? "R$" : "US$");
+// Valores em dinheiro ficam guardados na moeda em que foram digitados (obj.moedas[campo]; sem registro = US$).
+// Assim, um preço informado em R$ não muda quando a cotação é atualizada. O motor sempre calcula em US$.
+const moedaDe = (o, k) => (o && o.moedas && o.moedas[k]) || "USD";
+const emUSD = (o, k, cx) => {
+  const v = (o && +o[k]) || 0;
+  return moedaDe(o, k) === "BRL" ? (cx > 0 ? v / cx : 0) : v;
+};
+const naMoeda = (o, k, cur, cx) =>
+  moedaDe(o, k) === cur ? o[k] : +(emUSD(o, k, cx) * (cur === "BRL" ? cx : 1)).toFixed(4);
+const cent = (v) => Math.round(+(v * 100).toFixed(6)) / 100;
+const gravar = (o, k, v, cur) => {
+  o[k] = v;
+  o.moedas = { ...(o.moedas || {}), [k]: cur };
+};
 const pct = (v, d = 1) => (v == null ? "—" : nBR(v * 100, d) + "%");
 async function fetchDolarBCB(iso) {
   const [Y, M, D] = iso.split("-");
@@ -1199,13 +1245,26 @@ const RACOES_CAT = {
   ],
 };
 
-const SACA_KG = 25;
-const precoRacaoKg = (r) => (r.unidade === "saca25" ? (r.preco || 0) / SACA_KG : r.preco || 0);
-const precoRacaoMedio = (racoes, fallback) => {
+// Unidade em que o preço da ração é informado. kg = null: o peso é digitado pelo analista (campo kgUn).
+const EMBALAGENS = [
+  { id: "kg", kg: 1, label: () => tr("por kg", "per kg") },
+  { id: "unidade", kg: null, label: () => tr("Unidade", "Unit") },
+  ...[5, 10, 15, 20, 25, 30].map((n) => ({
+    id: "saca" + n,
+    kg: n,
+    label: () => tr("Saca de", "Sack of") + " " + n + " kg",
+  })),
+  { id: "outra", kg: null, label: () => tr("Outra unidade", "Other unit") },
+];
+const embalagem = (r) => EMBALAGENS.find((e) => e.id === r.unidade) || EMBALAGENS[0];
+const semPeso = (r) => embalagem(r).kg == null && !(+r.kgUn > 0);
+const kgEmbalagem = (r) => embalagem(r).kg || (+r.kgUn > 0 ? +r.kgUn : 1);
+const precoRacaoKg = (r, cx) => emUSD(r, "preco", cx) / kgEmbalagem(r);
+const precoRacaoMedio = (racoes, fallback, cx) => {
   if (!racoes || !racoes.length) return fallback || 0;
   const somaShare = racoes.reduce((a, r) => a + (r.share || 0), 0);
   if (somaShare <= 0) return fallback || 0;
-  return racoes.reduce((a, r) => a + (r.share || 0) * precoRacaoKg(r), 0) / somaShare;
+  return racoes.reduce((a, r) => a + (r.share || 0) * precoRacaoKg(r, cx), 0) / somaShare;
 };
 
 const CATEGORIAS = [
@@ -1223,8 +1282,34 @@ const CLS_EQUIP = ["equip", "eletr", "hidr"];
 // Valor total do item = quantidade × valor unitário (× nº de unidades de produção, se "× unid." estiver marcado).
 // Itens sem o campo "qtd" valem quantidade 1.
 const invQtd = (i) => (i.qtd == null || i.qtd === "" || isNaN(i.qtd) ? 1 : +i.qtd);
-const invTotal = (i, nUn) => invQtd(i) * (i.v || 0) * (i.porUnidade ? nUn || 1 : 1);
+const invTotal = (i, nUn, cx) => invQtd(i) * emUSD(i, "v", cx) * (i.porUnidade ? nUn || 1 : 1);
 const invQtdFmt = (q) => nBR(q, Number.isInteger(q) ? 0 : 2);
+const UNIDADES_ITEM = [
+  { id: "un", label: () => tr("Unidades", "Units") },
+  { id: "conjunto", label: () => tr("Conjunto", "Set") },
+  { id: "kit", label: () => "Kit" },
+  { id: "litros", label: () => tr("Litros", "Litres") },
+  { id: "kg", label: () => "kg" },
+  { id: "t", label: () => tr("Toneladas", "Tonnes") },
+  { id: "m", label: () => tr("Metros", "Metres") },
+  { id: "m2", label: () => "m²" },
+  { id: "m3", label: () => "m³" },
+  { id: "ha", label: () => "ha" },
+  { id: "horas", label: () => tr("Horas", "Hours") },
+  { id: "servico", label: () => tr("Serviço", "Service") },
+  { id: "outra", label: () => tr("Outra unidade", "Other unit") },
+];
+const unidadeItem = (i) =>
+  i.un === "outra" && i.unNome ? i.unNome : (UNIDADES_ITEM.find((u) => u.id === i.un) || UNIDADES_ITEM[0]).label();
+// Mão de obra temporária: quantas vezes por ano se repete o total de diárias informado.
+const DIARIAS_POR = [
+  { id: "semana", label: () => tr("por semana", "per week"), vezes: () => 52 },
+  { id: "mes", label: () => tr("por mês", "per month"), vezes: () => 12 },
+  { id: "ano", label: () => tr("por ano", "per year"), vezes: () => 1 },
+  { id: "ciclo", label: () => tr("por ciclo", "per cycle"), vezes: (cu, ciclosAno) => ciclosAno },
+  { id: "outro", label: () => tr("outro período", "other period"), vezes: (cu) => +cu.moTempVezes || 0 },
+];
+const diariasPor = (cu) => DIARIAS_POR.find((d) => d.id === cu.moTempPor) || DIARIAS_POR[2];
 const ESCALON = [
   { id: "unico", label: () => tr("Único povoamento", "Single stocking"), dias: null },
   { id: "semanal", label: () => tr("Povoamento semanal", "Weekly stocking"), dias: 7 },
@@ -1264,10 +1349,10 @@ const VIVEIRO = {
   invest: [
     { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
     { nome: "Terraplenagem e construção dos viveiros", v: 3648.293, vida: 25, classe: "civil", porUnidade: true },
-    { nome: "Aeradores e bombas", v: 4e3, vida: 10, classe: "equip" },
-    { nome: "Equipamentos de despesca e apoio", v: 2847.91, vida: 5, classe: "equip" },
-    { nome: "Licenciamento ambiental", v: 1857.14, vida: 0, classe: "admin" },
-    { nome: "Projeto e regularização (3%)", v: 652.21, vida: 0, classe: "admin" },
+    { nome: "Aeradores e bombas", un: "conjunto", v: 4e3, vida: 10, classe: "equip" },
+    { nome: "Equipamentos de despesca e apoio", un: "conjunto", v: 2847.91, vida: 5, classe: "equip" },
+    { nome: "Licenciamento ambiental", un: "servico", v: 1857.14, vida: 0, classe: "admin" },
+    { nome: "Projeto e regularização (3%)", un: "servico", v: 652.21, vida: 0, classe: "admin" },
   ],
   custo: {
     precoAlevino: 0.05,
@@ -1321,10 +1406,10 @@ const TANQUEREDE = {
   invest: [
     { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
     { nome: "Tanque-rede com rede", v: 600, vida: 8, classe: "equip", porUnidade: true },
-    { nome: "Flutuadores e ancoragem (poitas)", v: 6e3, vida: 10, classe: "equip" },
+    { nome: "Flutuadores e ancoragem (poitas)", un: "conjunto", v: 6e3, vida: 10, classe: "equip" },
     { nome: "Barco com motor", v: 6e3, vida: 10, classe: "equip" },
-    { nome: "Equipamentos de despesca e apoio", v: 3500, vida: 5, classe: "equip" },
-    { nome: "Licenciamento ambiental", v: 1857, vida: 0, classe: "admin" },
+    { nome: "Equipamentos de despesca e apoio", un: "conjunto", v: 3500, vida: 5, classe: "equip" },
+    { nome: "Licenciamento ambiental", un: "servico", v: 1857, vida: 0, classe: "admin" },
   ],
   custo: {
     precoAlevino: 0.06,
@@ -1375,10 +1460,10 @@ const BIOFLOCOS = {
   invest: [
     { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
     { nome: "Tanques circulares revestidos", v: 2800, vida: 12, classe: "civil", porUnidade: true },
-    { nome: "Sistema de aeração intensa (sopradores e difusores)", v: 14e3, vida: 10, classe: "equip" },
-    { nome: "Bombeamento, backup de energia e monitoramento", v: 8e3, vida: 8, classe: "equip" },
-    { nome: "Equipamentos de despesca e apoio", v: 3500, vida: 5, classe: "equip" },
-    { nome: "Licenciamento ambiental", v: 1857, vida: 0, classe: "admin" },
+    { nome: "Sistema de aeração intensa (sopradores e difusores)", un: "conjunto", v: 14e3, vida: 10, classe: "equip" },
+    { nome: "Bombeamento, backup de energia e monitoramento", un: "conjunto", v: 8e3, vida: 8, classe: "equip" },
+    { nome: "Equipamentos de despesca e apoio", un: "conjunto", v: 3500, vida: 5, classe: "equip" },
+    { nome: "Licenciamento ambiental", un: "servico", v: 1857, vida: 0, classe: "admin" },
   ],
   custo: {
     precoAlevino: 0.06,
@@ -1431,10 +1516,10 @@ function generico(id, nome, dens, invNomes, unidadeNome) {
     invest: [
       { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
       { nome: invNomes[0], v: 1500, vida: 10, classe: "equip", porUnidade: true },
-      { nome: invNomes[1], v: 6e3, vida: 10, classe: "equip" },
-      { nome: invNomes[2], v: 4e3, vida: 8, classe: "equip" },
-      { nome: "Equipamentos de apoio", v: 2500, vida: 5, classe: "equip" },
-      { nome: "Licenciamento ambiental", v: 1857, vida: 0, classe: "admin" },
+      { nome: invNomes[1], un: "conjunto", v: 6e3, vida: 10, classe: "equip" },
+      { nome: invNomes[2], un: "conjunto", v: 4e3, vida: 8, classe: "equip" },
+      { nome: "Equipamentos de apoio", un: "conjunto", v: 2500, vida: 5, classe: "equip" },
+      { nome: "Licenciamento ambiental", un: "servico", v: 1857, vida: 0, classe: "admin" },
     ],
     custo: {
       precoAlevino: 0.06,
@@ -1507,7 +1592,8 @@ const statusLabel = (s) =>
 function compute(S) {
   const N = Math.max(2, Math.round(S.params.horizonte));
   const z = S.zoo,
-    cu = S.custo;
+    cu = S.custo,
+    cx = S.params.cambio;
   const baseTotal = S.base === "area" ? z.nUnidades * z.areaPorUnidade * 1e4 : z.nUnidades * z.volUnidade;
   const nInicial = baseTotal * z.densidade;
   const biomassaIni = nInicial * z.pesoInicial;
@@ -1518,21 +1604,21 @@ function compute(S) {
   const biomassaFinal = nFinal * z.pesoFinal;
   const racaoKg = Math.max(0, biomassaFinal - biomassaIni) * z.fca * ciclosAno;
   const produtividade = producao / (baseTotal || 1);
-  const proLab = S.proLabore && S.proLabore.incluir ? S.proLabore.valor || 0 : 0;
-  const iv = (i) => invTotal(i, z.nUnidades);
+  const proLab = S.proLabore && S.proLabore.incluir ? emUSD(S.proLabore, "valor", cx) : 0;
+  const iv = (i) => invTotal(i, z.nUnidades, cx);
   const investTotal = S.invest.reduce((a, i) => a + iv(i), 0) + proLab;
   const depEquip = S.invest.reduce((a, i) => a + (CLS_EQUIP.includes(i.classe) && i.vida > 0 ? iv(i) / i.vida : 0), 0);
   const depCivil = S.invest.reduce((a, i) => a + (CLS_CIVIL.includes(i.classe) && i.vida > 0 ? iv(i) / i.vida : 0), 0);
   const depAnual = depEquip + depCivil;
-  const cAlevinos = nInicial * cu.precoAlevino * ciclosAno;
-  const precoRacaoEf = precoRacaoMedio(cu.racoes, cu.precoRacao);
+  const cAlevinos = nInicial * emUSD(cu, "precoAlevino", cx) * ciclosAno;
+  const precoRacaoEf = precoRacaoMedio(cu.racoes, cu.precoRacao, cx);
   const cRacao = racaoKg * precoRacaoEf;
-  const cMOfixos = cu.moFixosN * cu.moFixosSalario * 13.33;
-  const cMOtemp = cu.moTempN * cu.moTempCusto * cu.moTempPeriodos;
-  const cOutros = cu.outros.reduce((a, o) => a + (o.v || 0), 0);
-  const cInsumos = (cu.insumos || []).reduce((a, o) => a + (o.v || 0), 0);
+  const cMOfixos = cu.moFixosN * emUSD(cu, "moFixosSalario", cx) * 13.33;
+  const cMOtemp = cu.moTempN * emUSD(cu, "moTempCusto", cx) * cu.moTempPeriodos * diariasPor(cu).vezes(cu, ciclosAno);
+  const cOutros = cu.outros.reduce((a, o) => a + emUSD(o, "v", cx), 0);
+  const cInsumos = (cu.insumos || []).reduce((a, o) => a + emUSD(o, "v", cx), 0);
   const ra = S.regimeArea || { tipo: "propria" };
-  const aluguel = ra.tipo !== "propria" ? ra.aluguel || 0 : 0;
+  const aluguel = ra.tipo !== "propria" ? emUSD(ra, "aluguel", cx) : 0;
   const coe = cAlevinos + cRacao + cMOfixos + cMOtemp + cOutros + cInsumos + aluguel;
   const encSociais = cMOfixos * (cu.moFixosEncargos || 0);
   const cust = S.custeio || CUSTEIO_CFG;
@@ -1550,11 +1636,12 @@ function compute(S) {
   const encFinanceiros = custeioFin * taxaCicloEf;
   const cot = coe + encSociais + encFinanceiros + depEquip;
   const ctpCfg = S.ctp || {};
-  const remEmpregador = ctpCfg.remEmpregadorInc ? ctpCfg.remEmpregador || 0 : 0;
+  const remEmpregador = ctpCfg.remEmpregadorInc ? emUSD(ctpCfg, "remEmpregador", cx) : 0;
   const amortizacao = ctpCfg.amortizacaoInc ? investTotal / N : 0;
-  const custoOportArea = ra.tipo === "propria" ? ra.custoOport || 0 : 0;
+  const custoOportArea = ra.tipo === "propria" ? emUSD(ra, "custoOport", cx) : 0;
   const ctp = cot + depCivil + remEmpregador + amortizacao + custoOportArea;
-  const rb = producao * S.receita.precoProduto;
+  const preco = emUSD(S.receita, "precoProduto", cx);
+  const rb = producao * preco;
   const loOperacional = rb - cot;
   const resultado = rb - ctp;
   const fluxoBaseId = (S.params && S.params.fluxoBase) === "ctp" ? "ctp" : "cot";
@@ -1636,7 +1723,6 @@ function compute(S) {
   if (amortizacao) custoPie.push({ name: tr("Amortização", "Amortization"), value: amortizacao });
   if (custoOportArea)
     custoPie.push({ name: tr("Custo de oportunidade da área", "Area opportunity cost"), value: custoOportArea });
-  const preco = S.receita.precoProduto;
   const ca = ciclosAno || 1;
   const peC = producao / ca,
     peA = producao;
@@ -1814,13 +1900,20 @@ const SENS_VARS = [
   {
     key: "preco",
     label: () => tr("Preço de venda (US$/kg)", "Sale price (US$/kg)"),
-    path: ["receita", "precoProduto"],
+    get: (S) => emUSD(S.receita, "precoProduto", S.params.cambio),
+    set: (S, v) => gravar(S.receita, "precoProduto", v, "USD"),
     levels: null,
   },
   {
     key: "racao",
     label: () => tr("Preço da ração primária (US$/kg)", "Primary feed price (US$/kg)"),
-    path: ["custo", "racoes", 0, "preco"],
+    get: (S) => (S.custo.racoes && S.custo.racoes[0] ? precoRacaoKg(S.custo.racoes[0], S.params.cambio) : 0),
+    set: (S, v) => {
+      const r = S.custo.racoes && S.custo.racoes[0];
+      if (!r) return;
+      r.unidade = "kg";
+      gravar(r, "preco", v, "USD");
+    },
     levels: null,
   },
   {
@@ -2341,7 +2434,8 @@ function App() {
       .filter((x) => x !== "" && !isNaN(x))
       .map((lvl) => {
         const c = clone(S);
-        setPath(c, v.path, +lvl);
+        if (v.set) v.set(c, +lvl);
+        else setPath(c, v.path, +lvl);
         const m = compute(c);
         return {
           nivel: +lvl,
@@ -2368,6 +2462,7 @@ function App() {
         .lbl{font-size:12px;color:${t.muted}}
         .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
         .fieldcol{display:flex;flex-direction:column;gap:9px}
+        .inv th,.inv td{padding:6px 5px;white-space:nowrap}.inv thead th{white-space:normal;letter-spacing:.02em}
         table{border-collapse:collapse;width:100%;font-family:${t.fontM};font-size:12px}
         th,td{text-align:right;padding:6px 9px;border-bottom:1px solid ${t.lineSoft}}
         th:first-child,td:first-child{text-align:left}
@@ -2566,7 +2661,7 @@ function App() {
           ))}
         </div>
       </div>
-      <div style={{ padding: 22, maxWidth: 1180, margin: "0 auto" }}>
+      <div style={{ padding: 22, maxWidth: tab === "Investimentos" ? 1460 : 1180, margin: "0 auto" }}>
         {tab === "Sistema" && (
           <TabSistema
             S={S}
@@ -2985,7 +3080,8 @@ function TabZoo({ S, M, upd, notacao, cur, cx }) {
                 <th>{tr("Preço", "Price")}</th>
                 <th>{tr("Unidade", "Unit")}</th>
                 <th>{tr("Uso no ciclo", "Cycle use")}</th>
-                <th>{csym(cur) + "/kg"}</th>
+                <th>{unit("R$", "kg", notacao)}</th>
+                <th>{unit("US$", "kg", notacao)}</th>
                 <th />
               </tr>
             </thead>
@@ -3015,24 +3111,70 @@ function TabZoo({ S, M, upd, notacao, cur, cx }) {
                     </select>
                   </td>
                   <td>
-                    <input
-                      className="num"
-                      style={{ width: 80, padding: "3px 6px" }}
-                      type="number"
-                      step={0.01}
-                      value={r.preco}
-                      onChange={(e) => upd((c) => (c.custo.racoes[i].preco = +e.target.value))}
-                    />
+                    <div style={{ display: "flex", gap: 4, justifyContent: "flex-end" }}>
+                      <select
+                        value={moedaDe(r, "preco")}
+                        onChange={(e) =>
+                          upd((c) => gravar(c.custo.racoes[i], "preco", c.custo.racoes[i].preco, e.target.value))
+                        }
+                        title={tr("moeda do preço digitado", "currency of the price entered")}
+                        style={{ padding: "3px 4px", fontSize: 11 }}
+                      >
+                        <option value="BRL">R$</option>
+                        <option value="USD">US$</option>
+                      </select>
+                      <input
+                        className="num"
+                        style={{ width: 84, padding: "3px 6px" }}
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={r.preco}
+                        onChange={(e) => upd((c) => (c.custo.racoes[i].preco = +e.target.value))}
+                      />
+                    </div>
                   </td>
                   <td>
-                    <select
-                      value={r.unidade}
-                      onChange={(e) => upd((c) => (c.custo.racoes[i].unidade = e.target.value))}
-                      style={{ padding: "3px 4px", fontSize: 11 }}
-                    >
-                      <option value="kg">{tr("por kg", "per kg")}</option>
-                      <option value="saca25">{tr("saca 25 kg", "25 kg sack")}</option>
-                    </select>
+                    <div style={{ display: "flex", gap: 4, justifyContent: "flex-end", alignItems: "center" }}>
+                      <select
+                        value={embalagem(r).id}
+                        onChange={(e) => upd((c) => (c.custo.racoes[i].unidade = e.target.value))}
+                        style={{ padding: "3px 4px", fontSize: 11 }}
+                      >
+                        {EMBALAGENS.map((em) => (
+                          <option key={em.id} value={em.id}>
+                            {em.label()}
+                          </option>
+                        ))}
+                      </select>
+                      {embalagem(r).kg == null && (
+                        <React.Fragment>
+                          <input
+                            className="num"
+                            style={{ width: 58, padding: "3px 6px", borderColor: semPeso(r) ? t.neg : t.line }}
+                            type="number"
+                            min={0}
+                            step="any"
+                            value={r.kgUn == null ? "" : r.kgUn}
+                            onChange={(e) =>
+                              upd((c) => (c.custo.racoes[i].kgUn = e.target.value === "" ? null : +e.target.value))
+                            }
+                            title={tr("peso de uma unidade, em kg", "weight of one unit, in kg")}
+                          />
+                          <span style={{ fontSize: 10.5, color: semPeso(r) ? t.neg : t.faint }}>
+                            {unit("kg", tr("un.", "ea."), notacao)}
+                          </span>
+                        </React.Fragment>
+                      )}
+                    </div>
+                    {semPeso(r) && (
+                      <div style={{ fontSize: 10, color: t.neg, marginTop: 2 }}>
+                        {tr(
+                          "informe o peso; até lá, conta como 1 kg",
+                          "enter the weight; until then it counts as 1 kg",
+                        )}
+                      </div>
+                    )}
                   </td>
                   <td>
                     <div style={{ position: "relative", width: 66 }}>
@@ -3046,7 +3188,8 @@ function TabZoo({ S, M, upd, notacao, cur, cx }) {
                       <span style={{ position: "absolute", right: 6, top: 5, fontSize: 10, color: t.faint }}>%</span>
                     </div>
                   </td>
-                  <td style={{ fontFamily: t.fontM, fontSize: 12 }}>{money(precoRacaoKg(r), cur, cx, 3)}</td>
+                  <td>{nBR(precoRacaoKg(r, cx) * cx, 3)}</td>
+                  <td>{nBR(precoRacaoKg(r, cx), 3)}</td>
                   <td>
                     <button onClick={() => upd((c) => c.custo.racoes.splice(i, 1))} style={rmBtn}>
                       ×
@@ -3062,7 +3205,13 @@ function TabZoo({ S, M, upd, notacao, cur, cx }) {
               onClick={() =>
                 upd((c) => {
                   c.custo.racoes = c.custo.racoes || [];
-                  c.custo.racoes.push({ cat: "Granulada 4 mm", preco: 0.5, unidade: "kg", share: 0 });
+                  c.custo.racoes.push({
+                    cat: "Granulada 4 mm",
+                    preco: cur === "BRL" ? +(0.5 * cx).toFixed(2) : 0.5,
+                    moedas: { preco: cur },
+                    unidade: "kg",
+                    share: 0,
+                  });
                 })
               }
               style={{ background: t.brand, color: "#fff" }}
@@ -3080,8 +3229,8 @@ function TabZoo({ S, M, upd, notacao, cur, cx }) {
           </div>
           <div style={{ fontSize: 11, color: t.faint, marginTop: 8, lineHeight: 1.5 }}>
             {tr(
-              "Informe o preço por kg ou por saca de 25 kg — a plataforma padroniza tudo em US$/kg. ‘Uso no ciclo’ é a participação de cada ração no consumo total (ponderação). O custo total decorre do FCA e da produção. Muitas produções usam mais de uma ração ao longo do ciclo; adicione quantas forem necessárias.",
-              "Enter the price per kg or per 25 kg sack — the platform standardises everything to US$/kg. ‘Cycle use’ is each feed’s share of total consumption (weighting). Total cost derives from FCR and production. Many operations use more than one feed across the cycle; add as many as needed.",
+              "Escolha a moeda e a unidade em que o preço foi cotado (kg, saca ou outra embalagem); a plataforma converte tudo para preço por kg. Trocar a moeda ou a unidade não altera o número digitado, só a forma de interpretá-lo. Em ‘Unidade’ e ‘Outra unidade’, informe quantos kg ela tem. ‘Uso no ciclo’ é a participação de cada ração no consumo total (ponderação). O custo total decorre do FCA e da produção. Muitas produções usam mais de uma ração ao longo do ciclo; adicione quantas forem necessárias.",
+              "Choose the currency and the unit in which the price was quoted (kg, sack or other packaging); the platform converts everything to price per kg. Changing the currency or the unit does not change the number entered, only how it is read. For ‘Unit’ and ‘Other unit’, enter how many kg it holds. ‘Cycle use’ is each feed’s share of total consumption (weighting). Total cost derives from FCR and production. Many operations use more than one feed across the cycle; add as many as needed.",
             )}
           </div>
         </Card>
@@ -3093,25 +3242,36 @@ function TabZoo({ S, M, upd, notacao, cur, cx }) {
 function TabInvest({ S, M, cur, cx, upd, notacao }) {
   const total = M.investTotal || 1;
   const nUn = S.zoo.nUnidades || 1;
-  const ivEff = (it) => invTotal(it, nUn);
+  const ivEff = (it) => invTotal(it, nUn, cx);
+  const depTotal = S.invest.reduce((a, it) => a + (it.vida > 0 ? ivEff(it) / it.vida : 0), 0);
   const proInc = !!(S.proLabore && S.proLabore.incluir);
-  const proShare = proInc ? ((S.proLabore.valor || 0) / total) * 100 : 0;
+  const proShare = proInc ? (M.proLab / total) * 100 : 0;
   const maxShare = Math.max(1e-4, proShare, ...S.invest.map((it) => (ivEff(it) / total) * 100));
   const withIdx = S.invest.map((it, i) => ({ it, i }));
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <Card title={tr("Investimento inicial", "Initial investment")} icon="◆" note={money(M.investTotal, cur, cx)}>
         <div style={{ overflowX: "auto" }}>
-          <table>
+          <table className="inv">
             <thead>
               <tr>
-                <th style={{ width: "34%", minWidth: 200 }}>{tr("Item", "Item")}</th>
-                <th>{tr("Qtd.", "Qty")}</th>
+                <th style={{ width: "24%", minWidth: 250 }}>{tr("Item", "Item")}</th>
+                <th>{tr("Quantidade", "Quantity")}</th>
+                <th>{tr("Unidade", "Unit")}</th>
                 <th style={{ textAlign: "center" }}>{tr("× unid.", "× units")}</th>
-                <th>{tr("Valor unitário", "Unit value")}</th>
-                <th>{tr("Valor total", "Total value")}</th>
-                <th>{tr("Vida", "Life")}</th>
-                <th>{unit(tr("Deprec.", "Deprec."), tr("ano", "yr"), notacao)}</th>
+                <th>{tr("Valor unitário", "Unit value")} (R$)</th>
+                <th>{tr("Unit value", "Unit value")} (US$)</th>
+                <th>{tr("Valor total", "Total value")} (R$)</th>
+                <th>{tr("Total value", "Total value")} (US$)</th>
+                <th>
+                  {tr("Vida útil", "Useful life")} ({tr("anos", "yrs")})
+                </th>
+                <th>
+                  {tr("Depreciação", "Depreciation")} ({unit("R$", tr("ano", "yr"), notacao)})
+                </th>
+                <th>
+                  {tr("Depreciation", "Depreciation")} ({unit("US$", tr("ano", "yr"), notacao)})
+                </th>
                 <th>%</th>
                 <th />
               </tr>
@@ -3124,7 +3284,7 @@ function TabInvest({ S, M, cur, cx, upd, notacao }) {
                   <React.Fragment key={cid}>
                     <tr>
                       <td
-                        colSpan={9}
+                        colSpan={13}
                         style={{
                           background: t.surfaceAlt,
                           fontFamily: t.fontD,
@@ -3139,70 +3299,123 @@ function TabInvest({ S, M, cur, cx, upd, notacao }) {
                         {clabel()}
                       </td>
                     </tr>
-                    {grp.map(({ it, i }) => (
-                      <tr key={i}>
-                        <td>
-                          <input
-                            className="num"
-                            style={{ textAlign: "left", fontFamily: t.fontB, width: "100%" }}
-                            value={trL(it.nome)}
-                            onChange={(e) => upd((c) => (c.invest[i].nome = e.target.value))}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            className="num"
-                            style={{ width: 62, padding: "3px 6px" }}
-                            type="number"
-                            min={0}
-                            step="any"
-                            value={invQtd(it)}
-                            onChange={(e) => upd((c) => (c.invest[i].qtd = +e.target.value))}
-                            title={tr("quantidade necessária do item", "quantity of the item required")}
-                          />
-                        </td>
-                        <td style={{ textAlign: "center" }}>
-                          <input
-                            type="checkbox"
-                            checked={!!it.porUnidade}
-                            onChange={(e) => upd((c) => (c.invest[i].porUnidade = e.target.checked))}
-                            title={tr("multiplicar pelo nº de unidades", "multiply by number of units")}
-                          />
-                          {it.porUnidade ? (
-                            <div style={{ fontSize: 9, color: t.faint, fontFamily: t.fontM }}>×{nBR(nUn)}</div>
-                          ) : null}
-                        </td>
-                        <td>
-                          <input
-                            className="num"
-                            style={{ width: 96, padding: "3px 6px" }}
-                            type="number"
-                            value={it.v}
-                            onChange={(e) => upd((c) => (c.invest[i].v = +e.target.value))}
-                            title={tr("valor de uma unidade do item", "value of one unit of the item")}
-                          />
-                        </td>
-                        <td style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{money(ivEff(it), cur, cx, 2)}</td>
-                        <td>
-                          <input
-                            className="num"
-                            style={{ width: 46, padding: "3px 6px" }}
-                            type="number"
-                            value={it.vida}
-                            onChange={(e) => upd((c) => (c.invest[i].vida = +e.target.value))}
-                          />
-                        </td>
-                        <td>{it.vida > 0 ? money(ivEff(it) / it.vida, cur, cx) : "—"}</td>
-                        <td>
-                          <Pct share={(ivEff(it) / total) * 100} maxShare={maxShare} />
-                        </td>
-                        <td>
-                          <button onClick={() => upd((c) => c.invest.splice(i, 1))} style={rmBtn}>
-                            ×
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                    {grp.map(({ it, i }) => {
+                      const tot = ivEff(it);
+                      const dep = it.vida > 0 ? tot / it.vida : null;
+                      return (
+                        <tr key={i}>
+                          <td>
+                            <input
+                              className="num"
+                              style={{ textAlign: "left", fontFamily: t.fontB, width: "100%" }}
+                              value={trL(it.nome)}
+                              onChange={(e) => upd((c) => (c.invest[i].nome = e.target.value))}
+                            />
+                          </td>
+                          <td>
+                            <input
+                              className="num"
+                              style={{ width: 66, padding: "3px 6px" }}
+                              type="number"
+                              min={0}
+                              step="any"
+                              value={invQtd(it)}
+                              onChange={(e) => upd((c) => (c.invest[i].qtd = +e.target.value))}
+                              title={tr("quantidade necessária do item", "quantity of the item required")}
+                            />
+                          </td>
+                          <td>
+                            <select
+                              value={it.un || "un"}
+                              onChange={(e) => upd((c) => (c.invest[i].un = e.target.value))}
+                              style={{
+                                padding: "3px 4px",
+                                fontSize: 11,
+                                width: 104,
+                                display: "block",
+                                marginLeft: "auto",
+                              }}
+                            >
+                              {UNIDADES_ITEM.map((u) => (
+                                <option key={u.id} value={u.id}>
+                                  {u.label()}
+                                </option>
+                              ))}
+                            </select>
+                            {it.un === "outra" && (
+                              <input
+                                className="num"
+                                style={{
+                                  width: 104,
+                                  padding: "3px 6px",
+                                  margin: "3px 0 0 auto",
+                                  textAlign: "left",
+                                  display: "block",
+                                }}
+                                placeholder={tr("qual?", "which?")}
+                                value={it.unNome || ""}
+                                onChange={(e) => upd((c) => (c.invest[i].unNome = e.target.value))}
+                              />
+                            )}
+                          </td>
+                          <td style={{ textAlign: "center" }}>
+                            <input
+                              type="checkbox"
+                              checked={!!it.porUnidade}
+                              onChange={(e) => upd((c) => (c.invest[i].porUnidade = e.target.checked))}
+                              title={tr("multiplicar pelo nº de unidades", "multiply by number of units")}
+                            />
+                            {it.porUnidade ? (
+                              <div style={{ fontSize: 9, color: t.faint, fontFamily: t.fontM }}>×{nBR(nUn)}</div>
+                            ) : null}
+                          </td>
+                          {["BRL", "USD"].map((m) => (
+                            <td key={m}>
+                              <input
+                                className="num"
+                                style={{
+                                  width: 96,
+                                  padding: "3px 6px",
+                                  color: moedaDe(it, "v") === m ? t.ink : t.faint,
+                                }}
+                                type="number"
+                                min={0}
+                                step="any"
+                                value={m === moedaDe(it, "v") ? it.v : cent(naMoeda(it, "v", m, cx))}
+                                onChange={(e) => upd((c) => gravar(c.invest[i], "v", +e.target.value, m))}
+                                title={
+                                  moedaDe(it, "v") === m
+                                    ? tr("valor digitado", "value entered")
+                                    : tr("calculado pela cotação", "computed from the exchange rate")
+                                }
+                              />
+                            </td>
+                          ))}
+                          <td style={{ fontWeight: 600 }}>{nBR(tot * cx, 2)}</td>
+                          <td style={{ fontWeight: 600 }}>{nBR(tot, 2)}</td>
+                          <td>
+                            <input
+                              className="num"
+                              style={{ width: 50, padding: "3px 6px" }}
+                              type="number"
+                              min={0}
+                              value={it.vida}
+                              onChange={(e) => upd((c) => (c.invest[i].vida = +e.target.value))}
+                            />
+                          </td>
+                          <td>{dep == null ? "—" : nBR(dep * cx, 2)}</td>
+                          <td>{dep == null ? "—" : nBR(dep, 2)}</td>
+                          <td>
+                            <Pct share={(tot / total) * 100} maxShare={maxShare} />
+                          </td>
+                          <td>
+                            <button onClick={() => upd((c) => c.invest.splice(i, 1))} style={rmBtn}>
+                              ×
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </React.Fragment>
                 );
               })}
@@ -3212,17 +3425,32 @@ function TabInvest({ S, M, cur, cx, upd, notacao }) {
                     {tr("Pró-labore do analista", "Analyst owner's draw")}
                   </td>
                   <td>1</td>
+                  <td>{tr("Serviço", "Service")}</td>
                   <td />
-                  <td>
-                    <input
-                      className="num"
-                      style={{ width: 82, padding: "3px 6px" }}
-                      type="number"
-                      value={S.proLabore.valor}
-                      onChange={(e) => upd((c) => (c.proLabore.valor = +e.target.value))}
-                    />
-                  </td>
-                  <td style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{money(S.proLabore.valor || 0, cur, cx, 2)}</td>
+                  {["BRL", "USD"].map((m) => (
+                    <td key={m}>
+                      <input
+                        className="num"
+                        style={{
+                          width: 96,
+                          padding: "3px 6px",
+                          color: moedaDe(S.proLabore, "valor") === m ? t.ink : t.faint,
+                        }}
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={
+                          m === moedaDe(S.proLabore, "valor")
+                            ? S.proLabore.valor
+                            : cent(naMoeda(S.proLabore, "valor", m, cx))
+                        }
+                        onChange={(e) => upd((c) => gravar(c.proLabore, "valor", +e.target.value, m))}
+                      />
+                    </td>
+                  ))}
+                  <td style={{ fontWeight: 600 }}>{nBR(M.proLab * cx, 2)}</td>
+                  <td style={{ fontWeight: 600 }}>{nBR(M.proLab, 2)}</td>
+                  <td>—</td>
                   <td>—</td>
                   <td>—</td>
                   <td>
@@ -3231,6 +3459,16 @@ function TabInvest({ S, M, cur, cx, upd, notacao }) {
                   <td />
                 </tr>
               )}
+              <tr style={{ fontWeight: 700, background: t.surfaceAlt }}>
+                <td style={{ fontFamily: t.fontB }}>{tr("Total", "Total")}</td>
+                <td colSpan={5} />
+                <td>{nBR(M.investTotal * cx, 2)}</td>
+                <td>{nBR(M.investTotal, 2)}</td>
+                <td />
+                <td>{nBR(depTotal * cx, 2)}</td>
+                <td>{nBR(depTotal, 2)}</td>
+                <td colSpan={2} />
+              </tr>
             </tbody>
           </table>
         </div>
@@ -3245,7 +3483,9 @@ function TabInvest({ S, M, cur, cx, upd, notacao }) {
                   c.invest.push({
                     nome: tr("Novo item", "New item"),
                     qtd: 1,
+                    un: "un",
                     v: 0,
+                    moedas: { v: cur },
                     vida: cid === "equip" ? 10 : cid === "civil" ? 20 : 0,
                     classe: cid,
                   }),
@@ -3281,8 +3521,8 @@ function TabInvest({ S, M, cur, cx, upd, notacao }) {
         </div>
         <div style={{ fontSize: 11, color: t.faint, marginTop: 8 }}>
           {tr(
-            "Valor total = quantidade × valor unitário. Marcar ‘× unid.’ multiplica também pelo número de unidades de produção (a quantidade passa a valer por unidade). Gradiente na coluna %: verde = menor participação, vermelho = maior.",
-            "Total value = quantity × unit value. Ticking ‘× units’ also multiplies by the number of production units (the quantity then applies per unit). % gradient: green = smallest share, red = largest.",
+            "Valor total = quantidade × valor unitário. Digite o valor unitário em R$ ou em US$: o outro é calculado pela cotação, e o digitado fica fixo quando a cotação muda. Depreciação = valor total ÷ vida útil (vida útil 0 = não deprecia). Marcar ‘× unid.’ multiplica também pelo número de unidades de produção (a quantidade passa a valer por unidade). Gradiente na coluna %: verde = menor participação, vermelho = maior.",
+            "Total value = quantity × unit value. Enter the unit value in R$ or US$: the other is computed from the exchange rate, and the one entered stays fixed when the rate changes. Depreciation = total value ÷ useful life (useful life 0 = not depreciated). Ticking ‘× units’ also multiplies by the number of production units (the quantity then applies per unit). % gradient: green = smallest share, red = largest.",
           )}
         </div>
       </Card>
@@ -3400,14 +3640,16 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
       <div className="grid2" style={{ alignItems: "start" }}>
         <Card title={tr("Insumos", "Inputs")} icon="◆">
           <div className="fieldcol">
-            <Field
+            <MoneyF
               label={
                 tr("Preço do alevino", "Fingerling price") + " (" + unit(csym(cur), tr("un.", "ea."), notacao) + ")"
               }
-              v={cu.precoAlevino}
-              on={(x) => upd((c) => (c.custo.precoAlevino = x))}
+              obj={cu}
+              k="precoAlevino"
+              cur={cur}
+              cx={cx}
+              on={(x) => upd((c) => gravar(c.custo, "precoAlevino", x, cur))}
               step={0.01}
-              d={2}
             />
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <div className="lbl" style={{ flex: 1, minWidth: 0 }}>
@@ -3464,8 +3706,8 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
                 <input
                   className="num"
                   type="number"
-                  value={o.v}
-                  onChange={(e) => upd((c) => (c.custo.insumos[i].v = +e.target.value))}
+                  value={naMoeda(o, "v", cur, cx)}
+                  onChange={(e) => upd((c) => gravar(c.custo.insumos[i], "v", +e.target.value, cur))}
                 />
                 <button onClick={() => upd((c) => c.custo.insumos.splice(i, 1))} style={rmBtn}>
                   ×
@@ -3514,16 +3756,19 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
           </div>
           <div className="fieldcol">
             <Field
-              label={tr("Nº fixos", "No. fixed")}
+              label={tr("Nº de funcionários fixos", "Fixed staff count")}
               v={cu.moFixosN}
               on={(x) => upd((c) => (c.custo.moFixosN = x))}
               step={1}
               lever={true}
             />
-            <Field
-              label={tr("Salário/mês", "Salary/mo")}
-              v={cu.moFixosSalario}
-              on={(x) => upd((c) => (c.custo.moFixosSalario = x))}
+            <MoneyF
+              label={tr("Pagamento/mês", "Payment/month") + " (" + csym(cur) + ")"}
+              obj={cu}
+              k="moFixosSalario"
+              cur={cur}
+              cx={cx}
+              on={(x) => upd((c) => gravar(c.custo, "moFixosSalario", x, cur))}
               step={10}
             />
             <PctF
@@ -3546,31 +3791,69 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
           </div>
           <div className="fieldcol">
             <Field
-              label={tr("Nº temp.", "No. temp")}
+              label={tr("Nº de funcionários temporários", "Temporary staff count")}
               v={cu.moTempN}
               on={(x) => upd((c) => (c.custo.moTempN = x))}
               step={1}
               lever={true}
             />
-            <Field
-              label={tr("Custo/período", "Cost/period")}
-              v={cu.moTempCusto}
-              on={(x) => upd((c) => (c.custo.moTempCusto = x))}
+            <MoneyF
+              label={tr("Valor da diária", "Daily rate") + " (" + csym(cur) + ")"}
+              obj={cu}
+              k="moTempCusto"
+              cur={cur}
+              cx={cx}
+              on={(x) => upd((c) => gravar(c.custo, "moTempCusto", x, cur))}
               step={10}
             />
             <Field
-              label={tr("Nº períodos", "No. periods")}
+              label={tr("Total de diárias", "Total daily shifts")}
               v={cu.moTempPeriodos}
               on={(x) => upd((c) => (c.custo.moTempPeriodos = x))}
               step={1}
             />
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div className="lbl" style={{ flex: 1, minWidth: 0 }}>
+                {tr("As diárias são contadas", "Daily shifts are counted")}
+              </div>
+              <select
+                value={diariasPor(cu).id}
+                onChange={(e) => upd((c) => (c.custo.moTempPor = e.target.value))}
+                style={{ width: 118, flexShrink: 0, padding: "7px 4px" }}
+              >
+                {DIARIAS_POR.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.label()}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {diariasPor(cu).id === "outro" && (
+              <Field
+                label={tr("Quantas vezes por ano esse período se repete", "How many times a year that period repeats")}
+                v={cu.moTempVezes || 0}
+                on={(x) => upd((c) => (c.custo.moTempVezes = x))}
+                step={1}
+              />
+            )}
+          </div>
+          <Row
+            label={tr("Custo anual dos temporários", "Annual cost of temporary staff")}
+            value={money(M.cMOtemp, cur, cx)}
+            last={true}
+          />
+          <div style={{ fontSize: 11, color: t.faint, lineHeight: 1.5 }}>
+            {tr(
+              "Nº de temporários × valor da diária × total de diárias de cada um × repetições no ano (semana = 52, mês = 12, ciclo = ciclos por ano).",
+              "Temporary staff × daily rate × total daily shifts of each one × repetitions in the year (week = 52, month = 12, cycle = cycles per year).",
+            )}
           </div>
         </Card>
       </div>
       <Card title={tr("Outros custos operacionais", "Other operating costs")} icon="◆">
         {cu.outros.map((o, i) => {
           const base = M.coe || 1;
-          const maxShare = Math.max(1e-4, ...cu.outros.map((x) => ((x.v || 0) / base) * 100));
+          const maxShare = Math.max(1e-4, ...cu.outros.map((x) => (emUSD(x, "v", cx) / base) * 100));
           return (
             <div
               key={i}
@@ -3591,10 +3874,10 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
               <input
                 className="num"
                 type="number"
-                value={o.v}
-                onChange={(e) => upd((c) => (c.custo.outros[i].v = +e.target.value))}
+                value={naMoeda(o, "v", cur, cx)}
+                onChange={(e) => upd((c) => gravar(c.custo.outros[i], "v", +e.target.value, cur))}
               />
-              <Pct share={((o.v || 0) / base) * 100} maxShare={maxShare} />
+              <Pct share={(emUSD(o, "v", cx) / base) * 100} maxShare={maxShare} />
               <button onClick={() => upd((c) => c.custo.outros.splice(i, 1))} style={rmBtn}>
                 ×
               </button>
@@ -3610,7 +3893,11 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
             {"+ "}
             {tr("Adicionar custo", "Add cost")}
           </button>
-          <span style={{ fontSize: 11, color: t.faint }}>{tr("% sobre o COE", "% of EOC")}</span>
+          <span style={{ fontSize: 11, color: t.faint }}>
+            {unit(csym(cur), tr("ano", "yr"), notacao)}
+            {" · "}
+            {tr("% sobre o COE", "% of EOC")}
+          </span>
         </div>
       </Card>
       <Card title={tr("Regime de posse da área/instalação", "Area/facility tenure")} icon="◆">
@@ -3630,22 +3917,28 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
             </select>
           </div>
           {ra.tipo === "propria" ? (
-            <Field
+            <MoneyF
               label={
                 tr("Custo de oportunidade da área", "Area opportunity cost") +
                 " (" +
                 unit(csym(cur), tr("ano", "yr"), notacao) +
                 ")"
               }
-              v={ra.custoOport}
-              on={(x) => upd((c) => (c.regimeArea.custoOport = x))}
+              obj={ra}
+              k="custoOport"
+              cur={cur}
+              cx={cx}
+              on={(x) => upd((c) => gravar(c.regimeArea, "custoOport", x, cur))}
               step={100}
             />
           ) : (
-            <Field
+            <MoneyF
               label={tr("Aluguel/arrendamento", "Rent/lease") + " (" + unit(csym(cur), tr("ano", "yr"), notacao) + ")"}
-              v={ra.aluguel}
-              on={(x) => upd((c) => (c.regimeArea.aluguel = x))}
+              obj={ra}
+              k="aluguel"
+              cur={cur}
+              cx={cx}
+              on={(x) => upd((c) => gravar(c.regimeArea, "aluguel", x, cur))}
               step={100}
             />
           )}
@@ -3699,14 +3992,15 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
               onChange={(e) => upd((c) => (c.ctp.remEmpregadorInc = e.target.checked))}
             />
             {tr("+ Remuneração do empregador (opcional)", "+ Employer's pay (optional)")}
+            {" (" + csym(cur) + ")"}
           </label>
           <input
             className="num"
             style={{ width: 96 }}
             type="number"
-            value={S.ctp.remEmpregador}
+            value={naMoeda(S.ctp, "remEmpregador", cur, cx)}
             disabled={!S.ctp.remEmpregadorInc}
-            onChange={(e) => upd((c) => (c.ctp.remEmpregador = +e.target.value))}
+            onChange={(e) => upd((c) => gravar(c.ctp, "remEmpregador", +e.target.value, cur))}
           />
         </div>
         <div
@@ -3931,12 +4225,14 @@ function TabReceita({ S, M, cur, cx, upd, notacao }) {
     <div className="grid2" style={{ alignItems: "start" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <Card title={tr("Preço de venda", "Sale price")} icon="◆">
-          <Field
+          <MoneyF
             label={tr("Preço do produto", "Product price") + " (" + unit(csym(cur), "kg", notacao) + ")"}
-            v={S.receita.precoProduto}
-            on={(x) => upd((c) => (c.receita.precoProduto = x))}
+            obj={S.receita}
+            k="precoProduto"
+            cur={cur}
+            cx={cx}
+            on={(x) => upd((c) => gravar(c.receita, "precoProduto", x, cur))}
             step={0.02}
-            d={2}
             lever={true}
           />
           <Row label={tr("Produção anual", "Annual production")} value={nBR(M.producao) + " kg"} />
@@ -5126,7 +5422,7 @@ function TabRefs({ refs, setRefs }) {
 
 function defaultLevels(v, S) {
   if (v.levels) return [...v.levels];
-  const base = getPath(S, v.path);
+  const base = v.get ? v.get(S) : getPath(S, v.path);
   const d = base * 0.15;
   return [base - 2 * d, base - d, base, base + d, base + 2 * d].map((x) => +x.toFixed(2));
 }
@@ -5403,6 +5699,7 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
             <tr>
               <th>{tr("Item", "Item")}</th>
               <th>{tr("Qtd.", "Qty")}</th>
+              <th>{tr("Unidade", "Unit")}</th>
               <th>{tr("Valor unitário", "Unit value")}</th>
               <th>{tr("Valor total", "Total value")}</th>
               <th>%</th>
@@ -5411,13 +5708,14 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
           <tbody>
             {S.invest.map((it, k) => {
               const nU = S.zoo.nUnidades || 1;
-              const ev = invTotal(it, nU);
+              const ev = invTotal(it, nU, cx);
               const q = invQtd(it) * (it.porUnidade ? nU : 1);
               return (
                 <tr key={k}>
                   <td>{trL(it.nome)}</td>
                   <td>{invQtdFmt(q)}</td>
-                  <td>{money(it.v || 0, cur, cx, 2)}</td>
+                  <td>{unidadeItem(it)}</td>
+                  <td>{money(emUSD(it, "v", cx), cur, cx, 2)}</td>
                   <td>{money(ev, cur, cx, 2)}</td>
                   <td>{nBR((ev / totInv) * 100, 1)}%</td>
                 </tr>
@@ -5427,13 +5725,15 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
               <tr>
                 <td>{tr("Pró-labore do analista", "Analyst owner's draw")}</td>
                 <td>1</td>
-                <td>{money(S.proLabore.valor, cur, cx, 2)}</td>
-                <td>{money(S.proLabore.valor, cur, cx, 2)}</td>
-                <td>{nBR((S.proLabore.valor / totInv) * 100, 1)}%</td>
+                <td>{tr("Serviço", "Service")}</td>
+                <td>{money(M.proLab, cur, cx, 2)}</td>
+                <td>{money(M.proLab, cur, cx, 2)}</td>
+                <td>{nBR((M.proLab / totInv) * 100, 1)}%</td>
               </tr>
             )}
             <tr style={{ fontWeight: 700 }}>
               <td>{tr("Total", "Total")}</td>
+              <td />
               <td />
               <td />
               <td>{money(M.investTotal, cur, cx, 2)}</td>
@@ -5839,18 +6139,18 @@ function Logo({ size = 32 }) {
 
 function TabComparar({ cur, cx }) {
   const [harmonizar, setHarmonizar] = useState(true);
-  const [precoComp, setPrecoComp] = useState(1.7);
+  const [precoComp, setPrecoComp] = useState({ v: 1.7 });
   const IDS = ["viveiro", "tanquerede", "bioflocos"];
   const COLORS = { viveiro: t.brand, tanquerede: t.gold, bioflocos: t.accent };
   const res = useMemo(
     () =>
       IDS.map((id) => {
         const S = clone(SYSTEMS[id]);
-        if (harmonizar) S.receita.precoProduto = precoComp;
+        if (harmonizar) S.receita.precoProduto = emUSD(precoComp, "v", cx);
         const M = compute(S);
         return { id, nome: S.nome, status: S.status, precoUsado: S.receita.precoProduto, M, i: M.ind };
       }),
-    [harmonizar, precoComp],
+    [harmonizar, precoComp, cx],
   );
   const stLabel = (s) =>
     s === "calibrado"
@@ -5921,8 +6221,8 @@ function TabComparar({ cur, cx }) {
                 className="num"
                 type="number"
                 step={0.05}
-                value={precoComp}
-                onChange={(e) => setPrecoComp(+e.target.value)}
+                value={naMoeda(precoComp, "v", cur, cx)}
+                onChange={(e) => setPrecoComp({ v: +e.target.value, moedas: { v: cur } })}
                 style={{ width: 100 }}
               />
             </div>
@@ -6115,6 +6415,11 @@ function Field({ label, v, on, step = 1, d, lever }) {
   );
 }
 
+// Campo em dinheiro: mostra e recebe o valor na moeda escolhida no topo (R$ ou US$).
+function MoneyF({ label, obj, k, cur, cx, on, step, lever }) {
+  return <Field label={label} v={naMoeda(obj, k, cur, cx)} on={on} step={step} lever={lever} />;
+}
+
 function PctF({ label, v, on }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -6128,7 +6433,7 @@ function PctF({ label, v, on }) {
           step={5e-3}
           value={v}
           onChange={(e) => on(+e.target.value)}
-          style={{ width: "100%" }}
+          style={{ width: "100%", paddingRight: 52 }}
         />
         <span style={{ position: "absolute", right: 9, top: 8, fontSize: 11, color: t.faint, fontFamily: t.fontM }}>
           {nBR(v * 100, 1)}%
