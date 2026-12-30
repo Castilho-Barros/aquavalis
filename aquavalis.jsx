@@ -599,6 +599,31 @@ const DE = {
   "Custo anual dos temporários": "Jahreskosten der Aushilfskräfte",
   "Nº de temporários × valor da diária × total de diárias de cada um × repetições no ano (semana = 52, mês = 12, ciclo = ciclos por ano).":
     "Aushilfskräfte × Tagessatz × Tagewerke je Person × Wiederholungen im Jahr (Woche = 52, Monat = 12, Zyklus = Zyklen pro Jahr).",
+  Artigos: "Fachartikel",
+  "Artigos para comparar com a sua avaliação": "Fachartikel zum Vergleich mit Ihrer Bewertung",
+  "mesmo sistema": "gleiches System",
+  "mesma espécie": "gleiche Art",
+  "mesmo tipo de produção": "gleiche Produktionsart",
+  "vale para qualquer sistema": "gilt für jedes System",
+  "ver Monte Carlo em Resultados": "siehe Monte Carlo unter Ergebnisse",
+  Risco: "Risiko",
+  "Ração no COT": "Futter an den GBK",
+  IL: "RI",
+  de: "von",
+  "Mais próximos desta avaliação": "Am nächsten an dieser Bewertung",
+  "Todos os artigos": "Alle Artikel",
+  "Periódicos nacionais e internacionais": "Brasilianische und internationale Zeitschriften",
+  "Só periódicos nacionais": "Nur brasilianische Zeitschriften",
+  "Só periódicos internacionais": "Nur internationale Zeitschriften",
+  "Buscar por espécie, autor, periódico…": "Nach Art, Autor, Zeitschrift suchen…",
+  "Nenhum artigo com esses filtros.": "Keine Artikel mit diesen Filtern.",
+  "✓ No relatório": "✓ Im Bericht",
+  "+ Citar no relatório": "+ Im Bericht zitieren",
+  "periódico nacional": "brasilianische Zeitschrift",
+  "periódico internacional": "internationale Zeitschrift",
+  "Seu resultado: ": "Ihr Ergebnis: ",
+  "Sugestões ordenadas pela proximidade com a avaliação atual (tipo de produção, espécie e sistema). Compare de preferência taxas e índices, como TIR, payback, FCA e margens: valores em dinheiro são de outros anos, cotações e escalas. Confira também se o artigo mede a margem sobre o custo ou sobre a receita.":
+    "Vorschläge, sortiert nach Nähe zur aktuellen Bewertung (Produktionsart, Art und System). Vergleichen Sie vorzugsweise Raten und Kennzahlen wie IRR, Amortisation, FCR und Margen: Geldwerte stammen aus anderen Jahren, Wechselkursen und Größen. Prüfen Sie auch, ob der Artikel die Marge auf Kosten oder auf Erlös bezieht.",
 };
 
 const DE_X = { "anos|yrs": "J.", "anos|yr": "J.", "Duração do ciclo|Cycle duration": "Zyklusdauer", "un.|ea.": "St." };
@@ -2362,6 +2387,1010 @@ function indicatorList(M, cur, cx) {
   ];
 }
 
+// Artigos sugeridos para comparação (aba Artigos). DOIs conferidos no registro oficial (Crossref) em 29/12/2026.
+// nac: periódico publicado no Brasil · sis, tipo e esp: a que avaliações o artigo se aplica · ind: indicadores em comum.
+const ARTIGOS = [
+  {
+    id: "castilho2020",
+    autor: "Castilho-Barros, L. et al.",
+    ano: "2020",
+    titulo: "Economic feasibility of tilapia culture in southern Brazil: A small-scale farm model",
+    per: "Aquaculture",
+    vol: "v. 515, p. 734551",
+    doi: "10.1016/j.aquaculture.2019.734551",
+    nac: false,
+    sis: ["viveiro"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["tir", "pb", "custo", "racao", "fca"],
+    rel: {
+      pt: "Modelo de referência do motor: tilápia em viveiros de 1 a 5 ha em Santa Catarina, 3 peixes/m², FCA de 1,5. A ração pesou de 54% a 70% nos custos e as áreas de 1 e 2 ha saíram inviáveis. Serve para conferir escala e peso da ração.",
+      en: "Reference model of the engine: tilapia in 1 to 5 ha ponds in Santa Catarina, 3 fish/m², FCR of 1.5. Feed took 54% to 70% of costs, and the 1 and 2 ha areas were not viable. Useful to check scale and the weight of feed.",
+      de: "Referenzmodell des Rechenkerns: Tilapia in Teichen von 1 bis 5 ha in Santa Catarina, 3 Fische/m², FCR 1,5. Futter machte 54 % bis 70 % der Kosten aus; 1 und 2 ha waren nicht wirtschaftlich. Hilfreich für Größe und Futteranteil.",
+    },
+  },
+  {
+    id: "siqueira2021",
+    autor: "Siqueira, R. P. et al.",
+    ano: "2021",
+    titulo:
+      "Viabilidade econômica da produção da tilápia do Nilo como atividade secundária em propriedades rurais no Estado do Rio de Janeiro",
+    per: "Research, Society and Development",
+    vol: "v. 10, n. 2, p. e38010212502",
+    doi: "10.33448/rsd-v10i2.12502",
+    nac: true,
+    sis: [],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["tir", "pb", "racao"],
+    rel: {
+      pt: "Dez propriedades do Rio de Janeiro com tilápia como renda secundária. Custo médio de R$ 4,51/kg, ração em 66% do custo, TIR de 188% e retorno em 0,65 ano. Referência alta para pequenas propriedades.",
+      en: "Ten properties in Rio de Janeiro with tilapia as secondary income. Average cost of R$ 4.51/kg, feed at 66% of cost, IRR of 188% and payback of 0.65 year. A high reference point for small farms.",
+      de: "Zehn Betriebe in Rio de Janeiro mit Tilapia als Nebenerwerb. Durchschnittskosten R$ 4,51/kg, Futter 66 % der Kosten, IRR 188 % und Amortisation in 0,65 Jahren. Ein hoher Vergleichswert für Kleinbetriebe.",
+    },
+  },
+  {
+    id: "routledge2026",
+    autor: "Routledge, E. A. B. et al.",
+    ano: "2026",
+    titulo:
+      "Análise econômica e de sensibilidade da produção da tilápia-do-nilo em viveiros escavados no Distrito Federal",
+    per: "Desafios: Revista Interdisciplinar da UFT",
+    vol: "v. 13, n. 1, p. 55-68",
+    doi: "10.20873/vol13n1202613",
+    nac: true,
+    sis: ["viveiro"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["lo", "fca", "racao"],
+    rel: {
+      pt: "Estudo de caso com prejuízo de R$ 2,32/kg por causa da conversão alimentar alta e do preço abaixo do equilíbrio. Dez por cento a mais de preço ou de produção já reverteria a perda. Bom contraste para a sensibilidade de FCA e preço.",
+      en: "Case study with a loss of R$ 2.32/kg caused by high feed conversion and a price below break-even. Ten per cent more price or output would reverse the loss. A good contrast for FCR and price sensitivity.",
+      de: "Fallstudie mit einem Verlust von R$ 2,32/kg wegen hoher Futterverwertung und eines Preises unter der Gewinnschwelle. Zehn Prozent mehr Preis oder Produktion würden ihn ausgleichen. Guter Kontrast für die Sensitivität von FCR und Preis.",
+    },
+  },
+  {
+    id: "yuan2017",
+    autor: "Yuan, Y. et al.",
+    ano: "2017",
+    titulo: "Economic profitability of tilapia farming in China",
+    per: "Aquaculture International",
+    vol: "v. 25, n. 3, p. 1253-1264",
+    doi: "10.1007/s10499-017-0111-8",
+    nac: false,
+    sis: ["viveiro"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["mb", "custo"],
+    rel: {
+      pt: "Tilápia na China em fazendas pequenas, médias e grandes. As grandes têm o maior custo e a maior margem, e o preço de venda é o fator que mais mexe no lucro, seguido da ração. Compare com o tornado da aba Resultados.",
+      en: "Tilapia in China on small, medium and large farms. Large farms have the highest cost and the highest margin, and sale price moves profit the most, followed by feed. Compare it with the tornado in the Results tab.",
+      de: "Tilapia in China in kleinen, mittleren und großen Betrieben. Große haben die höchsten Kosten und die höchste Marge; der Verkaufspreis beeinflusst den Gewinn am stärksten, danach das Futter. Vergleichbar mit dem Tornado unter Ergebnisse.",
+    },
+  },
+  {
+    id: "dorantes2023",
+    autor: "Dorantes-de-la-O, J. C. R. et al.",
+    ano: "2023",
+    titulo: "Bioeconomic modelling in tilapia aquaculture: A review",
+    per: "Reviews in Aquaculture",
+    vol: "v. 15, n. 4, p. 1765-1777",
+    doi: "10.1111/raq.12817",
+    nac: false,
+    sis: ["viveiro", "tanquerede", "bioflocos"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["risco"],
+    rel: {
+      pt: "Revisão de 68 artigos de modelagem bioeconômica publicados entre 1994 e 2020, 12 deles com tilápia. Ajuda a justificar a estrutura do modelo e aponta a falta de ferramentas fáceis de usar, lacuna que a plataforma ocupa.",
+      en: "Review of 68 bioeconomic modelling papers published from 1994 to 2020, 12 of them on tilapia. It helps justify the model structure and points to the lack of easy-to-use tools, a gap this platform addresses.",
+      de: "Übersicht über 68 Arbeiten zur bioökonomischen Modellierung (1994–2020), davon 12 zu Tilapia. Stützt den Modellaufbau und nennt den Mangel an leicht nutzbaren Werkzeugen, eine Lücke, die diese Plattform füllt.",
+    },
+  },
+  {
+    id: "brande2023",
+    autor: "Brande, M. R. et al.",
+    ano: "2023",
+    titulo: "Economic and financial risks of commercial tilapia cage culture in a neotropical reservoir",
+    per: "Heliyon",
+    vol: "v. 9, n. 6, p. e16336",
+    doi: "10.1016/j.heliyon.2023.e16336",
+    nac: false,
+    sis: ["tanquerede"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["pb", "risco"],
+    rel: {
+      pt: "Tilápia em tanques-rede num reservatório brasileiro, com Monte Carlo por escala. Acima de 51 mil m³ o risco cai e a rentabilidade melhora; na menor escala, há 51% de chance de risco médio a médio-alto. Compare com a sua simulação.",
+      en: "Tilapia cages in a Brazilian reservoir, with Monte Carlo by scale. Above 51 thousand m³ risk falls and profitability improves; at the smallest scale there is a 51% chance of medium to medium-high risk. Compare it with your simulation.",
+      de: "Tilapia in Netzgehegen in einem brasilianischen Stausee, mit Monte Carlo nach Betriebsgröße. Über 51.000 m³ sinkt das Risiko; in der kleinsten Größe liegt es mit 51 % Wahrscheinlichkeit bei mittel bis mittelhoch. Vergleichen Sie Ihre Simulation.",
+    },
+  },
+  {
+    id: "costa2017",
+    autor: "Costa, J. I. et al.",
+    ano: "2017",
+    titulo: "Productive performance and economic evaluation of tilapia stocked in different times of the year",
+    per: "Revista Brasileira de Zootecnia",
+    vol: "v. 46, n. 7, p. 553-559",
+    doi: "10.1590/s1806-92902017000700001",
+    nac: true,
+    sis: ["tanquerede"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["custo", "il"],
+    rel: {
+      pt: "Fazenda paulista com 2.706 m³ de tanques-rede e 400 t/ano. Avalia como a época do povoamento altera a duração do ciclo, o custo e a rentabilidade. Útil para discutir o escalonamento e os ciclos por ano adotados.",
+      en: "Farm in São Paulo with 2,706 m³ of net cages and 400 t/year. It assesses how stocking time changes cycle length, cost and profitability. Useful to discuss the staggering and cycles per year adopted.",
+      de: "Betrieb in São Paulo mit 2.706 m³ Netzgehegen und 400 t/Jahr. Untersucht, wie der Besatzzeitpunkt Zyklusdauer, Kosten und Rentabilität verändert. Nützlich für die Diskussion von Staffelung und Zyklen pro Jahr.",
+    },
+  },
+  {
+    id: "simoes2015",
+    autor: "Simões, D.; Gouvea, A. C. F.",
+    ano: "2015",
+    titulo: "Método de Monte Carlo aplicado a economicidade do cultivo de Tilápia-do-Nilo em tanques-rede",
+    per: "Archivos de Zootecnia",
+    vol: "v. 64, n. 245, p. 41-48",
+    doi: "10.21071/az.v64i245.373",
+    nac: false,
+    sis: ["tanquerede"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["vpl", "tir", "risco"],
+    rel: {
+      pt: "Projeto de 10 tanques-rede no centro-oeste paulista, 14.500 kg por ciclo e preço de US$ 1,70/kg, avaliado por Monte Carlo. É o mesmo preço usado no caso-base de tanque-rede, o que facilita comparar as distribuições.",
+      en: "Project with 10 net cages in midwestern São Paulo, 14,500 kg per cycle and a price of US$ 1.70/kg, assessed by Monte Carlo. It is the same price as the net-cage base case, which makes the distributions easy to compare.",
+      de: "Projekt mit 10 Netzgehegen im mittleren Westen von São Paulo, 14.500 kg je Zyklus und US$ 1,70/kg, mit Monte Carlo bewertet. Derselbe Preis wie im Basisfall Netzgehege, was den Vergleich der Verteilungen erleichtert.",
+    },
+  },
+  {
+    id: "costa2018a",
+    autor: "Costa, J. I.; Martins, M. I. E.; Ayroza, D. M. M. R.",
+    ano: "2018",
+    titulo: "Impacto do controle do mexilhão-dourado no custo de produção de tilápia em tanques-rede",
+    per: "Boletim do Instituto de Pesca",
+    vol: "v. 44, n. 1, p. 110-115",
+    doi: "10.20950/1678-2305.2018.284",
+    nac: true,
+    sis: ["tanquerede"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["custo"],
+    rel: {
+      pt: "Mede um custo que costuma ficar fora do orçamento: o controle do mexilhão-dourado somou R$ 0,45/kg nas pisciculturas grandes e R$ 1,00/kg nas pequenas e médias. Confira se o seu custo por kg inclui essa manutenção.",
+      en: "Measures a cost often left out of budgets: golden mussel control added R$ 0.45/kg on large farms and R$ 1.00/kg on small and medium ones. Check whether your cost per kg includes this maintenance.",
+      de: "Misst Kosten, die im Budget oft fehlen: Die Bekämpfung der Goldmuschel kostete R$ 0,45/kg in großen und R$ 1,00/kg in kleinen und mittleren Betrieben. Prüfen Sie, ob Ihre Kosten je kg diese Wartung enthalten.",
+    },
+  },
+  {
+    id: "silva2012",
+    autor: "Silva, J. R. et al.",
+    ano: "2012",
+    titulo: "Produção de pacu em tanques-rede no reservatório de Itaipu, Brasil: retorno econômico",
+    per: "Archivos de Zootecnia",
+    vol: "v. 61, n. 234, p. 245-254",
+    doi: "10.4321/s0004-05922012000200009",
+    nac: false,
+    sis: ["tanquerede"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["pacu", "tambacu"],
+    ind: ["il", "fca"],
+    rel: {
+      pt: "Pacu em 160 tanques-rede. Com conversão de 3,58 a lucratividade foi de −17%; com 2,49 e venda a R$ 4,00/kg chegou a 32%. Mostra o quanto o índice de lucratividade depende do FCA em peixes nativos.",
+      en: "Pacu in 160 net cages. With an FCR of 3.58 profitability was −17%; with 2.49 and a price of R$ 4.00/kg it reached 32%. It shows how much the profitability index depends on FCR in native species.",
+      de: "Pacu in 160 Netzgehegen. Bei FCR 3,58 lag die Rentabilität bei −17 %; bei 2,49 und R$ 4,00/kg erreichte sie 32 %. Zeigt, wie stark der Rentabilitätsindex bei einheimischen Arten vom FCR abhängt.",
+    },
+  },
+  {
+    id: "silva2025",
+    autor: "Silva, A. C. C. et al.",
+    ano: "2025",
+    titulo: "Production cost of tambaqui (Colossoma macropomum) and tambatinga and tambacu hybrids in net cages",
+    per: "Acta Amazonica",
+    vol: "v. 55",
+    doi: "10.1590/1809-4392202301632",
+    nac: true,
+    sis: ["tanquerede"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tambaqui", "tambacu"],
+    ind: ["custo"],
+    rel: {
+      pt: "Compara tambaqui, tambatinga e tambacu em tanques-rede por 402 dias. O COT médio do tambaqui ficou 32% abaixo do da tambatinga e 48% abaixo do do tambacu. Apoia a escolha da espécie quando o custo por kg pesa na decisão.",
+      en: "Compares tambaqui, tambatinga and tambacu in net cages over 402 days. The average TOC of tambaqui was 32% lower than tambatinga and 48% lower than tambacu. It supports species choice when cost per kg drives the decision.",
+      de: "Vergleicht Tambaqui, Tambatinga und Tambacu in Netzgehegen über 402 Tage. Die GBK von Tambaqui lagen 32 % unter Tambatinga und 48 % unter Tambacu. Hilft bei der Artenwahl, wenn die Kosten je kg entscheiden.",
+    },
+  },
+  {
+    id: "barros2012",
+    autor: "Barros, A. F.; Martins, M. I. E. G.",
+    ano: "2012",
+    titulo: "Performance and economic indicators of a large scale fish farming in Mato Grosso, Brazil",
+    per: "Revista Brasileira de Zootecnia",
+    vol: "v. 41, n. 6, p. 1325-1331",
+    doi: "10.1590/s1516-35982012000600001",
+    nac: true,
+    sis: ["viveiro"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tambaqui", "pacu", "tambacu"],
+    ind: ["il", "mb", "fca"],
+    rel: {
+      pt: "Peixes redondos em 30 viveiros e 131 ha em Mato Grosso, custo total de R$ 3,15/kg. O melhor viveiro teve IL de 38% com FCA de 1,7; o pior, prejuízo com FCA de 2,6. Mostra a variação entre viveiros da mesma fazenda.",
+      en: "Round fish in 30 ponds and 131 ha in Mato Grosso, total cost of R$ 3.15/kg. The best pond had a PI of 38% with an FCR of 1.7; the worst made a loss with an FCR of 2.6. It shows the variation between ponds on one farm.",
+      de: "Rundfische in 30 Teichen auf 131 ha in Mato Grosso, Gesamtkosten R$ 3,15/kg. Der beste Teich hatte 38 % Rentabilität bei FCR 1,7, der schlechteste Verlust bei FCR 2,6. Zeigt die Streuung zwischen Teichen eines Betriebs.",
+    },
+  },
+  {
+    id: "schneider2026",
+    autor: "Schneider, S. E.; Acioly, T. M. S.; Docema, M. L.",
+    ano: "2026",
+    titulo:
+      "Economic sustainability of tambatinga (Colossoma macropomum × Piaractus brachypomus) farming in tropical earthen ponds under small-scale aquaculture conditions in Brazil",
+    per: "Discover Agriculture",
+    vol: "v. 4, n. 1",
+    doi: "10.1007/s44279-026-00656-7",
+    nac: false,
+    sis: ["viveiro"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tambaqui", "tambacu"],
+    ind: ["tir", "vpl", "pb", "mb", "il"],
+    rel: {
+      pt: "Tambatinga em viveiros de pequena escala em Mato Grosso, dois ciclos. Custo perto de R$ 7,00/kg, TIR de 96% e 59% e retorno em 1,2 e 2,0 anos. Boa referência recente para nativos em viveiro escavado.",
+      en: "Tambatinga in small-scale ponds in Mato Grosso, two cycles. Cost near R$ 7.00/kg, IRR of 96% and 59% and payback of 1.2 and 2.0 years. A good recent reference for native fish in earthen ponds.",
+      de: "Tambatinga in kleinen Teichen in Mato Grosso, zwei Zyklen. Kosten um R$ 7,00/kg, IRR 96 % und 59 %, Amortisation in 1,2 und 2,0 Jahren. Gute aktuelle Referenz für einheimische Fische in Erdteichen.",
+    },
+  },
+  {
+    id: "lima2020",
+    autor: "Lima, C. A. S. et al.",
+    ano: "2020",
+    titulo:
+      "Socioeconomic and profitability analysis of tambaqui Colossoma macropomum fish farming in the state of Amazonas, Brazil",
+    per: "Aquaculture Economics & Management",
+    vol: "v. 24, n. 4, p. 406-421",
+    doi: "10.1080/13657305.2020.1765895",
+    nac: false,
+    sis: ["viveiro"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tambaqui"],
+    ind: ["risco"],
+    rel: {
+      pt: "Avalia a viabilidade, a atratividade e o risco do investimento em tambaqui no Amazonas. Compare os indicadores de retorno e a leitura de risco com os da sua avaliação de peixes nativos.",
+      en: "Assesses the viability, attractiveness and investment risk of tambaqui farming in Amazonas. Compare its return indicators and risk reading with those of your native-fish assessment.",
+      de: "Bewertet Wirtschaftlichkeit, Attraktivität und Investitionsrisiko der Tambaqui-Zucht in Amazonas. Vergleichen Sie Renditekennzahlen und Risikobewertung mit Ihrer Analyse einheimischer Fische.",
+    },
+  },
+  {
+    id: "costa2018b",
+    autor: "Costa, J. I. et al.",
+    ano: "2018",
+    titulo: "Productive performance and economic evaluation of tambaqui roelo in excavated fishponds, Manaus, Brazil",
+    per: "Revista Agro@mbiente On-line",
+    vol: "v. 12, n. 3, p. 234",
+    doi: "10.18227/1982-8470ragro.v12i3.4895",
+    nac: true,
+    sis: ["viveiro"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tambaqui"],
+    ind: ["il", "racao", "fca"],
+    rel: {
+      pt: "Oito projetos de tambaqui em viveiros perto de Manaus. A ração foi 70% do COT e a lucratividade passou de 20%, mas o preço variou de R$ 4,10 a R$ 10,00/kg conforme o canal de venda. Ajuda a definir a faixa de preço da sensibilidade.",
+      en: "Eight tambaqui pond projects near Manaus. Feed was 70% of TOC and profitability exceeded 20%, but price ranged from R$ 4.10 to R$ 10.00/kg depending on the sales channel. It helps set the price range for sensitivity.",
+      de: "Acht Tambaqui-Teichprojekte bei Manaus. Futter machte 70 % der GBK aus, die Rentabilität lag über 20 %, doch der Preis schwankte je nach Absatzweg von R$ 4,10 bis R$ 10,00/kg. Hilft bei der Preisspanne der Sensitivität.",
+    },
+  },
+  {
+    id: "castro2020",
+    autor: "Castro, D. R. C. et al.",
+    ano: "2020",
+    titulo:
+      "Custo de produção e rentabilidade da criação de tambaqui Colossoma macropomum no estado do Pará, Amazônia, Brasil",
+    per: "Research, Society and Development",
+    vol: "v. 9, n. 9, p. e58996522",
+    doi: "10.33448/rsd-v9i9.6522",
+    nac: true,
+    sis: ["viveiro", "tanquerede"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tambaqui"],
+    ind: ["tir", "vpl", "pb"],
+    rel: {
+      pt: "Tambaqui no Pará em 12 viveiros e em 12 gaiolas flutuantes. A TIR foi de 25% nos dois casos, com retorno em 4,9 anos nos viveiros e 3,6 anos nas gaiolas. Permite comparar os dois sistemas com a mesma espécie.",
+      en: "Tambaqui in Pará in 12 ponds and in 12 floating cages. IRR was 25% in both, with payback of 4.9 years in ponds and 3.6 years in cages. It allows the two systems to be compared for the same species.",
+      de: "Tambaqui in Pará in 12 Teichen und 12 schwimmenden Käfigen. Der IRR lag in beiden Fällen bei 25 %, die Amortisation bei 4,9 Jahren (Teiche) und 3,6 Jahren (Käfige). Erlaubt den Systemvergleich bei gleicher Art.",
+    },
+  },
+  {
+    id: "belchior2017",
+    autor: "Belchior, E. B.; Dalchiavon, F. C.",
+    ano: "2017",
+    titulo: "Viabilidade econômica da produção de tambaqui no município de Ariquemes-RO",
+    per: "Boletim do Instituto de Pesca",
+    vol: "v. 43, n. 3, p. 373-384",
+    doi: "10.20950/1678-2305.2017v43n3p373",
+    nac: true,
+    sis: ["viveiro"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tambaqui"],
+    ind: ["lo", "racao"],
+    rel: {
+      pt: "Tambaqui em viveiro, ciclo de 420 dias. A receita pagou o COT, mas não o custo total, e a renda líquida foi negativa. A ração foi 74% do COE. Exemplo de projeto que parece viável pelo COT e não pelo CTP.",
+      en: "Tambaqui in ponds, 420-day cycle. Revenue covered TOC but not total cost, and net income was negative. Feed was 74% of EOC. An example of a project that looks viable on TOC but not on TPC.",
+      de: "Tambaqui im Teich, Zyklus von 420 Tagen. Der Erlös deckte die GBK, aber nicht die Gesamtkosten; das Nettoergebnis war negativ. Futter: 74 % der EBK. Beispiel für ein Projekt, das nach GBK tragfähig wirkt, nach GPK nicht.",
+    },
+  },
+  {
+    id: "takahashi2004",
+    autor: "Takahashi, L. S. et al.",
+    ano: "2004",
+    titulo: "Economic viability of the piauçu Leporinus macrocephalus (Garavello & Britski, 1988) production",
+    per: "Scientia Agricola",
+    vol: "v. 61, n. 2, p. 228-233",
+    doi: "10.1590/s0103-90162004000200017",
+    nac: true,
+    sis: ["viveiro"],
+    tipo: ["Piscicultura de água doce"],
+    esp: [],
+    ind: ["tir", "vpl", "pb", "rbc"],
+    rel: {
+      pt: "Piauçu em viveiros, com TIR de 9%, retorno em 8,3 anos e relação benefício-custo de 1,01, considerado pouco atraente. Serve como limite inferior ao avaliar espécies nativas em viveiro.",
+      en: "Piauçu in ponds, with an IRR of 9%, payback of 8.3 years and a benefit-cost ratio of 1.01, considered unattractive. It works as a lower bound when assessing native species in ponds.",
+      de: "Piauçu in Teichen mit IRR 9 %, Amortisation in 8,3 Jahren und Nutzen-Kosten-Verhältnis 1,01, als wenig attraktiv bewertet. Dient als untere Grenze bei einheimischen Arten im Teich.",
+    },
+  },
+  {
+    id: "barbosa2020",
+    autor: "Barbosa, A. S. et al.",
+    ano: "2020",
+    titulo: "Economic analysis of family trout farming in Southern Brazil",
+    per: "Aquaculture International",
+    vol: "v. 28, n. 5, p. 2111-2120",
+    doi: "10.1007/s10499-020-00580-7",
+    nac: false,
+    sis: [],
+    tipo: ["Piscicultura de água doce"],
+    esp: [],
+    ind: ["tir", "pb", "racao"],
+    rel: {
+      pt: "Truticultura familiar na Serra Catarinense em duas escalas (10,8 e 32,4 t/ano). TIR de 18% e 19% e retorno em menos de 6 anos. Faixa realista de retorno para a produção familiar de água doce.",
+      en: "Family trout farming in the Santa Catarina highlands at two scales (10.8 and 32.4 t/year). IRR of 18% and 19% and payback under 6 years. A realistic return range for family freshwater production.",
+      de: "Familiäre Forellenzucht im Hochland von Santa Catarina in zwei Größen (10,8 und 32,4 t/Jahr). IRR 18 % und 19 %, Amortisation unter 6 Jahren. Realistische Renditespanne für familiäre Süßwasserbetriebe.",
+    },
+  },
+  {
+    id: "silva2022b",
+    autor: "Silva, L. R. B. et al.",
+    ano: "2022",
+    titulo: "Tilapicultura em Sistema de Bioflocos: um Investimento Rentável no Estado do Pará?",
+    per: "Fronteiras: Journal of Social, Technological and Environmental Science",
+    vol: "v. 11, n. 1, p. 302-314",
+    doi: "10.21664/2238-8869.2022v11i1.p302-314",
+    nac: true,
+    sis: ["bioflocos"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["custo", "fca"],
+    rel: {
+      pt: "Tilápia em bioflocos para 30 t/ano, FCA de 1,4 e custo de R$ 7,57/kg. Vender a R$ 7,00/kg é inviável e o melhor resultado sai a R$ 10,00/kg. Mostra que, nesse sistema, o preço de venda decide a viabilidade.",
+      en: "Tilapia in biofloc for 30 t/year, FCR of 1.4 and cost of R$ 7.57/kg. Selling at R$ 7.00/kg is not viable and the best result comes at R$ 10.00/kg. In this system the sale price decides viability.",
+      de: "Tilapia im Biofloc-System für 30 t/Jahr, FCR 1,4 und Kosten von R$ 7,57/kg. Bei R$ 7,00/kg nicht wirtschaftlich, am besten bei R$ 10,00/kg. In diesem System entscheidet der Verkaufspreis.",
+    },
+  },
+  {
+    id: "bezerra2025",
+    autor: "Bezerra, G. A. et al.",
+    ano: "2025",
+    titulo: "Economic Feasibility and Risk Analysis of Nile Tilapia Juveniles Reared in a Biofloc Technology System",
+    per: "Aquaculture Journal",
+    vol: "v. 5, n. 2, p. 9",
+    doi: "10.3390/aquacj5020009",
+    nac: false,
+    sis: ["bioflocos"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["il", "risco"],
+    rel: {
+      pt: "Juvenis de tilápia em bioflocos. Alevinos foram 33% do custo operacional, a estufa 28% do investimento, e 87% das simulações deram lucro. Compare com a probabilidade do seu Monte Carlo na fase de recria.",
+      en: "Tilapia juveniles in biofloc. Fingerlings were 33% of operating cost, the greenhouse 28% of investment, and 87% of simulations were profitable. Compare it with your Monte Carlo probability in the juvenile phase.",
+      de: "Tilapia-Jungfische im Biofloc-System. Setzlinge: 33 % der Betriebskosten, Gewächshaus: 28 % der Investition; 87 % der Simulationen mit Gewinn. Vergleichen Sie Ihre Monte-Carlo-Wahrscheinlichkeit in der Aufzuchtphase.",
+    },
+  },
+  {
+    id: "rego2017",
+    autor: "Rego, M. A. S. et al.",
+    ano: "2017",
+    titulo:
+      "Financial viability of inserting the biofloc technology in a marine shrimp Litopenaeus vannamei farm: a case study in the state of Pernambuco, Brazil",
+    per: "Aquaculture International",
+    vol: "v. 25, n. 1, p. 473-483",
+    doi: "10.1007/s10499-016-0044-7",
+    nac: false,
+    sis: ["bioflocos", "viveiro"],
+    tipo: ["Carcinicultura"],
+    esp: [],
+    ind: ["tir", "vpl", "il"],
+    rel: {
+      pt: "Camarão em bioflocos e em viveiro convencional na mesma fazenda. O bioflocos custou oito vezes mais e teve VPL maior; o convencional teve TIR 4,5 vezes maior (132%). Mostra por que VPL e TIR podem apontar escolhas diferentes.",
+      en: "Shrimp in biofloc and in conventional ponds on one farm. Biofloc cost eight times more and had a higher NPV; the conventional system had a 4.5 times higher IRR (132%). It shows why NPV and IRR can point to different choices.",
+      de: "Garnelen im Biofloc-System und in konventionellen Teichen desselben Betriebs. Biofloc kostete achtmal so viel und hatte den höheren NPV, das konventionelle System einen 4,5-mal höheren IRR (132 %). NPV und IRR können Verschiedenes nahelegen.",
+    },
+  },
+  {
+    id: "almeida2021",
+    autor: "Almeida, M. S. et al.",
+    ano: "2021",
+    titulo:
+      "Bioeconomic analysis of the production of marine shrimp in greenhouses using the biofloc technology system",
+    per: "Aquaculture International",
+    vol: "v. 29, n. 2, p. 723-741",
+    doi: "10.1007/s10499-021-00653-1",
+    nac: false,
+    sis: ["bioflocos"],
+    tipo: ["Carcinicultura"],
+    esp: [],
+    ind: ["tir", "tirm", "vpl", "pb", "fca", "risco"],
+    rel: {
+      pt: "Camarão em estufas com bioflocos, FCA de 1,3. Com peso final de 12 g, TIR de 41%, TIRm de 21% e retorno em 2 anos e 4 meses; com 15 g, a TIR vai a 89%. Traz quase todos os indicadores que a plataforma calcula.",
+      en: "Shrimp in biofloc greenhouses, FCR of 1.3. At a final weight of 12 g, IRR of 41%, MIRR of 21% and payback of 2 years and 4 months; at 15 g the IRR rises to 89%. It reports almost every indicator the platform computes.",
+      de: "Garnelen in Biofloc-Gewächshäusern, FCR 1,3. Bei 12 g Endgewicht IRR 41 %, MIRR 21 %, Amortisation in 2 Jahren und 4 Monaten; bei 15 g steigt der IRR auf 89 %. Enthält fast alle Kennzahlen der Plattform.",
+    },
+  },
+  {
+    id: "almeida2022",
+    autor: "Almeida, M. S. et al.",
+    ano: "2022",
+    titulo:
+      "Economic analysis of intensive and super-intensive Litopenaeus vannamei shrimp production in a Biofloc Technology system",
+    per: "Boletim do Instituto de Pesca",
+    vol: "v. 48, e692",
+    doi: "10.20950/10.20950/1678-2305/bip.2022.48.e692",
+    nac: true,
+    sis: ["bioflocos"],
+    tipo: ["Carcinicultura"],
+    esp: [],
+    ind: ["tir", "tirm", "vpl", "pb"],
+    rel: {
+      pt: "Compara produção intensiva em viveiros e superintensiva em estufas, ambas com bioflocos. TIR de 20,5% e retorno em 4,1 anos nas duas, com investimento acima de US$ 760 mil. Referência para projetos de camarão de maior porte.",
+      en: "Compares intensive production in ponds and super-intensive production in greenhouses, both with biofloc. IRR of 20.5% and payback of 4.1 years in both, with investment above US$ 760 thousand. A reference for larger shrimp projects.",
+      de: "Vergleicht intensive Produktion in Teichen und superintensive in Gewächshäusern, beide mit Biofloc. IRR 20,5 % und Amortisation in 4,1 Jahren bei über US$ 760.000 Investition. Referenz für größere Garnelenprojekte.",
+    },
+  },
+  {
+    id: "barreto2026",
+    autor: "Barreto, O. J. S. et al.",
+    ano: "2026",
+    titulo:
+      "Productive and economic performance of an indoor intensive culture of Penaeus vannamei: comparing biofloc versus recirculating systems",
+    per: "Ocean and Coastal Research",
+    vol: "v. 74",
+    doi: "10.1590/2675-2824074.25205",
+    nac: true,
+    sis: ["bioflocos", "tanqueelevado"],
+    tipo: ["Carcinicultura"],
+    esp: [],
+    ind: ["tir", "vpl", "pb", "fca"],
+    rel: {
+      pt: "Camarão em tanques de fibra: a recirculação teve FCA de 1,42, contra 1,89 no bioflocos. A TIR ficou entre 19% e 68% conforme sobrevivência e preço. Ajuda a escolher entre os dois sistemas em pequena escala.",
+      en: "Shrimp in fibreglass tanks: recirculation had an FCR of 1.42 against 1.89 in biofloc. IRR ranged from 19% to 68% depending on survival and price. It helps choose between the two systems at small scale.",
+      de: "Garnelen in Glasfasertanks: Kreislaufanlage mit FCR 1,42 gegenüber 1,89 im Biofloc-System. IRR je nach Überleben und Preis 19 % bis 68 %. Hilft bei der Wahl zwischen beiden Systemen im Kleinmaßstab.",
+    },
+  },
+  {
+    id: "castilho2014",
+    autor: "Castilho-Barros, L.; Barreto, O. J. S.; Henriques, M. B.",
+    ano: "2014",
+    titulo:
+      "The economic viability for the production of live baits of White Shrimp (Litopenaeus schmitti) in recirculation culture system",
+    per: "Aquaculture International",
+    vol: "v. 22, n. 6, p. 1925-1935",
+    doi: "10.1007/s10499-014-9792-4",
+    nac: false,
+    sis: ["tanqueelevado", "caixadagua"],
+    tipo: ["Carcinicultura"],
+    esp: [],
+    ind: ["tir", "vpl", "pb", "il"],
+    rel: {
+      pt: "Camarão-branco para isca viva em recirculação, com dois cenários e dois preços. No melhor deles, TIR de 11,7%, retorno em 5,7 anos e IL de 21%; a US$ 0,35 houve prejuízo. Usa a mesma estrutura COE, COT e CTP da plataforma.",
+      en: "White shrimp for live bait in recirculation, with two scenarios and two prices. In the best one, IRR of 11.7%, payback of 5.7 years and PI of 21%; at US$ 0.35 there was a loss. It uses the same EOC, TOC and TPC structure as the platform.",
+      de: "Weiße Garnele als Lebendköder in Kreislaufanlage, zwei Szenarien und zwei Preise. Im besten Fall IRR 11,7 %, Amortisation 5,7 Jahre und Rentabilitätsindex 21 %; bei US$ 0,35 Verlust. Gleiche Struktur EBK, GBK und GPK wie die Plattform.",
+    },
+  },
+  {
+    id: "santosfilho2016",
+    autor: "Santos-Filho, L. G. et al.",
+    ano: "2016",
+    titulo:
+      "Utilização de indicadores de viabilidade econômica na produção de tilápia (Oreochromis niloticus) em sistema de recirculação: estudo de caso de uma piscicultura de pequena escala em Parnaíba-PI",
+    per: "Organizações Rurais & Agroindustriais",
+    vol: "v. 18, n. 4, p. 304-314",
+    doi: "10.21714/2238-68902016v18n4p304",
+    nac: true,
+    sis: ["tanqueelevado", "caixadagua"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["tir", "vpl", "pb", "mb"],
+    rel: {
+      pt: "Tilápia em três tanques com recirculação, 660 kg por ano e investimento de R$ 9,4 mil. TIR de 19,4% e retorno no quinto ano. Escala próxima à de projetos em caixa d'água ou tanque elevado.",
+      en: "Tilapia in three recirculating tanks, 660 kg per year and an investment of R$ 9.4 thousand. IRR of 19.4% and payback in the fifth year. A scale close to water-tank and raised-tank projects.",
+      de: "Tilapia in drei Kreislauftanks, 660 kg pro Jahr und R$ 9.400 Investition. IRR 19,4 % und Amortisation im fünften Jahr. Größenordnung ähnlich wie bei Wassertank- und Hochtankprojekten.",
+    },
+  },
+  {
+    id: "ngoc2016",
+    autor: "Ngoc, P. T. A. et al.",
+    ano: "2016",
+    titulo: "Economic feasibility of recirculating aquaculture systems in pangasius farming",
+    per: "Aquaculture Economics & Management",
+    vol: "v. 20, n. 2, p. 185-200",
+    doi: "10.1080/13657305.2016.1156190",
+    nac: false,
+    sis: ["tanqueelevado"],
+    tipo: ["Piscicultura de água doce"],
+    esp: [],
+    ind: ["vpl", "risco"],
+    rel: {
+      pt: "Panga no Vietnã: com recirculação, o VPL das fazendas grandes subiu de US$ 589 mil para US$ 916 mil por ha, com 99% de chance de lucro. Preço, produtividade, alevino, ração e investimento inicial são os fatores decisivos.",
+      en: "Pangasius in Vietnam: with recirculation, the NPV of large farms rose from US$ 589 thousand to US$ 916 thousand per ha, with a 99% chance of profit. Price, yield, fingerlings, feed and initial investment are the decisive factors.",
+      de: "Pangasius in Vietnam: Mit Kreislaufanlage stieg der NPV großer Betriebe von US$ 589.000 auf US$ 916.000 je ha, bei 99 % Gewinnwahrscheinlichkeit. Entscheidend sind Preis, Ertrag, Setzlinge, Futter und Anfangsinvestition.",
+    },
+  },
+  {
+    id: "arifa2022",
+    autor: "Arifa et al.",
+    ano: "2022",
+    titulo:
+      "Economic feasibility of Pabda and stinging catfish culture in recirculating aquaculture systems (RAS) in Bangladesh",
+    per: "Aquaculture International",
+    vol: "v. 30, n. 1, p. 445-465",
+    doi: "10.1007/s10499-021-00807-1",
+    nac: false,
+    sis: ["tanqueelevado"],
+    tipo: ["Piscicultura de água doce"],
+    esp: [],
+    ind: ["tir", "vpl", "pb"],
+    rel: {
+      pt: "Dois bagres em recirculação: um teve TIR de 4% e retorno em mais de 15 anos; o outro, TIR de 16% e retorno em 6 anos. Os autores atribuem a diferença à menor produção e ao cultivo mais longo do primeiro.",
+      en: "Two catfish in recirculation: one had an IRR of 4% and payback of over 15 years; the other, an IRR of 16% and payback of 6 years. The authors attribute the difference to the lower output and longer culture of the first.",
+      de: "Zwei Welsarten in Kreislaufanlagen: eine mit IRR 4 % und über 15 Jahren Amortisation, die andere mit 16 % und 6 Jahren. Die Autoren führen den Unterschied auf geringere Produktion und längere Haltung der ersten zurück.",
+    },
+  },
+  {
+    id: "henriques2019",
+    autor: "Henriques, M. B. et al.",
+    ano: "2019",
+    titulo:
+      "Economic feasibility for the production of live baits of lambari (Deuterodon iguape) in recirculation system",
+    per: "Boletim do Instituto de Pesca",
+    vol: "v. 45, n. 4, e516",
+    doi: "10.20950/1678-2305.2019.45.4.516",
+    nac: true,
+    sis: ["tanqueelevado", "caixadagua"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["lambari"],
+    ind: ["tirm", "vpl", "pb"],
+    rel: {
+      pt: "Lambari para isca viva em 12 tanques de 1.500 L, ciclos de 60 dias. No melhor cenário (US$ 0,30 por peixe e 90% de sobrevivência), TIRm de 33% e retorno em 0,9 ano. Referência para peixes pequenos vendidos por unidade.",
+      en: "Lambari for live bait in 12 tanks of 1,500 L, 60-day cycles. In the best scenario (US$ 0.30 per fish and 90% survival), MIRR of 33% and payback of 0.9 year. A reference for small fish sold per unit.",
+      de: "Lambari als Lebendköder in 12 Tanks à 1.500 L, 60-Tage-Zyklen. Im besten Szenario (US$ 0,30 je Fisch, 90 % Überleben) MIRR 33 % und Amortisation in 0,9 Jahren. Referenz für kleine, stückweise verkaufte Fische.",
+    },
+  },
+  {
+    id: "castilho2018",
+    autor: "Castilho-Barros, L. et al.",
+    ano: "2018",
+    titulo:
+      "Economic evaluation of the commercial production between Brazilian samphire and whiteleg shrimp in an aquaponics system",
+    per: "Aquaculture International",
+    vol: "v. 26, n. 5, p. 1187-1206",
+    doi: "10.1007/s10499-018-0277-8",
+    nac: false,
+    sis: ["aquaponia"],
+    tipo: ["Carcinicultura"],
+    esp: [],
+    ind: ["tir", "vpl", "mb", "il"],
+    rel: {
+      pt: "Aquaponia marinha com camarão e sarcocórnia. A TIR foi de 1% a 15% conforme o preço da planta (US$ 9 a 11/kg). Referência para projetos com duas receitas no mesmo investimento.",
+      en: "Marine aquaponics with shrimp and samphire. IRR ranged from 1% to 15% depending on the plant price (US$ 9 to 11/kg). A reference for projects with two revenues from one investment.",
+      de: "Marine Aquaponik mit Garnelen und Queller. Der IRR lag je nach Pflanzenpreis (US$ 9 bis 11/kg) bei 1 % bis 15 %. Referenz für Projekte mit zwei Erlösquellen aus einer Investition.",
+    },
+  },
+  {
+    id: "barbieri2025",
+    autor: "Barbieri, E. et al.",
+    ano: "2025",
+    titulo:
+      "Economics of small-scale urban aquaponics in Brazil: a case study on Astyanax lacustris and Lactuca sativa",
+    per: "Aquaculture International",
+    vol: "v. 33, n. 6, p. 622",
+    doi: "10.1007/s10499-025-02306-z",
+    nac: false,
+    sis: ["aquaponia"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["lambari"],
+    ind: ["mb", "il", "rbc"],
+    rel: {
+      pt: "Aquaponia urbana de lambari e alface para isca viva e peixe ornamental. Na isca viva, a relação benefício-custo foi de 1,36 a 2,31 e a mão de obra pesou 59% do custo. Usa MB e IL como a plataforma, em matriz de preços.",
+      en: "Urban aquaponics of lambari and lettuce for live bait and ornamental fish. For live bait the benefit-cost ratio ranged from 1.36 to 2.31 and labour was 59% of cost. It uses GM and PI like the platform, in a price matrix.",
+      de: "Urbane Aquaponik mit Lambari und Salat für Lebendköder und Zierfische. Bei Ködern Nutzen-Kosten-Verhältnis 1,36 bis 2,31, Arbeit 59 % der Kosten. Nutzt Bruttomarge und Rentabilitätsindex wie die Plattform, in einer Preismatrix.",
+    },
+  },
+  {
+    id: "medeiros2026",
+    autor: "Medeiros, R. M. S. et al.",
+    ano: "2026",
+    titulo: "Economic viability of juveniles tilapia and arugula production integrated in aquaponics in system NFT",
+    per: "Anais da Academia Brasileira de Ciências",
+    vol: "v. 98, n. 1",
+    doi: "10.1590/0001-3765202620231188",
+    nac: true,
+    sis: ["aquaponia"],
+    tipo: ["Piscicultura de água doce"],
+    esp: ["tilapia"],
+    ind: ["tir", "vpl", "pb"],
+    rel: {
+      pt: "Juvenis de tilápia com rúcula em bancadas NFT. As densidades de 40 e 60 peixes/m³ foram viáveis e a de 20 não. Ajuda a testar a densidade mínima que sustenta um projeto de aquaponia.",
+      en: "Tilapia juveniles with arugula on NFT benches. Densities of 40 and 60 fish/m³ were viable and 20 was not. It helps test the minimum density that sustains an aquaponics project.",
+      de: "Tilapia-Jungfische mit Rucola auf NFT-Bänken. Dichten von 40 und 60 Fischen/m³ waren wirtschaftlich, 20 nicht. Hilft, die Mindestdichte für ein Aquaponikprojekt zu prüfen.",
+    },
+  },
+  {
+    id: "navarro2019",
+    autor: "Navarro, R. D. et al.",
+    ano: "2019",
+    titulo:
+      "Analysis of the financial viability of the aquaponics (fish farming and hydroponics) system using the Monte Carlo method",
+    per: "Revista Brasileira de Agropecuária Sustentável",
+    vol: "v. 9, n. 4, p. 20-26",
+    doi: "10.21206/rbas.v9i04.6315",
+    nac: true,
+    sis: ["aquaponia"],
+    tipo: ["Piscicultura de água doce"],
+    esp: [],
+    ind: ["tir", "vpl", "risco"],
+    rel: {
+      pt: "Aquaponia de pequena escala em Brasília, com Monte Carlo: 57% de probabilidade de atingir VPL de R$ 118 mil e TIR de 37%. A compra da terra foi mais de 60% do custo. Mostra o efeito de incluir ou não a área.",
+      en: "Small-scale aquaponics in Brasília, with Monte Carlo: a 57% probability of reaching an NPV of R$ 118 thousand and an IRR of 37%. Land purchase was over 60% of cost. It shows the effect of including the area or not.",
+      de: "Kleine Aquaponikanlage in Brasília mit Monte Carlo: 57 % Wahrscheinlichkeit für NPV R$ 118.000 und IRR 37 %. Der Grunderwerb machte über 60 % der Kosten aus. Zeigt, was der Einbezug der Fläche bewirkt.",
+    },
+  },
+  {
+    id: "tokunaga2015",
+    autor: "Tokunaga, K. et al.",
+    ano: "2015",
+    titulo: "Economics of Small-scale Commercial Aquaponics in Hawai‘i",
+    per: "Journal of the World Aquaculture Society",
+    vol: "v. 46, n. 1, p. 20-32",
+    doi: "10.1111/jwas.12173",
+    nac: false,
+    sis: ["aquaponia"],
+    tipo: ["Piscicultura de água doce"],
+    esp: [],
+    ind: ["tirm", "risco"],
+    rel: {
+      pt: "Modelo baseado em três fazendas comerciais de aquaponia. TIRm de 7,4%, e uma queda de 11% na receita já inviabiliza o investimento. Contraponto prudente para resultados muito altos em aquaponia.",
+      en: "Model based on three commercial aquaponics farms. MIRR of 7.4%, and an 11% drop in revenue already makes the investment unviable. A cautious counterpoint to very high aquaponics results.",
+      de: "Modell auf Basis von drei kommerziellen Aquaponikbetrieben. MIRR 7,4 %; schon 11 % weniger Erlös machen die Investition unwirtschaftlich. Vorsichtiger Gegenpol zu sehr hohen Aquaponikergebnissen.",
+    },
+  },
+  {
+    id: "folorunso2026",
+    autor: "Folorunso, E. A.; Gebauer, R.; Mraz, J.",
+    ano: "2026",
+    titulo: "Economic Viability of Aquaponics Across Global Climate Zones: A Meta-Analytical Assessment",
+    per: "Reviews in Aquaculture",
+    vol: "v. 18, n. 1",
+    doi: "10.1111/raq.70102",
+    nac: false,
+    sis: ["aquaponia"],
+    tipo: ["Piscicultura de água doce"],
+    esp: [],
+    ind: ["pb", "custo"],
+    rel: {
+      pt: "Metanálise da rentabilidade da aquaponia por zona climática. Climas tropicais aparecem com custo menor de energia e mão de obra e melhor retorno, mas os autores pedem cautela com os dados. Situa o seu projeto num quadro mundial.",
+      en: "Meta-analysis of aquaponics profitability by climate zone. Tropical climates show lower energy and labour costs and better returns, but the authors ask for caution with the data. It places your project in a global picture.",
+      de: "Metaanalyse der Rentabilität von Aquaponik nach Klimazone. Tropische Klimate zeigen weniger Energie- und Arbeitskosten und bessere Erträge, doch die Autoren mahnen zur Vorsicht. Ordnet Ihr Projekt weltweit ein.",
+    },
+  },
+  {
+    id: "bezerra2016",
+    autor: "Bezerra, T. R. Q. et al.",
+    ano: "2016",
+    titulo:
+      "Economic analysis of cobia (Rachycentron canadum) cage culture in large- and small-scale production systems in Brazil",
+    per: "Aquaculture International",
+    vol: "v. 24, n. 2, p. 609-622",
+    doi: "10.1007/s10499-015-9951-2",
+    nac: false,
+    sis: ["tanquerede"],
+    tipo: ["Piscicultura marinha"],
+    esp: [],
+    ind: ["vpl", "pb", "fca"],
+    rel: {
+      pt: "Bijupirá em gaiolas: operação industrial em Recife (US$ 1,5 milhão, retorno em 3,9 anos) e familiar no Rio de Janeiro (US$ 16 mil, 2,1 anos). A industrial é mais sensível a FCA e preço. Útil para discutir escala no mar.",
+      en: "Cobia in cages: an industrial operation in Recife (US$ 1.5 million, payback of 3.9 years) and a family one in Rio de Janeiro (US$ 16 thousand, 2.1 years). The industrial one is more sensitive to FCR and price. Useful to discuss scale at sea.",
+      de: "Cobia in Käfigen: Industriebetrieb in Recife (US$ 1,5 Mio., Amortisation 3,9 Jahre) und Familienbetrieb in Rio de Janeiro (US$ 16.000, 2,1 Jahre). Der industrielle reagiert stärker auf FCR und Preis. Nützlich für Größenfragen im Meer.",
+    },
+  },
+  {
+    id: "silvafm2022",
+    autor: "Silva, F. M.; Cerqueira, V. R.; Mello, G. L.",
+    ano: "2022",
+    titulo: "Economic analysis of common snook, Centropomus undecimalis, cultured in floating cages in southern Brazil",
+    per: "Agropecuária Catarinense",
+    vol: "v. 35, n. 3, p. 62-69",
+    doi: "10.52945/rac.v35i3.1472",
+    nac: true,
+    sis: ["tanquerede"],
+    tipo: ["Piscicultura marinha"],
+    esp: [],
+    ind: ["tir", "vpl", "custo", "fca"],
+    rel: {
+      pt: "Robalo-flecha em 20 gaiolas de 225 m³, ciclo de dois anos e CTP de US$ 6,79/kg. Recomenda FCA abaixo de 1,6 e preço acima de US$ 8,39/kg. Dá metas claras para projetos de peixe marinho.",
+      en: "Common snook in 20 cages of 225 m³, two-year cycle and TPC of US$ 6.79/kg. It recommends an FCR below 1.6 and a price above US$ 8.39/kg. It gives clear targets for marine fish projects.",
+      de: "Snook in 20 Käfigen à 225 m³, Zweijahreszyklus und GPK von US$ 6,79/kg. Empfiehlt FCR unter 1,6 und einen Preis über US$ 8,39/kg. Klare Zielwerte für Meeresfischprojekte.",
+    },
+  },
+  {
+    id: "sergio2025",
+    autor: "Sergio, M. P. et al.",
+    ano: "2025",
+    titulo:
+      "Economic feasibility of small-scale aquaculture of scallop (Nodipecten nodosus) and cobia (Rachycentron canadum) in a multi-trophic system on the southeastern Atlantic coast",
+    per: "Ocean and Coastal Research",
+    vol: "v. 73",
+    doi: "10.1590/2675-2824073.24139",
+    nac: true,
+    sis: ["tanquerede"],
+    tipo: ["Piscicultura marinha", "Pectinicultura"],
+    esp: [],
+    ind: ["tir", "tirm", "vpl", "pb"],
+    rel: {
+      pt: "Vieira e bijupirá sozinhos e em cultivo integrado. A vieira isolada teve TIR de 35%, TIRm de 19% e retorno em 3,7 anos, o menor resultado dos três; o integrado ficou um pouco à frente nos preços altos. TMA adotada: 12%.",
+      en: "Scallop and cobia alone and in integrated culture. Scallop alone had an IRR of 35%, MIRR of 19% and payback of 3.7 years, the lowest of the three; the integrated system was slightly ahead at high prices. MAR adopted: 12%.",
+      de: "Jakobsmuschel und Cobia einzeln und integriert. Die Muschel allein: IRR 35 %, MIRR 19 %, Amortisation 3,7 Jahre, das schwächste der drei Ergebnisse; integriert lag bei hohen Preisen leicht vorn. MAR: 12 %.",
+    },
+  },
+  {
+    id: "bergamo2021",
+    autor: "Bergamo, G. C. A. et al.",
+    ano: "2021",
+    titulo:
+      "Economic feasibility of mussel (Perna perna) and cobia (Rachycentron canadum) produced in a multi-trophic system",
+    per: "Aquaculture International",
+    vol: "v. 29, n. 5, p. 1909-1924",
+    doi: "10.1007/s10499-021-00762-x",
+    nac: false,
+    sis: ["tanquerede"],
+    tipo: ["Piscicultura marinha", "Mitilicultura"],
+    esp: [],
+    ind: ["tir", "vpl", "pb"],
+    rel: {
+      pt: "Mexilhão e bijupirá em monocultivo e integrados, com variações de 20% e 40% em preços e produtividade. O sistema integrado foi o mais viável e o mais resistente às variações. Compare com a sua análise de sensibilidade.",
+      en: "Mussel and cobia in monoculture and integrated, with 20% and 40% variations in prices and productivity. The integrated system was the most viable and the most resilient. Compare it with your sensitivity analysis.",
+      de: "Miesmuschel und Cobia in Monokultur und integriert, mit Schwankungen von 20 % und 40 % bei Preisen und Produktivität. Das integrierte System war am wirtschaftlichsten und robustesten. Vergleichen Sie Ihre Sensitivitätsanalyse.",
+    },
+  },
+  {
+    id: "silva2022",
+    autor: "Silva, E. G.; Castilho-Barros, L.; Henriques, M. B.",
+    ano: "2022",
+    titulo:
+      "Economic feasibility of integrated multi-trophic aquaculture (mussel Perna perna, scallop Nodipecten nodosus and seaweed Kappaphycus alvarezii) in Southeast Brazil: A small-scale aquaculture farm model",
+    per: "Aquaculture",
+    vol: "v. 552, p. 738031",
+    doi: "10.1016/j.aquaculture.2022.738031",
+    nac: false,
+    sis: [],
+    tipo: ["Mitilicultura", "Pectinicultura", "Algicultura"],
+    esp: [],
+    ind: ["tir", "pb", "mb", "il"],
+    rel: {
+      pt: "Mexilhão e vieira com e sem alga em 0,4 ha. A TIR foi de 28% a 39% sem a alga e de 41% a 51% com ela; a mão de obra ficou perto de 60% do custo. Referência principal para moluscos e algas em escala familiar.",
+      en: "Mussel and scallop with and without seaweed on 0.4 ha. IRR was 28% to 39% without seaweed and 41% to 51% with it; labour was close to 60% of cost. The main reference for family-scale molluscs and seaweed.",
+      de: "Miesmuschel und Jakobsmuschel mit und ohne Alge auf 0,4 ha. IRR 28 % bis 39 % ohne und 41 % bis 51 % mit Alge; Arbeit rund 60 % der Kosten. Hauptreferenz für Muscheln und Algen im Familienmaßstab.",
+    },
+  },
+  {
+    id: "knowler2020",
+    autor: "Knowler, D. et al.",
+    ano: "2020",
+    titulo: "The economics of Integrated Multi-Trophic Aquaculture: where are we now and where do we need to go?",
+    per: "Reviews in Aquaculture",
+    vol: "v. 12, n. 3, p. 1579-1594",
+    doi: "10.1111/raq.12399",
+    nac: false,
+    sis: [],
+    tipo: ["Piscicultura marinha", "Mitilicultura", "Pectinicultura", "Ostreicultura", "Algicultura"],
+    esp: [],
+    ind: [],
+    rel: {
+      pt: "Revisão da economia do cultivo multitrófico integrado. Aponta a falta de modelos que comparem sistemas de produção, o que apoia o uso da aba Comparar e a discussão de projetos com mais de uma espécie.",
+      en: "Review of the economics of integrated multi-trophic aquaculture. It points to the lack of models comparing production systems, which supports the use of the Compare tab and the discussion of multi-species projects.",
+      de: "Übersicht zur Ökonomie der integrierten multitrophen Aquakultur. Nennt den Mangel an Modellen zum Systemvergleich, was die Nutzung des Reiters Vergleichen und die Diskussion von Mehrartenprojekten stützt.",
+    },
+  },
+  {
+    id: "marques2018",
+    autor: "Marques, H. L. A. et al.",
+    ano: "2018",
+    titulo: "Análise econômica do cultivo de vieiras no litoral norte do estado de São Paulo, Brasil",
+    per: "Boletim do Instituto de Pesca",
+    vol: "v. 44, n. 2, p. 97-122",
+    doi: "10.20950/1678-2305.2018.290",
+    nac: true,
+    sis: [],
+    tipo: ["Pectinicultura"],
+    esp: [],
+    ind: ["tir", "vpl"],
+    rel: {
+      pt: "Vieiras em 0,2 ha, ciclo de nove meses, com sobrevivência de 69% ou 81%. A TIR foi de 41% a 104% e o custo, de R$ 24 a R$ 29 por dúzia. Mostra o peso da sobrevivência e do preço da dúzia no resultado.",
+      en: "Scallops on 0.2 ha, nine-month cycle, with survival of 69% or 81%. IRR was 41% to 104% and cost R$ 24 to R$ 29 per dozen. It shows the weight of survival and price per dozen on the result.",
+      de: "Jakobsmuscheln auf 0,2 ha, neunmonatiger Zyklus, Überleben 69 % oder 81 %. IRR 41 % bis 104 %, Kosten R$ 24 bis R$ 29 je Dutzend. Zeigt den Einfluss von Überleben und Dutzendpreis.",
+    },
+  },
+  {
+    id: "reis2020",
+    autor: "Reis, R. S. C. et al.",
+    ano: "2020",
+    titulo: "Análise econômica da ostreicultura em mesas flutuantes no litoral amazônico brasileiro",
+    per: "Research, Society and Development",
+    vol: "v. 9, n. 8, p. e654984766",
+    doi: "10.33448/rsd-v9i8.4766",
+    nac: true,
+    sis: [],
+    tipo: ["Ostreicultura"],
+    esp: [],
+    ind: ["custo"],
+    rel: {
+      pt: "Ostra nativa em mesas flutuantes no Pará, mortalidade de 30%. Engordar em um ano, e não em dois, reduz o COT de R$ 7,94 para R$ 4,86 por dúzia. Mostra o efeito da duração do ciclo no custo.",
+      en: "Native oyster on floating tables in Pará, 30% mortality. Growing for one year instead of two cuts TOC from R$ 7.94 to R$ 4.86 per dozen. It shows the effect of cycle length on cost.",
+      de: "Heimische Auster auf schwimmenden Tischen in Pará, 30 % Mortalität. Ein Jahr statt zwei Jahre Mast senkt die GBK von R$ 7,94 auf R$ 4,86 je Dutzend. Zeigt den Einfluss der Zyklusdauer auf die Kosten.",
+    },
+  },
+  {
+    id: "nogueira2020",
+    autor: "Nogueira, M. C. F.; Henriques, M. B.",
+    ano: "2020",
+    titulo:
+      "Large-scale versus family-sized system production: economic feasibility of cultivating Kappaphycus alvarezii along the southeastern coast of Brazil",
+    per: "Journal of Applied Phycology",
+    vol: "v. 32, n. 3, p. 1893-1905",
+    doi: "10.1007/s10811-020-02107-2",
+    nac: false,
+    sis: [],
+    tipo: ["Algicultura"],
+    esp: [],
+    ind: ["tir", "pb"],
+    rel: {
+      pt: "Alga Kappaphycus no Sudeste, vendida a US$ 120/t. Com 4 balsas a produção familiar não se paga; a partir de 11, a TIR vai de 38% a 88% e o retorno, de 14 a 31 meses. Define a escala mínima viável.",
+      en: "Kappaphycus seaweed in Southeast Brazil, sold at US$ 120/t. With 4 rafts family production does not pay off; from 11 rafts, IRR ranges from 38% to 88% and payback from 14 to 31 months. It sets the minimum viable scale.",
+      de: "Kappaphycus-Alge in Südostbrasilien, verkauft zu US$ 120/t. Mit 4 Flößen rechnet sich die Familienproduktion nicht; ab 11 liegt der IRR bei 38 % bis 88 %, die Amortisation bei 14 bis 31 Monaten. Bestimmt die Mindestgröße.",
+    },
+  },
+  {
+    id: "gelli2020",
+    autor: "Gelli, V. C. et al.",
+    ano: "2020",
+    titulo:
+      "Production of the Kappaphycus alvarezii extract as a leaf biofertilizer: technical and economic analysis for the north coast of São Paulo-Brazil",
+    per: "Boletim do Instituto de Pesca",
+    vol: "v. 46, n. 2, e568",
+    doi: "10.20950/1678-2305.2020.46.2.568",
+    nac: true,
+    sis: [],
+    tipo: ["Algicultura"],
+    esp: [],
+    ind: ["tir", "vpl"],
+    rel: {
+      pt: "Vender a alga fresca foi inviável; transformá-la em extrato para adubo foliar, a US$ 2,77, deu TIR de 39% e VPL de US$ 35 mil em dez anos. Mostra quando o beneficiamento muda o resultado do projeto.",
+      en: "Selling fresh seaweed was not viable; turning it into a leaf-fertiliser extract at US$ 2.77 gave an IRR of 39% and an NPV of US$ 35 thousand over ten years. It shows when processing changes the project's result.",
+      de: "Der Verkauf frischer Algen war unwirtschaftlich; als Blattdünger-Extrakt zu US$ 2,77 ergaben sich IRR 39 % und NPV US$ 35.000 in zehn Jahren. Zeigt, wann die Verarbeitung das Projektergebnis verändert.",
+    },
+  },
+  {
+    id: "valderrama2015",
+    autor: "Valderrama, D. et al.",
+    ano: "2015",
+    titulo:
+      "The Economics of Kappaphycus Seaweed Cultivation in Developing Countries: A Comparative Analysis of Farming Systems",
+    per: "Aquaculture Economics & Management",
+    vol: "v. 19, n. 2, p. 251-277",
+    doi: "10.1080/13657305.2015.1024348",
+    nac: false,
+    sis: [],
+    tipo: ["Algicultura"],
+    esp: [],
+    ind: ["custo", "lo"],
+    rel: {
+      pt: "Orçamentos de oito sistemas de cultivo de alga em seis países. A técnica é a mesma, mas o resultado muda muito com o preço ao produtor e a escala. Base internacional para comparar custo e margem de projetos de alga.",
+      en: "Budgets for eight seaweed farming systems in six countries. The technique is the same, but results vary widely with farm price and scale. An international basis to compare cost and margin of seaweed projects.",
+      de: "Budgets für acht Algenanbausysteme in sechs Ländern. Die Technik ist gleich, das Ergebnis schwankt aber stark mit Erzeugerpreis und Größe. Internationale Basis für Kosten- und Margenvergleiche.",
+    },
+  },
+  {
+    id: "sa2026",
+    autor: "Sá, H. C. M. et al.",
+    ano: "2026",
+    titulo:
+      "A Stochastic Framework for Economic Risk Assessment in Ornamental Aquaculture: Evidence from Betta splendens Production",
+    per: "Fishes",
+    vol: "v. 11, n. 9, p. 496",
+    doi: "10.3390/fishes11090496",
+    nac: false,
+    sis: ["aquario"],
+    tipo: ["Produção ornamental"],
+    esp: [],
+    ind: ["rbc", "risco"],
+    rel: {
+      pt: "Betta em três estufas, 162 mil peixes por ano, com base em 20 criações familiares. Custo de US$ 0,14 e venda a US$ 0,18 por peixe, e 98,5% de chance de lucro no Monte Carlo. Referência de risco para ornamentais.",
+      en: "Betta in three greenhouses, 162 thousand fish per year, based on 20 family farms. Cost of US$ 0.14 and price of US$ 0.18 per fish, with a 98.5% chance of profit in Monte Carlo. A risk reference for ornamental fish.",
+      de: "Betta in drei Gewächshäusern, 162.000 Fische pro Jahr, auf Basis von 20 Familienbetrieben. Kosten US$ 0,14, Verkauf US$ 0,18 je Fisch, 98,5 % Gewinnwahrscheinlichkeit im Monte Carlo. Risikoreferenz für Zierfische.",
+    },
+  },
+  {
+    id: "machado2022",
+    autor: "Machado, B. K. V. et al.",
+    ano: "2022",
+    titulo:
+      "Viabilidade econômica da produção de carpa Nishikigoi (Cyprinus carpio L.) para o mercado Pet brasileiro de peixes ornamentais",
+    per: "Research, Society and Development",
+    vol: "v. 11, n. 12, p. e08111233797",
+    doi: "10.33448/rsd-v11i12.33797",
+    nac: true,
+    sis: ["viveiro"],
+    tipo: ["Produção ornamental"],
+    esp: [],
+    ind: ["tir", "vpl", "pb", "rbc"],
+    rel: {
+      pt: "Carpa colorida em 3 ha na Grande São Paulo, com COE, COT e fluxo de dez anos. TIR de 10,4%, retorno em 7,2 anos e investimento de R$ 2,3 milhões. Mostra que ornamental em viveiro pode ter retorno lento.",
+      en: "Koi carp on 3 ha in Greater São Paulo, with EOC, TOC and a ten-year cash flow. IRR of 10.4%, payback of 7.2 years and an investment of R$ 2.3 million. Ornamental fish in ponds can have a slow return.",
+      de: "Koi auf 3 ha im Großraum São Paulo, mit EBK, GBK und zehnjährigem Zahlungsstrom. IRR 10,4 %, Amortisation 7,2 Jahre, Investition R$ 2,3 Mio. Zierfische in Teichen können sich langsam amortisieren.",
+    },
+  },
+  {
+    id: "ruizcampo2018",
+    autor: "Ruiz Campo, S.; Zuniga-Jara, S.",
+    ano: "2018",
+    titulo: "Reviewing capital cost estimations in aquaculture",
+    per: "Aquaculture Economics & Management",
+    vol: "v. 22, n. 1, p. 72-93",
+    doi: "10.1080/13657305.2017.1300839",
+    nac: false,
+    sis: [],
+    tipo: [],
+    esp: [],
+    ind: ["tma"],
+    geral: true,
+    rel: {
+      pt: "Revisão de 25 anos das taxas de desconto usadas em estudos de aquicultura: média de 10,6%, maior em algas e em países em desenvolvimento. Serve para justificar a TMA adotada na sua avaliação, qualquer que seja o sistema.",
+      en: "A 25-year review of discount rates used in aquaculture studies: 10.6% on average, higher for seaweed and in developing countries. It helps justify the MAR adopted in your assessment, whatever the system.",
+      de: "Übersicht über 25 Jahre Diskontsätze in Aquakulturstudien: im Mittel 10,6 %, höher bei Algen und in Entwicklungsländern. Hilft, die gewählte MAR zu begründen, unabhängig vom System.",
+    },
+  },
+];
+
+const relArtigo = (a) => {
+  const L = CURLANG || "pt-BR";
+  if (L.slice(0, 2) === "pt") return a.rel.pt;
+  return L === "de" ? a.rel.de : L === "en-US" ? toUS(a.rel.en) : a.rel.en;
+};
+// Proximidade com a avaliação atual: tipo de produção, espécie (só há catálogo para água doce) e sistema.
+const proximidade = (a, S) => {
+  const doce = S.tipo === "Piscicultura de água doce";
+  const tipo = a.tipo.includes(S.tipo);
+  const esp = doce && a.esp.includes(S.zoo.especie || "tilapia");
+  const sis = a.sis.includes(S.id);
+  const motivos = [];
+  if (sis) motivos.push(tr("mesmo sistema", "same system"));
+  if (esp) motivos.push(tr("mesma espécie", "same species"));
+  if (tipo && !esp) motivos.push(tr("mesmo tipo de produção", "same production type"));
+  if (a.geral) motivos.push(tr("vale para qualquer sistema", "applies to any system"));
+  return {
+    pontos: (tipo ? 4 : 0) + (esp ? 3 : 0) + (sis ? 2 : 0) + (a.geral ? 1 : 0),
+    perto: !!a.geral || (doce ? sis || esp : tipo),
+    motivos,
+  };
+};
+
 function App() {
   const [lang, setLang] = useState("pt-BR");
   CURLANG = lang;
@@ -2372,6 +3401,7 @@ function App() {
     ["Custos", tr("Custos", "Costs")],
     ["Receita", tr("Receita", "Revenue")],
     ["Resultados", tr("Resultados", "Results")],
+    ["Artigos", tr("Artigos", "Papers")],
     ["Comparar", tr("Comparar", "Compare")],
   ];
   const [cur, setCur] = useState("USD");
@@ -2383,6 +3413,7 @@ function App() {
       ano: "2020",
       titulo: "Economic feasibility of tilapia culture in southern Brazil: a small-scale farm model",
       fonte: "Aquaculture 515, 734551",
+      doi: "10.1016/j.aquaculture.2019.734551",
     },
   ]);
   const [dolarData, setDolarData] = useState("2018-04-02");
@@ -2697,6 +3728,7 @@ function App() {
             sensResults={sensResults}
           />
         )}
+        {tab === "Artigos" && <TabArtigos S={S} M={M} cur={cur} cx={cx} refs={refs} setRefs={setRefs} />}
         {tab === "Comparar" && <TabComparar cur={cur} cx={cx} />}
       </div>
       <div
@@ -5450,10 +6482,9 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
   const totCusto = M.custoPie.reduce((a, e) => a + e.value, 0) || 1;
   const esc = ESCALON.find((e) => e.id === S.zoo.escalonamento) || ESCALON[0];
   const abnt = (r) =>
-    `${(r.autor || "").toUpperCase()}. ${r.titulo || ""}. ${r.fonte || ""}${r.ano ? ", " + r.ano : ""}.`.replace(
-      /\.\.+/g,
-      ".",
-    );
+    `${(r.autor || "").toUpperCase()}. ${r.titulo || ""}. ${r.fonte || ""}${r.ano ? ", " + r.ano : ""}.`
+      .replace(/\.\.+/g, ".")
+      .replace(/\?\./g, "?") + (r.doi ? " DOI: " + r.doi + "." : "");
   const inds = indicatorList(M, cur, cx);
   const sel = selInd || {};
   const selCount = inds.filter((x) => sel[x.id]).length;
@@ -6134,6 +7165,157 @@ function Logo({ size = 32 }) {
       height={size}
       style={{ borderRadius: 8, display: "block", objectFit: "cover", boxShadow: "0 1px 3px rgba(0,0,0,.25)" }}
     />
+  );
+}
+
+function TabArtigos({ S, M, cur, cx, refs, setRefs }) {
+  const [escopo, setEscopo] = useState("perto");
+  const [origem, setOrigem] = useState("todas");
+  const [busca, setBusca] = useState("");
+  const lista = ARTIGOS.map((a) => ({ a, p: proximidade(a, S) })).sort(
+    (x, y) => y.p.pontos - x.p.pontos || +y.a.ano - +x.a.ano,
+  );
+  const nPerto = lista.filter((x) => x.p.perto).length;
+  const limpo = (x) =>
+    String(x)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  const termo = limpo(busca.trim());
+  const vis = lista.filter(
+    ({ a, p }) =>
+      (escopo === "todos" || p.perto) &&
+      (origem === "todas" || (origem === "nac") === a.nac) &&
+      (!termo || limpo([a.titulo, a.autor, a.ano, a.per, a.doi, relArtigo(a)].join(" ")).includes(termo)),
+  );
+  // Valor da avaliação atual para cada indicador citado nos artigos
+  const seus = {
+    tir: [tr("TIR", "IRR"), pct(M.tir)],
+    tirm: [tr("TIRm", "MIRR"), pct(M.tirm)],
+    vpl: [tr("VPL", "NPV"), money(M.vpl, cur, cx)],
+    pb: ["Payback", M.pb == null ? "—" : nBR(M.pb, 2) + " " + tr("anos", "yrs")],
+    rbc: [tr("RBC", "BCR"), nBR(M.rbc, 2)],
+    custo: [trF("COT/kg"), money(M.ind.cotUn, cur, cx, 2)],
+    mb: [tr("Margem bruta s/ COT", "Gross margin on TOC"), nBR(M.ind.mbCot, 1) + "%"],
+    il: [tr("IL", "PI"), nBR(M.ind.ilNova, 1) + "%"],
+    lo: [trF("LO/kg"), money(M.ind.loUnid, cur, cx, 2)],
+    fca: [tr("FCA", "FCR"), nBR(S.zoo.fca, 2)],
+    racao: [tr("Ração no COT", "Feed in TOC"), nBR(M.cot ? (M.cRacao / M.cot) * 100 : 0, 0) + "%"],
+    tma: [tr("TMA", "MAR"), pct(M.tma)],
+    risco: [tr("Risco", "Risk"), tr("ver Monte Carlo em Resultados", "see Monte Carlo in Results")],
+  };
+  const naLista = (a) => refs.some((r) => r.doi === a.doi);
+  const alternar = (a) =>
+    setRefs(
+      naLista(a)
+        ? refs.filter((r) => r.doi !== a.doi)
+        : [
+            ...refs,
+            { autor: a.autor, ano: a.ano, titulo: a.titulo, fonte: a.per + (a.vol ? ", " + a.vol : ""), doi: a.doi },
+          ],
+    );
+  const chip = { fontSize: 10.5, padding: "2px 7px", borderRadius: 5, whiteSpace: "nowrap" };
+  return (
+    <Card
+      title={tr("Artigos para comparar com a sua avaliação", "Papers to compare with your assessment")}
+      icon="◆"
+      note={vis.length + " " + tr("de", "of") + " " + ARTIGOS.length}
+    >
+      <p style={{ fontSize: 12.5, color: t.muted, margin: "0 0 12px", lineHeight: 1.55 }}>
+        {tr(
+          "Sugestões ordenadas pela proximidade com a avaliação atual (tipo de produção, espécie e sistema). Compare de preferência taxas e índices, como TIR, payback, FCA e margens: valores em dinheiro são de outros anos, cotações e escalas. Confira também se o artigo mede a margem sobre o custo ou sobre a receita.",
+          "Suggestions sorted by closeness to the current assessment (production type, species and system). Prefer comparing rates and ratios, such as IRR, payback, FCR and margins: money values come from other years, exchange rates and scales. Also check whether the paper measures margin on cost or on revenue.",
+        )}
+      </p>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 6 }}>
+        <select value={escopo} onChange={(e) => setEscopo(e.target.value)}>
+          <option value="perto">
+            {tr("Mais próximos desta avaliação", "Closest to this assessment")} ({nPerto})
+          </option>
+          <option value="todos">
+            {tr("Todos os artigos", "All papers")} ({ARTIGOS.length})
+          </option>
+        </select>
+        <select value={origem} onChange={(e) => setOrigem(e.target.value)}>
+          <option value="todas">
+            {tr("Periódicos nacionais e internacionais", "Brazilian and international journals")}
+          </option>
+          <option value="nac">{tr("Só periódicos nacionais", "Brazilian journals only")}</option>
+          <option value="int">{tr("Só periódicos internacionais", "International journals only")}</option>
+        </select>
+        <input
+          className="num"
+          style={{ textAlign: "left", fontFamily: t.fontB, width: 260 }}
+          placeholder={tr("Buscar por espécie, autor, periódico…", "Search species, author, journal…")}
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+        />
+      </div>
+      {vis.length === 0 && (
+        <div style={{ fontSize: 12.5, color: t.faint, padding: "14px 0" }}>
+          {tr("Nenhum artigo com esses filtros.", "No papers match these filters.")}
+        </div>
+      )}
+      {vis.map(({ a, p }) => (
+        <div key={a.id} style={{ borderTop: `1px solid ${t.lineSoft}`, padding: "12px 0" }}>
+          <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 600, fontSize: 13.5, lineHeight: 1.4 }}>{a.titulo}</div>
+              <div style={{ fontSize: 12, color: t.muted, margin: "3px 0 6px", lineHeight: 1.5 }}>
+                {a.autor} · <b style={{ color: t.ink }}>{a.ano}</b> · <i>{a.per}</i>
+                {a.vol ? ", " + a.vol : ""}
+                {" · "}
+                <a
+                  href={"https://doi.org/" + a.doi}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ color: t.brand, overflowWrap: "anywhere" }}
+                >
+                  DOI {a.doi}
+                </a>
+              </div>
+            </div>
+            <button
+              className="btn"
+              onClick={() => alternar(a)}
+              style={{
+                flexShrink: 0,
+                background: naLista(a) ? t.brand : t.surface,
+                color: naLista(a) ? "#fff" : t.brand,
+                border: `1px solid ${naLista(a) ? t.brand : t.line}`,
+                fontSize: 11,
+              }}
+            >
+              {naLista(a) ? tr("✓ No relatório", "✓ In report") : tr("+ Citar no relatório", "+ Cite in report")}
+            </button>
+          </div>
+          <div style={{ fontSize: 12.5, lineHeight: 1.55 }}>{relArtigo(a)}</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 7 }}>
+            <span style={{ ...chip, background: t.surfaceAlt, color: t.muted, border: `1px solid ${t.line}` }}>
+              {a.nac
+                ? tr("periódico nacional", "Brazilian journal")
+                : tr("periódico internacional", "international journal")}
+            </span>
+            {p.motivos.map((m) => (
+              <span key={m} style={{ ...chip, background: "rgba(20,184,166,.14)", color: t.brand }}>
+                {m}
+              </span>
+            ))}
+            {a.ind.length > 0 && (
+              <span style={{ fontSize: 11.5, color: t.muted, marginLeft: 4 }}>
+                {tr("Seu resultado: ", "Your result: ")}
+                {a.ind.map((k, i) => (
+                  <span key={k}>
+                    {i > 0 ? " · " : ""}
+                    {seus[k][0]} <b style={{ color: t.ink, fontFamily: t.fontM, fontWeight: 600 }}>{seus[k][1]}</b>
+                  </span>
+                ))}
+              </span>
+            )}
+          </div>
+        </div>
+      ))}
+    </Card>
   );
 }
 
