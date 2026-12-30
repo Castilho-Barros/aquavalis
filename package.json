@@ -1,0 +1,21 @@
+{
+  "name": "aquavalis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma web de apoio à avaliação econômico-financeira de projetos aquícolas",
+  "author": "Leonardo Castilho de Barros",
+  "type": "module",
+  "scripts": {
+    "test": "node --test testes/motor.test.js",
+    "build": "node gerar-html.js",
+    "desempenho": "node testes/desempenho-calculo.js"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "recharts": "2.12.7"
+  },
+  "devDependencies": {
+    "esbuild": "0.21.5"
+  }
+}
