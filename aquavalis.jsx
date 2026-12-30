@@ -300,8 +300,14 @@ const DE = {
   Total: "Gesamt",
   "deprec. equip.": "Abschr. Ausrüstung",
   "deprec. civil": "Abschr. Bauwerke",
-  "‘un.’ multiplica o valor pelo número de unidades de produção. Gradiente na coluna %: verde = menor participação, vermelho = maior.":
-    "‚Einh.‘ multipliziert den Wert mit der Zahl der Produktionseinheiten. Farbverlauf in der Spalte %: grün = geringster Anteil, rot = größter.",
+  "Valor total = quantidade × valor unitário. Marcar ‘× unid.’ multiplica também pelo número de unidades de produção (a quantidade passa a valer por unidade). Gradiente na coluna %: verde = menor participação, vermelho = maior.":
+    "Gesamtwert = Menge × Einzelwert. ‚× Einh.‘ multipliziert zusätzlich mit der Zahl der Produktionseinheiten (die Menge gilt dann je Einheit). %-Verlauf: grün = kleinster Anteil, rot = größter.",
+  "quantidade necessária do item": "benötigte Menge des Postens",
+  "valor de uma unidade do item": "Wert einer Einheit des Postens",
+  "Qtd.": "Menge",
+  "× unid.": "× Einh.",
+  "Valor unitário": "Einzelwert",
+  "Valor total": "Gesamtwert",
   "Financiamento (crédito rural)": "Finanzierung (Agrarkredit)",
   "sem financiamento": "ohne Finanzierung",
   "Incluir financiamento do investimento": "Investitionsfinanzierung einbeziehen",
@@ -1214,6 +1220,11 @@ const CATEGORIAS = [
 
 const CLS_CIVIL = ["civil", "armaz"];
 const CLS_EQUIP = ["equip", "eletr", "hidr"];
+// Valor total do item = quantidade × valor unitário (× nº de unidades de produção, se "× unid." estiver marcado).
+// Itens sem o campo "qtd" valem quantidade 1.
+const invQtd = (i) => (i.qtd == null || i.qtd === "" || isNaN(i.qtd) ? 1 : +i.qtd);
+const invTotal = (i, nUn) => invQtd(i) * (i.v || 0) * (i.porUnidade ? nUn || 1 : 1);
+const invQtdFmt = (q) => nBR(q, Number.isInteger(q) ? 0 : 2);
 const ESCALON = [
   { id: "unico", label: () => tr("Único povoamento", "Single stocking"), dias: null },
   { id: "semanal", label: () => tr("Povoamento semanal", "Weekly stocking"), dias: 7 },
@@ -1508,7 +1519,7 @@ function compute(S) {
   const racaoKg = Math.max(0, biomassaFinal - biomassaIni) * z.fca * ciclosAno;
   const produtividade = producao / (baseTotal || 1);
   const proLab = S.proLabore && S.proLabore.incluir ? S.proLabore.valor || 0 : 0;
-  const iv = (i) => (i.porUnidade ? (i.v || 0) * (z.nUnidades || 1) : i.v || 0);
+  const iv = (i) => invTotal(i, z.nUnidades);
   const investTotal = S.invest.reduce((a, i) => a + iv(i), 0) + proLab;
   const depEquip = S.invest.reduce((a, i) => a + (CLS_EQUIP.includes(i.classe) && i.vida > 0 ? iv(i) / i.vida : 0), 0);
   const depCivil = S.invest.reduce((a, i) => a + (CLS_CIVIL.includes(i.classe) && i.vida > 0 ? iv(i) / i.vida : 0), 0);
@@ -2426,8 +2437,8 @@ function App() {
                 className="btn"
                 onClick={() => setCur(c)}
                 style={{
-                  background: cur === c ? t.accent : "transparent",
-                  color: cur === c ? "#06302B" : "#BFE3DE",
+                  background: cur === c ? "transparent" : t.accent,
+                  color: cur === c ? "#BFE3DE" : "#06302B",
                   padding: "5px 11px",
                 }}
               >
@@ -3082,7 +3093,7 @@ function TabZoo({ S, M, upd, notacao, cur, cx }) {
 function TabInvest({ S, M, cur, cx, upd, notacao }) {
   const total = M.investTotal || 1;
   const nUn = S.zoo.nUnidades || 1;
-  const ivEff = (it) => (it.porUnidade ? (it.v || 0) * nUn : it.v || 0);
+  const ivEff = (it) => invTotal(it, nUn);
   const proInc = !!(S.proLabore && S.proLabore.incluir);
   const proShare = proInc ? ((S.proLabore.valor || 0) / total) * 100 : 0;
   const maxShare = Math.max(1e-4, proShare, ...S.invest.map((it) => (ivEff(it) / total) * 100));
@@ -3090,125 +3101,139 @@ function TabInvest({ S, M, cur, cx, upd, notacao }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <Card title={tr("Investimento inicial", "Initial investment")} icon="◆" note={money(M.investTotal, cur, cx)}>
-        <table>
-          <thead>
-            <tr>
-              <th>{tr("Item", "Item")}</th>
-              <th style={{ textAlign: "center" }}>{tr("un.", "unit")}</th>
-              <th>{tr("Valor", "Value")}</th>
-              <th>{tr("Vida", "Life")}</th>
-              <th>{unit(tr("Deprec.", "Deprec."), tr("ano", "yr"), notacao)}</th>
-              <th>%</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {CATEGORIAS.map(([cid, clabel]) => {
-              const grp = withIdx.filter(({ it }) => (it.classe || "buro") === cid);
-              if (!grp.length) return null;
-              return (
-                <React.Fragment key={cid}>
-                  <tr>
-                    <td
-                      colSpan={7}
-                      style={{
-                        background: t.surfaceAlt,
-                        fontFamily: t.fontD,
-                        fontWeight: 600,
-                        fontSize: 11,
-                        color: t.brand,
-                        padding: "6px 9px",
-                        textTransform: "uppercase",
-                        letterSpacing: ".04em",
-                      }}
-                    >
-                      {clabel()}
-                    </td>
-                  </tr>
-                  {grp.map(({ it, i }) => (
-                    <tr key={i}>
-                      <td>
-                        <input
-                          className="num"
-                          style={{ textAlign: "left", fontFamily: t.fontB, width: "100%" }}
-                          value={trL(it.nome)}
-                          onChange={(e) => upd((c) => (c.invest[i].nome = e.target.value))}
-                        />
-                      </td>
-                      <td style={{ textAlign: "center" }}>
-                        <input
-                          type="checkbox"
-                          checked={!!it.porUnidade}
-                          onChange={(e) => upd((c) => (c.invest[i].porUnidade = e.target.checked))}
-                          title={tr("multiplicar pelo nº de unidades", "multiply by number of units")}
-                        />
-                        {it.porUnidade ? (
-                          <div style={{ fontSize: 9, color: t.faint, fontFamily: t.fontM }}>×{nBR(nUn)}</div>
-                        ) : null}
-                      </td>
-                      <td>
-                        <input
-                          className="num"
-                          style={{ width: 82, padding: "3px 6px" }}
-                          type="number"
-                          value={it.v}
-                          onChange={(e) => upd((c) => (c.invest[i].v = +e.target.value))}
-                        />
-                        {it.porUnidade ? (
-                          <div style={{ fontSize: 9, color: t.faint, fontFamily: t.fontM, textAlign: "right" }}>
-                            {"= "}
-                            {money(ivEff(it), cur, cx)}
-                          </div>
-                        ) : null}
-                      </td>
-                      <td>
-                        <input
-                          className="num"
-                          style={{ width: 46, padding: "3px 6px" }}
-                          type="number"
-                          value={it.vida}
-                          onChange={(e) => upd((c) => (c.invest[i].vida = +e.target.value))}
-                        />
-                      </td>
-                      <td>{it.vida > 0 ? money(ivEff(it) / it.vida, cur, cx) : "—"}</td>
-                      <td>
-                        <Pct share={(ivEff(it) / total) * 100} maxShare={maxShare} />
-                      </td>
-                      <td>
-                        <button onClick={() => upd((c) => c.invest.splice(i, 1))} style={rmBtn}>
-                          ×
-                        </button>
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead>
+              <tr>
+                <th style={{ width: "34%", minWidth: 200 }}>{tr("Item", "Item")}</th>
+                <th>{tr("Qtd.", "Qty")}</th>
+                <th style={{ textAlign: "center" }}>{tr("× unid.", "× units")}</th>
+                <th>{tr("Valor unitário", "Unit value")}</th>
+                <th>{tr("Valor total", "Total value")}</th>
+                <th>{tr("Vida", "Life")}</th>
+                <th>{unit(tr("Deprec.", "Deprec."), tr("ano", "yr"), notacao)}</th>
+                <th>%</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {CATEGORIAS.map(([cid, clabel]) => {
+                const grp = withIdx.filter(({ it }) => (it.classe || "buro") === cid);
+                if (!grp.length) return null;
+                return (
+                  <React.Fragment key={cid}>
+                    <tr>
+                      <td
+                        colSpan={9}
+                        style={{
+                          background: t.surfaceAlt,
+                          fontFamily: t.fontD,
+                          fontWeight: 600,
+                          fontSize: 11,
+                          color: t.brand,
+                          padding: "6px 9px",
+                          textTransform: "uppercase",
+                          letterSpacing: ".04em",
+                        }}
+                      >
+                        {clabel()}
                       </td>
                     </tr>
-                  ))}
-                </React.Fragment>
-              );
-            })}
-            {proInc && (
-              <tr>
-                <td style={{ fontFamily: t.fontB, fontSize: 12 }}>
-                  {tr("Pró-labore do analista", "Analyst owner's draw")}
-                </td>
-                <td />
-                <td>
-                  <input
-                    className="num"
-                    style={{ width: 82, padding: "3px 6px" }}
-                    type="number"
-                    value={S.proLabore.valor}
-                    onChange={(e) => upd((c) => (c.proLabore.valor = +e.target.value))}
-                  />
-                </td>
-                <td>—</td>
-                <td>—</td>
-                <td>
-                  <Pct share={proShare} maxShare={maxShare} />
-                </td>
-                <td />
-              </tr>
-            )}
-          </tbody>
-        </table>
+                    {grp.map(({ it, i }) => (
+                      <tr key={i}>
+                        <td>
+                          <input
+                            className="num"
+                            style={{ textAlign: "left", fontFamily: t.fontB, width: "100%" }}
+                            value={trL(it.nome)}
+                            onChange={(e) => upd((c) => (c.invest[i].nome = e.target.value))}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            className="num"
+                            style={{ width: 62, padding: "3px 6px" }}
+                            type="number"
+                            min={0}
+                            step="any"
+                            value={invQtd(it)}
+                            onChange={(e) => upd((c) => (c.invest[i].qtd = +e.target.value))}
+                            title={tr("quantidade necessária do item", "quantity of the item required")}
+                          />
+                        </td>
+                        <td style={{ textAlign: "center" }}>
+                          <input
+                            type="checkbox"
+                            checked={!!it.porUnidade}
+                            onChange={(e) => upd((c) => (c.invest[i].porUnidade = e.target.checked))}
+                            title={tr("multiplicar pelo nº de unidades", "multiply by number of units")}
+                          />
+                          {it.porUnidade ? (
+                            <div style={{ fontSize: 9, color: t.faint, fontFamily: t.fontM }}>×{nBR(nUn)}</div>
+                          ) : null}
+                        </td>
+                        <td>
+                          <input
+                            className="num"
+                            style={{ width: 96, padding: "3px 6px" }}
+                            type="number"
+                            value={it.v}
+                            onChange={(e) => upd((c) => (c.invest[i].v = +e.target.value))}
+                            title={tr("valor de uma unidade do item", "value of one unit of the item")}
+                          />
+                        </td>
+                        <td style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{money(ivEff(it), cur, cx, 2)}</td>
+                        <td>
+                          <input
+                            className="num"
+                            style={{ width: 46, padding: "3px 6px" }}
+                            type="number"
+                            value={it.vida}
+                            onChange={(e) => upd((c) => (c.invest[i].vida = +e.target.value))}
+                          />
+                        </td>
+                        <td>{it.vida > 0 ? money(ivEff(it) / it.vida, cur, cx) : "—"}</td>
+                        <td>
+                          <Pct share={(ivEff(it) / total) * 100} maxShare={maxShare} />
+                        </td>
+                        <td>
+                          <button onClick={() => upd((c) => c.invest.splice(i, 1))} style={rmBtn}>
+                            ×
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </React.Fragment>
+                );
+              })}
+              {proInc && (
+                <tr>
+                  <td style={{ fontFamily: t.fontB, fontSize: 12 }}>
+                    {tr("Pró-labore do analista", "Analyst owner's draw")}
+                  </td>
+                  <td>1</td>
+                  <td />
+                  <td>
+                    <input
+                      className="num"
+                      style={{ width: 82, padding: "3px 6px" }}
+                      type="number"
+                      value={S.proLabore.valor}
+                      onChange={(e) => upd((c) => (c.proLabore.valor = +e.target.value))}
+                    />
+                  </td>
+                  <td style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{money(S.proLabore.valor || 0, cur, cx, 2)}</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>
+                    <Pct share={proShare} maxShare={maxShare} />
+                  </td>
+                  <td />
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
           <span style={{ fontSize: 12, color: t.muted }}>{tr("Adicionar em:", "Add to:")}</span>
           {CATEGORIAS.map(([cid, clabel]) => (
@@ -3219,6 +3244,7 @@ function TabInvest({ S, M, cur, cx, upd, notacao }) {
                 upd((c) =>
                   c.invest.push({
                     nome: tr("Novo item", "New item"),
+                    qtd: 1,
                     v: 0,
                     vida: cid === "equip" ? 10 : cid === "civil" ? 20 : 0,
                     classe: cid,
@@ -3255,8 +3281,8 @@ function TabInvest({ S, M, cur, cx, upd, notacao }) {
         </div>
         <div style={{ fontSize: 11, color: t.faint, marginTop: 8 }}>
           {tr(
-            "‘un.’ multiplica o valor pelo número de unidades de produção. Gradiente na coluna %: verde = menor participação, vermelho = maior.",
-            "‘unit’ multiplies the value by the number of production units. % gradient: green = smallest share, red = largest.",
+            "Valor total = quantidade × valor unitário. Marcar ‘× unid.’ multiplica também pelo número de unidades de produção (a quantidade passa a valer por unidade). Gradiente na coluna %: verde = menor participação, vermelho = maior.",
+            "Total value = quantity × unit value. Ticking ‘× units’ also multiplies by the number of production units (the quantity then applies per unit). % gradient: green = smallest share, red = largest.",
           )}
         </div>
       </Card>
@@ -5376,20 +5402,23 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
           <thead>
             <tr>
               <th>{tr("Item", "Item")}</th>
-              <th>{tr("Valor", "Value")}</th>
+              <th>{tr("Qtd.", "Qty")}</th>
+              <th>{tr("Valor unitário", "Unit value")}</th>
+              <th>{tr("Valor total", "Total value")}</th>
               <th>%</th>
             </tr>
           </thead>
           <tbody>
             {S.invest.map((it, k) => {
-              const ev = it.porUnidade ? (it.v || 0) * (S.zoo.nUnidades || 1) : it.v || 0;
+              const nU = S.zoo.nUnidades || 1;
+              const ev = invTotal(it, nU);
+              const q = invQtd(it) * (it.porUnidade ? nU : 1);
               return (
                 <tr key={k}>
-                  <td>
-                    {trL(it.nome)}
-                    {it.porUnidade ? " (×" + nBR(S.zoo.nUnidades || 1) + ")" : ""}
-                  </td>
-                  <td>{money(ev, cur, cx)}</td>
+                  <td>{trL(it.nome)}</td>
+                  <td>{invQtdFmt(q)}</td>
+                  <td>{money(it.v || 0, cur, cx, 2)}</td>
+                  <td>{money(ev, cur, cx, 2)}</td>
                   <td>{nBR((ev / totInv) * 100, 1)}%</td>
                 </tr>
               );
@@ -5397,13 +5426,17 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
             {S.proLabore && S.proLabore.incluir && (
               <tr>
                 <td>{tr("Pró-labore do analista", "Analyst owner's draw")}</td>
-                <td>{money(S.proLabore.valor, cur, cx)}</td>
+                <td>1</td>
+                <td>{money(S.proLabore.valor, cur, cx, 2)}</td>
+                <td>{money(S.proLabore.valor, cur, cx, 2)}</td>
                 <td>{nBR((S.proLabore.valor / totInv) * 100, 1)}%</td>
               </tr>
             )}
             <tr style={{ fontWeight: 700 }}>
               <td>{tr("Total", "Total")}</td>
-              <td>{money(M.investTotal, cur, cx)}</td>
+              <td />
+              <td />
+              <td>{money(M.investTotal, cur, cx, 2)}</td>
               <td>100%</td>
             </tr>
           </tbody>
