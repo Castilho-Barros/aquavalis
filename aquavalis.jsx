@@ -93,6 +93,9 @@ const US_MAP = {
 const US_RE = new RegExp("\\b(" + Object.keys(US_MAP).join("|") + ")\\b", "g");
 const toUS = (s) => (typeof s === "string" && s ? s.replace(US_RE, (m) => US_MAP[m] || m) : s);
 const DE = {
+  "N/C": "n. b.",
+  "N/C: não calculado (TIR negativa ou fora da faixa de cálculo).":
+    "n. b.: nicht berechnet (IRR negativ oder außerhalb des Berechnungsbereichs).",
   "Ração calculada sobre": "Futter berechnet auf",
   "ganho de peso": "Gewichtszunahme",
   "biomassa final": "Endbiomasse",
@@ -1044,6 +1047,15 @@ const gravar = (o, k, v, cur) => {
   o.moedas = { ...(o.moedas || {}), [k]: cur };
 };
 const pct = (v, d = 1) => (v == null ? "—" : nBR(v * 100, d) + "%");
+// TIR negativa ou inexistente aparece como N/C (não calculado), como em Castilho-Barros et al. (2020).
+// O motor continua guardando o valor calculado.
+const tirExibivel = (v) => v != null && !isNaN(v) && v >= 0;
+const pctTIR = (v, d = 1) => (tirExibivel(v) ? pct(v, d) : tr("N/C", "N/C"));
+const notaNC = () =>
+  tr(
+    "N/C: não calculado (TIR negativa ou fora da faixa de cálculo).",
+    "N/C: not calculated (IRR negative or outside the calculation range).",
+  );
 async function fetchDolarBCB(iso) {
   const [Y, M, D] = iso.split("-");
   try {
@@ -2149,15 +2161,17 @@ const riskInd = (k) => RISK_INDS.find((x) => x.key === k) || RISK_INDS[0];
 const riskPlot = (ri, v, cur, cx) =>
   v == null || isNaN(v) ? null : ri.un === "money" ? (cur === "BRL" ? v * cx : v) : ri.un === "pct" ? v * 100 : v;
 const riskFmt = (ri, v, cur, cx) =>
-  v == null || isNaN(v)
-    ? "—"
-    : ri.un === "money"
-      ? money(v, cur, cx)
-      : ri.un === "pct"
-        ? pct(v)
-        : ri.un === "anos"
-          ? nBR(v, 2) + " " + tr("anos", "yrs")
-          : nBR(v, 2);
+  ri.key === "tir" && !tirExibivel(v)
+    ? pctTIR(v)
+    : v == null || isNaN(v)
+      ? "—"
+      : ri.un === "money"
+        ? money(v, cur, cx)
+        : ri.un === "pct"
+          ? pct(v)
+          : ri.un === "anos"
+            ? nBR(v, 2) + " " + tr("anos", "yrs")
+            : nBR(v, 2);
 const riskAxis = (ri, cur) =>
   ri.sh() +
   (ri.un === "money"
@@ -2389,8 +2403,8 @@ function indicatorList(M, cur, cx) {
       id: "tir",
       grupo: "fin",
       label: "TIR / IRR",
-      value: pct(M.tir),
-      sub: tr("Taxa Interna de Retorno", "Internal Rate of Return"),
+      value: pctTIR(M.tir),
+      sub: tirExibivel(M.tir) ? tr("Taxa Interna de Retorno", "Internal Rate of Return") : notaNC(),
       tone: M.tir != null && M.tir >= M.tma ? t.pos : t.neg,
     },
     { id: "tirm", grupo: "fin", label: "TIRm / MIRR", value: pct(M.tirm), sub: tr("TIR modificada", "Modified IRR") },
@@ -4815,10 +4829,7 @@ function TabInvest({ S, M, cur, cx, upd, notacao }) {
               label={tr("VPL do capital próprio", "Equity NPV")}
               value={M.vplEquity != null ? money(M.vplEquity, cur, cx) : "—"}
             />
-            <Row
-              label={tr("TIR do capital próprio", "Equity IRR")}
-              value={M.tirEquity != null ? pct(M.tirEquity) : "—"}
-            />
+            <Row label={tr("TIR do capital próprio", "Equity IRR")} value={pctTIR(M.tirEquity)} />
             <Row
               label={tr("DSCR (mín. · médio)", "DSCR (min · avg)")}
               value={M.dscrMin != null ? nBR(M.dscrMin, 2) + " · " + nBR(M.dscrMed, 2) : "—"}
@@ -5889,7 +5900,7 @@ function TabResultados({
     return {
       nivel: r.nivel,
       raw,
-      v: riskPlot(ris, raw, cur, cx),
+      v: ris.key === "tir" && !tirExibivel(raw) ? null : riskPlot(ris, raw, cur, cx),
       ok: raw == null || isNaN(raw) ? false : ris.dir === "gt" ? raw > thr : raw < thr,
     };
   });
@@ -5934,7 +5945,7 @@ function TabResultados({
             value={money(M.vpl, cur, cx)}
             accent={M.vpl >= 0 ? "#F2C879" : "#FFB199"}
           />
-          <HeadKpi label="TIR" value={pct(M.tir)} accent="#8FE8D2" />
+          <HeadKpi label="TIR" value={pctTIR(M.tir)} accent="#8FE8D2" />
           <HeadKpi
             label="Payback"
             value={M.pb == null ? "—" : nBR(M.pb, 2) + " " + tr("anos", "yrs")}
@@ -6173,7 +6184,7 @@ function TabResultados({
             <ResponsiveContainer>
               <BarChart
                 data={[
-                  { name: "TIR", v: M.tir },
+                  { name: "TIR", v: tirExibivel(M.tir) ? M.tir : null },
                   { name: "TIRm", v: M.tirm },
                 ]}
                 margin={{ top: 8, right: 8, left: 4, bottom: 0 }}
@@ -6215,6 +6226,7 @@ function TabResultados({
               "Verde: taxa acima da TMA (projeto atrativo). Vermelho: abaixo.",
               "Green: rate above MAR (attractive). Red: below.",
             )}
+            {!tirExibivel(M.tir) && " " + notaNC()}
           </div>
         </div>
       </div>
@@ -6483,7 +6495,7 @@ function TabResultados({
                       />
                       <Tooltip
                         formatter={(v) => [v, tr("cenários", "runs")]}
-                        labelFormatter={(v) => ri.sh() + " ≈ " + riskFmt(ri, v, cur, cx)}
+                        labelFormatter={(v) => ri.sh() + " ≈ " + (ri.un === "pct" ? pct(v) : riskFmt(ri, v, cur, cx))}
                         contentStyle={{ fontFamily: t.fontM, fontSize: 11, borderRadius: 8 }}
                       />
                       <ReferenceLine x={mc.thr} stroke={t.gold} strokeDasharray="3 3" />
@@ -7131,7 +7143,7 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
           {tr("O projeto apresenta VPL de ", "The project shows an NPV of ")}
           <b>{money(M.vpl, cur, cx)}</b>
           {tr(" e TIR de ", " and IRR of ")}
-          <b>{pct(M.tir)}</b>
+          <b>{pctTIR(M.tir)}</b>
           {tr(", para um horizonte de ", ", over a horizon of ")}
           {M.N}
           {tr(" anos e TMA de ", " years and a MAR of ")}
@@ -7201,6 +7213,7 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
                 " kg/cycle): production does not cover the cost adopted as the cash-flow basis.",
               )}
         </p>
+        {!tirExibivel(M.tir) && <p style={{ fontSize: 11.5 }}>{notaNC()}</p>}
         <div style={{ display: "flex", gap: 16 }}>
           <table style={{ flex: 1 }}>
             <thead>
@@ -7220,7 +7233,7 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
               </tr>
               <tr>
                 <td>TIR</td>
-                <td>{pct(M.tir)}</td>
+                <td>{pctTIR(M.tir)}</td>
               </tr>
               <tr>
                 <td>TIRm</td>
@@ -7483,7 +7496,7 @@ function TabArtigos({ S, M, cur, cx, refs, setRefs }) {
   );
   // Valor da avaliação atual para cada indicador citado nos artigos
   const seus = {
-    tir: [tr("TIR", "IRR"), pct(M.tir)],
+    tir: [tr("TIR", "IRR"), pctTIR(M.tir)],
     tirm: [tr("TIRm", "MIRR"), pct(M.tirm)],
     vpl: [tr("VPL", "NPV"), money(M.vpl, cur, cx)],
     pb: ["Payback", M.pb == null ? "—" : nBR(M.pb, 2) + " " + tr("anos", "yrs")],
@@ -7657,7 +7670,7 @@ function TabComparar({ cur, cx }) {
       f: (r) => nBR(r.i.ilNova, 1) + "%",
       key: true,
     },
-    { l: "TIR", f: (r) => pct(r.M.tir), key: true },
+    { l: "TIR", f: (r) => pctTIR(r.M.tir), key: true },
     { l: "TIRm", f: (r) => pct(r.M.tirm) },
     { l: tr("Payback", "Payback"), f: (r) => (r.M.pb == null ? "—" : nBR(r.M.pb, 2) + " " + tr("anos", "yr")) },
     { l: "RBC", f: (r) => nBR(r.M.rbc, 2) },
@@ -7665,7 +7678,7 @@ function TabComparar({ cur, cx }) {
   ];
   const chartData = res.map((r) => ({
     nome: trL(r.nome).replace(" (BFT)", ""),
-    TIR: +(r.M.tir * 100).toFixed(1),
+    TIR: tirExibivel(r.M.tir) ? +(r.M.tir * 100).toFixed(1) : null,
     "MB s/COT": +r.i.mbCot.toFixed(1),
     IL: +r.i.ilNova.toFixed(1),
   }));
