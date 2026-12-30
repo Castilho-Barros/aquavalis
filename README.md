@@ -39,6 +39,7 @@ O viveiro escavado reproduz os custos e os indicadores publicados por Castilho-B
 npm install      # instala as dependências
 npm test         # roda os testes do núcleo de cálculo
 npm run build    # gera o aquavalis.html
+npm run desempenho   # mede o tempo do núcleo de cálculo
 ```
 
 ## Tecnologias

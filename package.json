@@ -7,7 +7,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test testes/motor.test.js",
-    "build": "node gerar-html.js"
+    "build": "node gerar-html.js",
+    "desempenho": "node testes/desempenho-calculo.js"
   },
   "dependencies": {
     "react": "18.3.1",
