@@ -10,6 +10,9 @@
    de Castilho-Barros et al. (2020), 3 ha e 700 g. Lá o índice de lucratividade
    é medido sobre o CTP (6,77%); aqui, sobre o COT.
 
+   Este arquivo é só a interface. O cálculo está em motor.js e os catálogos
+   em modelos.js; os testes automáticos ficam na pasta testes.
+
    Fonte recuperada do build aquavalis.html (versão de 10/09/2026, quatro
    idiomas). A conversão de volta para JSX foi verificada: compila byte a
    byte para o mesmo programa do HTML. Os comentários internos do código
@@ -32,6 +35,29 @@ import {
   Pie,
   BarChart,
 } from "recharts";
+import { PARAMS, CTP_CFG, CUSTEIO_CFG, FIN_CFG, ESPECIES_FW, SYSTEM_LIST, SYSTEMS } from "./modelos.js";
+import {
+  moedaDe,
+  emUSD,
+  EMBALAGENS,
+  embalagem,
+  semPeso,
+  precoRacaoKg,
+  invQtd,
+  invTotal,
+  DIARIAS_POR,
+  diariasPor,
+  SALARIOS_ANO,
+  fixosPorCiclo,
+  ciclosPossiveis,
+  ciclosInformados,
+  ciclosPorAno,
+  verificarZoo,
+  clone,
+  compute,
+  simWith,
+  triSample,
+} from "./motor.js";
 
 const LOGO_SRC =
   "data:image/jpeg;base64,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";
@@ -961,81 +987,11 @@ const negExp = (u) =>
     .replace("³", "⁻³")
     .replace(/^([^²³]+)$/, "$1⁻¹");
 const unit = (num, den, notacao) => (notacao === "exp" ? `${num}·${negExp(den)}` : `${num}/${den}`);
-const npv = (r, c) => c.reduce((a, cf, k) => a + cf / Math.pow(1 + r, k), 0);
-
-function irr(c) {
-  let lo = -0.9,
-    hi = 5,
-    flo = npv(lo, c);
-  if (flo * npv(hi, c) > 0) return null;
-  for (let i = 0; i < 200; i++) {
-    const m = (lo + hi) / 2,
-      fm = npv(m, c);
-    if (Math.abs(fm) < 1e-6) return m;
-    if (flo * fm < 0) hi = m;
-    else {
-      lo = m;
-      flo = fm;
-    }
-  }
-  return (lo + hi) / 2;
-}
-
-function mirr(c, rr) {
-  const n = c.length - 1;
-  let pv = 0,
-    fv = 0;
-  c.forEach((cf, k) => (cf < 0 ? (pv += cf) : (fv += cf * Math.pow(1 + rr, n - k))));
-  return pv === 0 || fv === 0 ? null : Math.pow(fv / -pv, 1 / n) - 1;
-}
-
-function payback(c) {
-  let cum = 0;
-  for (let k = 0; k < c.length; k++) {
-    const p = cum;
-    cum += c[k];
-    if (cum >= 0 && k > 0) return k - 1 + -p / c[k];
-  }
-  return null;
-}
-
-const crf = (r, n) => (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-
-function debtSchedule(loan, taxa, carencia, prazo, sistema, N) {
-  const ds = [];
-  let saldo = loan;
-  const pmtPrice =
-    taxa > 0 && prazo > 0
-      ? (loan * (taxa * Math.pow(1 + taxa, prazo))) / (Math.pow(1 + taxa, prazo) - 1)
-      : loan / Math.max(1, prazo);
-  for (let y = 1; y <= N; y++) {
-    let juros = 0,
-      amort = 0;
-    if (loan > 0 && saldo > 1e-3) {
-      juros = saldo * taxa;
-      if (y > carencia) {
-        amort = sistema === "price" ? pmtPrice - juros : loan / prazo;
-        if (amort > saldo) amort = saldo;
-        if (amort < 0) amort = 0;
-      }
-    }
-    saldo = Math.max(0, saldo - amort);
-    ds.push({ ano: y, juros, amort, servico: juros + amort, saldo });
-  }
-  return ds;
-}
 
 const nBR = (v, d = 0) =>
   v == null || isNaN(v) ? "—" : v.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 const money = (vUSD, cur, cx, d = 0) => (cur === "BRL" ? "R$ " : "US$ ") + nBR(cur === "BRL" ? vUSD * cx : vUSD, d);
 const csym = (cur) => (cur === "BRL" ? "R$" : "US$");
-// Valores em dinheiro ficam guardados na moeda em que foram digitados (obj.moedas[campo]; sem registro = US$).
-// Assim, um preço informado em R$ não muda quando a cotação é atualizada. O motor sempre calcula em US$.
-const moedaDe = (o, k) => (o && o.moedas && o.moedas[k]) || "USD";
-const emUSD = (o, k, cx) => {
-  const v = (o && +o[k]) || 0;
-  return moedaDe(o, k) === "BRL" ? (cx > 0 ? v / cx : 0) : v;
-};
 // Frações longas (como R$ 0,12 ÷ 3,50) aparecem arredondadas: 4 casas até 10 e 2 casas acima disso.
 // O cálculo continua com o valor exato.
 const curto = (v) => (typeof v === "number" && +v.toFixed(6) !== v ? +v.toFixed(Math.abs(v) < 10 ? 4 : 2) : v);
@@ -1083,25 +1039,6 @@ async function fetchDolarBCB(iso) {
   return null;
 }
 
-const PARAMS = {
-  horizonte: 10,
-  taxaReinv: 0.1,
-  taxaEncargo: 0.06,
-  cambio: 3.5,
-  tmaFonte: "selic",
-  tmaOficial: 0.075,
-  tmaPremio: 0.025,
-  tmaVariacao: 0.02,
-  fluxoBase: "cot",
-  varRacao: 0.1,
-  varPreco: 0.1,
-  varFca: 0.1,
-  varMort: 5,
-  rampaAtiva: true,
-  rampa: [0.6, 0.85, 1],
-};
-
-const FIN_CFG = { ativo: false, pctFin: 0.7, taxaJuros: 0.105, carencia: 1, prazo: 8, sistema: "sac" };
 const PROG_CUSTEIO = [
   { id: "pronaf", nome: () => tr("Pronaf — custeio agropecuário", "Pronaf — agricultural working capital") },
   { id: "pronamp", nome: () => tr("Pronamp — custeio", "Pronamp — working capital") },
@@ -1117,204 +1054,6 @@ const PROG_CUSTEIO = [
   { id: "outro", nome: () => tr("Outro / não especificado", "Other / unspecified") },
 ];
 
-const CUSTEIO_CFG = {
-  ativo: true,
-  programa: "controlados",
-  modo: "efetiva",
-  pctFin: 1,
-  taxaEfetiva: 0.06,
-  taxaAA: 0.12,
-  carenciaDias: 0,
-  prazoMeses: 12,
-};
-
-const ESPECIES_FW = [
-  {
-    id: "tilapia",
-    nome: "Tilápia-do-nilo",
-    sp: "Oreochromis niloticus",
-    fca: [1.4, 1.7],
-    ciclo: [150, 240],
-    peso: [0.5, 1],
-    mort: [5, 20],
-    ref: "Geletu & Zhao (2023)",
-    doi: "10.1007/s10750-022-04989-4",
-  },
-  {
-    id: "tambaqui",
-    nome: "Tambaqui",
-    sp: "Colossoma macropomum",
-    fca: [1.5, 2],
-    ciclo: [300, 420],
-    peso: [1.5, 3],
-    mort: [10, 30],
-    ref: "Hilsdorf et al. (2022)",
-    doi: "10.1111/raq.12638",
-  },
-  {
-    id: "pacu",
-    nome: "Pacu",
-    sp: "Piaractus mesopotamicus",
-    fca: [1.8, 2.5],
-    ciclo: [360, 540],
-    peso: [1, 2],
-    mort: [10, 30],
-    ref: "Valladão et al. (2018)",
-    doi: "10.1111/raq.12164",
-  },
-  {
-    id: "tambacu",
-    nome: "Tambacu (híbrido)",
-    sp: "C. macropomum × P. mesopotamicus",
-    fca: [1.6, 1.9],
-    ciclo: [300, 420],
-    peso: [1, 2],
-    mort: [10, 25],
-    ref: "Valladão et al. (2018)",
-    doi: "10.1111/raq.12164",
-  },
-  {
-    id: "pirarucu",
-    nome: "Pirarucu",
-    sp: "Arapaima gigas",
-    fca: [1.2, 2],
-    ciclo: [300, 420],
-    peso: [8, 12],
-    mort: [10, 30],
-    ref: "Núñez et al. (2011)",
-    doi: "10.1111/j.1365-2109.2011.02886.x",
-  },
-  {
-    id: "matrinxa",
-    nome: "Matrinxã",
-    sp: "Brycon amazonicus",
-    fca: [1.6, 2],
-    ciclo: [240, 360],
-    peso: [0.5, 1],
-    mort: [15, 40],
-    ref: "Valladão et al. (2018)",
-    doi: "10.1111/raq.12164",
-  },
-  {
-    id: "pintado",
-    nome: "Pintado",
-    sp: "Pseudoplatystoma corruscans",
-    fca: [1.5, 2],
-    ciclo: [360, 540],
-    peso: [2, 5],
-    mort: [15, 35],
-    ref: "Valladão et al. (2018)",
-    doi: "10.1111/raq.12164",
-  },
-  {
-    id: "cachara",
-    nome: "Cachara",
-    sp: "Pseudoplatystoma reticulatum",
-    fca: [1.5, 2],
-    ciclo: [360, 540],
-    peso: [2, 4],
-    mort: [15, 35],
-    ref: "Valladão et al. (2018)",
-    doi: "10.1111/raq.12164",
-  },
-  {
-    id: "dourado",
-    nome: "Dourado",
-    sp: "Salminus brasiliensis",
-    fca: [1.5, 2.2],
-    ciclo: [300, 420],
-    peso: [0.8, 1],
-    mort: [15, 40],
-    ref: "Salminus BFT (2024)",
-    doi: "10.1007/s10499-024-01644-8",
-  },
-  {
-    id: "lambari",
-    nome: "Lambari",
-    sp: "Astyanax lacustris",
-    fca: [1.5, 2],
-    ciclo: [60, 120],
-    peso: [0.01, 0.025],
-    mort: [15, 35],
-    ref: "Valladão et al. (2018)",
-    doi: "10.1111/raq.12164",
-  },
-];
-
-const ESPECIES_MAR = [
-  {
-    id: "bijupira",
-    nome: "Bijupirá",
-    sp: "Rachycentron canadum",
-    fca: [1.5, 2.5],
-    ciclo: [270, 365],
-    peso: [3, 6],
-    mort: [15, 35],
-    ref: "Cobia — Pesq. agropec. bras. (2019)",
-    doi: "10.1590/S1678-3921.pab2019.v54.00696",
-  }, // PENDENTES (um DOI por vez): robalo-flecha (Centropomus undecimalis); garoupa-verdadeira (Epinephelus marginatus).
-];
-
-const ESPECIES_CRU = [
-  {
-    id: "schmitti",
-    nome: "Camarão-branco-nativo",
-    sp: "Litopenaeus schmitti",
-    fca: [1.5, 2.5],
-    ciclo: [120, 180],
-    peso: [8e-3, 0.012],
-    mort: [10, 30],
-    ref: "Castilho-Barros et al. (2014)",
-    doi: "10.1007/s10499-014-9792-4",
-  },
-  {
-    id: "macrobrachium",
-    nome: "Camarão-da-malásia",
-    sp: "Macrobrachium rosenbergii",
-    fca: [2, 3],
-    ciclo: [120, 240],
-    peso: [0.03, 0.06],
-    mort: [20, 40],
-    ref: "Marques & Moraes-Valenti (2012)",
-    doi: "10.1111/j.1365-2109.2011.03032.x",
-  }, // PENDENTE: camarão-branco-do-pacífico (Litopenaeus vannamei) — confirmar autoria+DOI da referência zootécnica antes de inserir.
-];
-
-const ESPECIES_MOL = [
-  {
-    id: "mexilhao",
-    nome: "Mexilhão",
-    sp: "Perna perna",
-    fca: null,
-    filtrador: true,
-    ciclo: [180, 300],
-    peso: [0.01, 0.018],
-    mort: [20, 40],
-    ref: "Silva et al. (2022)",
-    doi: "10.1016/j.aquaculture.2022.738031",
-  },
-  {
-    id: "vieira",
-    nome: "Vieira",
-    sp: "Nodipecten nodosus",
-    fca: null,
-    filtrador: true,
-    ciclo: [270, 540],
-    peso: [0.08, 0.15],
-    mort: [30, 50],
-    ref: "Silva et al. (2022)",
-    doi: "10.1016/j.aquaculture.2022.738031",
-  }, // PENDENTE: ostra (Crassostrea gasar / C. gigas) — DOI a verificar.
-];
-
-const REGIME_AREA = { tipo: "propria", aluguel: 0, custoOport: 0 };
-const CTP_CFG = {
-  remEmpregadorInc: false,
-  remEmpregador: 0,
-  amortizacaoInc: false,
-  jurosCapitalInc: false,
-  jurosCapitalTaxa: 0.075,
-};
 const TMA_FONTES = [
   ["selic", "SELIC (BCB)"],
   ["sgs", "Séries Temporais (SGS/BCB)"],
@@ -1349,28 +1088,23 @@ const RACOES_CAT = {
   ],
 };
 
-// Unidade em que o preço da ração é informado. kg = null: o peso é digitado pelo analista (campo kgUn).
-const EMBALAGENS = [
-  { id: "kg", kg: 1, label: () => tr("por kg", "per kg") },
-  { id: "unidade", kg: null, label: () => tr("Unidade", "Unit") },
-  ...[5, 10, 15, 20, 25, 30].map((n) => ({
-    id: "saca" + n,
-    kg: n,
-    label: () => tr("Saca de", "Sack of") + " " + n + " kg",
-  })),
-  { id: "outra", kg: null, label: () => tr("Outra unidade", "Other unit") },
-];
-const embalagem = (r) => EMBALAGENS.find((e) => e.id === r.unidade) || EMBALAGENS[0];
-const semPeso = (r) => embalagem(r).kg == null && !(+r.kgUn > 0);
-const kgEmbalagem = (r) => embalagem(r).kg || (+r.kgUn > 0 ? +r.kgUn : 1);
-const precoRacaoKg = (r, cx) => emUSD(r, "preco", cx) / kgEmbalagem(r);
-const precoRacaoMedio = (racoes, fallback, cx) => {
-  if (!racoes || !racoes.length) return fallback || 0;
-  const somaShare = racoes.reduce((a, r) => a + (r.share || 0), 0);
-  if (somaShare <= 0) return fallback || 0;
-  return racoes.reduce((a, r) => a + (r.share || 0) * precoRacaoKg(r, cx), 0) / somaShare;
+const rotEmbalagem = (e) =>
+  e.id === "kg"
+    ? tr("por kg", "per kg")
+    : e.id === "unidade"
+      ? tr("Unidade", "Unit")
+      : e.id === "outra"
+        ? tr("Outra unidade", "Other unit")
+        : tr("Saca de", "Sack of") + " " + e.kg + " kg";
+const ROT_DIARIAS = {
+  semana: () => tr("por semana", "per week"),
+  mes: () => tr("por mês", "per month"),
+  ano: () => tr("por ano", "per year"),
+  ciclo: () => tr("por ciclo", "per cycle"),
+  outro: () => tr("outro período", "other period"),
 };
-
+// Rótulos da composição de custos no idioma da tela (o motor devolve os pares pt/en).
+const rotular = (itens) => itens.map((e) => ({ ...e, name: tr(e.pt, e.en) }));
 const CATEGORIAS = [
   ["terra", () => tr("Aquisição da área", "Land acquisition")],
   ["civil", () => tr("Construção civil", "Civil construction")],
@@ -1381,12 +1115,6 @@ const CATEGORIAS = [
   ["admin", () => tr("Administrativo", "Administrative")],
 ];
 
-const CLS_CIVIL = ["civil", "armaz"];
-const CLS_EQUIP = ["equip", "eletr", "hidr"];
-// Valor total do item = quantidade × valor unitário (× nº de unidades de produção, se "× unid." estiver marcado).
-// Itens sem o campo "qtd" valem quantidade 1.
-const invQtd = (i) => (i.qtd == null || i.qtd === "" || isNaN(i.qtd) ? 1 : +i.qtd);
-const invTotal = (i, nUn, cx) => invQtd(i) * emUSD(i, "v", cx) * (i.porUnidade ? nUn || 1 : 1);
 const invQtdFmt = (q) => nBR(q, Number.isInteger(q) ? 0 : 2);
 const UNIDADES_ITEM = [
   { id: "un", label: () => tr("Unidades", "Units") },
@@ -1405,27 +1133,6 @@ const UNIDADES_ITEM = [
 ];
 const unidadeItem = (i) =>
   i.un === "outra" && i.unNome ? i.unNome : (UNIDADES_ITEM.find((u) => u.id === i.un) || UNIDADES_ITEM[0]).label();
-// Mão de obra temporária: quantas vezes por ano se repete o total de diárias informado.
-const DIARIAS_POR = [
-  { id: "semana", label: () => tr("por semana", "per week"), vezes: () => 52 },
-  { id: "mes", label: () => tr("por mês", "per month"), vezes: () => 12 },
-  { id: "ano", label: () => tr("por ano", "per year"), vezes: () => 1 },
-  { id: "ciclo", label: () => tr("por ciclo", "per cycle"), vezes: (cu, ciclosAno) => ciclosAno },
-  { id: "outro", label: () => tr("outro período", "other period"), vezes: (cu) => +cu.moTempVezes || 0 },
-];
-const diariasPor = (cu) => DIARIAS_POR.find((d) => d.id === cu.moTempPor) || DIARIAS_POR[2];
-// Mão de obra fixa: folha do ano inteiro (12 meses + 13º + 1/3 de férias) ou só os salários de cada ciclo.
-const SALARIOS_ANO = 13.33;
-const fixosPorCiclo = (cu) => cu.moFixosPor === "ciclo";
-const salariosFixosAno = (cu, ciclosAno) =>
-  fixosPorCiclo(cu) ? (+cu.moFixosSalariosCiclo || 0) * ciclosAno : SALARIOS_ANO;
-// Ciclos por ano: calculados pela duração do ciclo ou informados pelo analista (zoo.ciclosAno).
-const ciclosPossiveis = (z) => 365 / Math.max(1, z.cicloDias || 1);
-const ciclosInformados = (z) => z.ciclosAno != null;
-const ciclosPorAno = (z) => (ciclosInformados(z) ? Math.max(0, +z.ciclosAno || 0) : ciclosPossiveis(z));
-// Juros sobre o capital investido: valor médio (50%) de construções e equipamentos e valor integral de
-// licenças e projetos. A área fica de fora porque já tem o custo de oportunidade.
-const pesoCapital = (i) => (i.classe === "terra" ? 0 : i.classe === "admin" ? 1 : 0.5);
 const ESCALON = [
   { id: "unico", label: () => tr("Único povoamento", "Single stocking"), dias: null },
   { id: "semanal", label: () => tr("Povoamento semanal", "Weekly stocking"), dias: 7 },
@@ -1440,606 +1147,13 @@ const ESCALON = [
 const GRAD5 = ["#1F9E76", "#86B94C", "#E3BE45", "#E08A3C", "#D2603A"];
 const gradColor = (share, maxShare) =>
   !maxShare || maxShare <= 0 ? t.faint : GRAD5[Math.min(4, Math.max(0, Math.floor((share / maxShare) * 4.999)))];
-// Caso-base do viveiro: Castilho-Barros et al. (2020), Aquaculture 515, 734551 — cenário de 3 ha, peixes de 700 g.
-// Investimentos da Tabela 2 e custos da Tabela 3. O artigo converte os valores a US$ 1,00 = R$ 3,50 (abr/2018).
-const abr18 = (reais) => reais / 3.5;
-const VIVEIRO = {
-  id: "viveiro",
-  nome: "Viveiro escavado",
-  base: "area",
-  unidade: "m²",
-  status: "calibrado",
-  tipo: "Piscicultura de água doce",
-  unidadeNome: "Viveiros",
-  fase: "Engorda",
-  // Como no artigo: sem rampa de produção e com o fluxo de caixa calculado sobre o CTP.
-  params: { ...PARAMS, rampaAtiva: false, fluxoBase: "ctp" },
-  zoo: {
-    nUnidades: 3,
-    areaPorUnidade: 1,
-    densidade: 3,
-    pesoInicial: 5e-4,
-    pesoFinal: 0.7,
-    mortalidade: 20,
-    fca: 1.5,
-    racaoBase: "final",
-    cicloDias: 190,
-    ciclosAno: 1,
-    escalonamento: "unico",
-    especie: "tilapia",
-  },
-  invest: [
-    { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
-    {
-      nome: "Terraplenagem e construção dos viveiros",
-      un: "horas",
-      qtd: 24,
-      v: abr18(150),
-      vida: 0,
-      classe: "civil",
-      porUnidade: true,
-    },
-    { nome: "Escritório", un: "m2", qtd: 6, v: abr18(1200), vida: 10, classe: "civil" },
-    { nome: "Galpão", un: "m2", qtd: 30, v: abr18(500), vida: 10, classe: "civil" },
-    { nome: "Instalações elétricas", un: "conjunto", v: abr18(5000), vida: 10, classe: "civil" },
-    { nome: "Rede de despesca (25 mm, 30 m)", v: abr18(1700), vida: 5, classe: "equip" },
-    { nome: "Aeradores (2 hp)", qtd: 8, v: abr18(1890), vida: 5, classe: "equip" },
-    { nome: "Tubo de PVC 100 mm", qtd: 25, v: abr18(180), vida: 5, classe: "equip" },
-    { nome: "Tubo de PVC 150 mm", qtd: 5, v: abr18(200), vida: 5, classe: "equip" },
-    { nome: "Joelho de PVC 100 mm", qtd: 10, v: abr18(35), vida: 5, classe: "equip" },
-    { nome: "Balança de despesca (50 kg)", v: abr18(60), vida: 5, classe: "equip" },
-    { nome: "Balança de precisão (10 kg)", v: abr18(138), vida: 5, classe: "equip" },
-    { nome: "Balança de despesca (150 kg)", v: abr18(460), vida: 5, classe: "equip" },
-    { nome: "Rede de biometria", v: abr18(60), vida: 5, classe: "equip" },
-    { nome: "pHmetro", v: abr18(1100), vida: 5, classe: "equip" },
-    { nome: "Licenciamento ambiental", un: "servico", v: abr18(6500), vida: 0, classe: "admin" },
-    { nome: "Projeto e regularização (3%)", un: "servico", v: abr18(2069.64), vida: 0, classe: "admin" },
-  ],
-  custo: {
-    precoAlevino: abr18(0.12),
-    precoRacao: abr18(1.7),
-    racoes: [{ cat: "Granulada 4 mm", preco: abr18(1.7), unidade: "kg", share: 100 }],
-    // Um funcionário por hectare. A Tabela 3 traz US$ 1.866,67 por funcionário no ciclo, o que equivale
-    // a 6,67 salários (metade dos 13,33 do ano) de US$ 280,00 (R$ 980,00).
-    moFixosN: 3,
-    moFixosSalario: abr18(980),
-    moFixosPor: "ciclo",
-    moFixosSalariosCiclo: 20 / 3,
-    moFixosEncargos: 0.4,
-    moTempN: 2,
-    moTempCusto: abr18(150),
-    moTempPeriodos: 1,
-    moTempPor: "ciclo",
-    outros: [{ nome: "Telefone", v: abr18(1800) }],
-    insumos: [
-      { nome: "Energia elétrica", unidade: "", v: abr18(16632) },
-      { nome: "Fertilização química", unidade: "", v: abr18(3000) },
-      { nome: "Calcário agrícola", unidade: "", v: abr18(600) },
-    ],
-  },
-  receita: { precoProduto: abr18(4.7) },
-  regimeArea: { ...REGIME_AREA },
-  ctp: { ...CTP_CFG, remEmpregadorInc: true, remEmpregador: abr18(9800), jurosCapitalInc: true },
-  proLabore: { incluir: false, valor: 6e3 },
-  fin: { ...FIN_CFG },
-  custeio: { ...CUSTEIO_CFG, programa: "pronamp", encSociaisInc: true },
-};
 
-const TANQUEREDE = {
-  id: "tanquerede",
-  nome: "Tanque-rede",
-  base: "volume",
-  unidade: "m³",
-  status: "literatura",
-  tipo: "Piscicultura de água doce",
-  unidadeNome: "Tanques-rede",
-  fase: "Engorda",
-  params: { ...PARAMS },
-  zoo: {
-    nUnidades: 40,
-    volUnidade: 6,
-    densidade: 300,
-    pesoInicial: 0.03,
-    pesoFinal: 0.8,
-    mortalidade: 12,
-    fca: 1.6,
-    cicloDias: 240,
-    escalonamento: "unico",
-    especie: "tilapia",
-  },
-  invest: [
-    { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
-    { nome: "Tanque-rede com rede", v: 600, vida: 8, classe: "equip", porUnidade: true },
-    { nome: "Flutuadores e ancoragem (poitas)", un: "conjunto", v: 6e3, vida: 10, classe: "equip" },
-    { nome: "Barco com motor", v: 6e3, vida: 10, classe: "equip" },
-    { nome: "Equipamentos de despesca e apoio", un: "conjunto", v: 3500, vida: 5, classe: "equip" },
-    { nome: "Licenciamento ambiental", un: "servico", v: 1857, vida: 0, classe: "admin" },
-  ],
-  custo: {
-    precoAlevino: 0.06,
-    precoRacao: 0.5,
-    racoes: [{ cat: "Granulada 6 mm", preco: 0.5, unidade: "kg", share: 100 }],
-    moFixosN: 2,
-    moFixosSalario: 250,
-    moFixosEncargos: 0.8,
-    moTempN: 4,
-    moTempCusto: 150,
-    moTempPeriodos: 1,
-    outros: [
-      { nome: "Combustível (barco)", v: 3500 },
-      { nome: "Manutenção de redes", v: 3e3 },
-      { nome: "Sanidade e administrativo", v: 1200 },
-    ],
-  },
-  receita: { precoProduto: 1.7 },
-  regimeArea: { ...REGIME_AREA },
-  ctp: { ...CTP_CFG },
-  proLabore: { incluir: false, valor: 8e3 },
-  fin: { ...FIN_CFG },
-  custeio: { ...CUSTEIO_CFG },
-};
-
-const BIOFLOCOS = {
-  id: "bioflocos",
-  nome: "Bioflocos (BFT)",
-  base: "volume",
-  unidade: "m³",
-  status: "literatura",
-  tipo: "Piscicultura de água doce",
-  unidadeNome: "Tanques de bioflocos",
-  fase: "Engorda",
-  params: { ...PARAMS },
-  zoo: {
-    nUnidades: 8,
-    volUnidade: 50,
-    densidade: 60,
-    pesoInicial: 0.03,
-    pesoFinal: 0.8,
-    mortalidade: 10,
-    fca: 1.3,
-    cicloDias: 180,
-    escalonamento: "unico",
-    especie: "tilapia",
-  },
-  invest: [
-    { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
-    { nome: "Tanques circulares revestidos", v: 2800, vida: 12, classe: "civil", porUnidade: true },
-    { nome: "Sistema de aeração intensa (sopradores e difusores)", un: "conjunto", v: 14e3, vida: 10, classe: "equip" },
-    { nome: "Bombeamento, backup de energia e monitoramento", un: "conjunto", v: 8e3, vida: 8, classe: "equip" },
-    { nome: "Equipamentos de despesca e apoio", un: "conjunto", v: 3500, vida: 5, classe: "equip" },
-    { nome: "Licenciamento ambiental", un: "servico", v: 1857, vida: 0, classe: "admin" },
-  ],
-  custo: {
-    precoAlevino: 0.06,
-    precoRacao: 0.55,
-    racoes: [{ cat: "Granulada 4 mm", preco: 0.55, unidade: "kg", share: 100 }],
-    moFixosN: 1,
-    moFixosSalario: 350,
-    moFixosEncargos: 0.8,
-    moTempN: 2,
-    moTempCusto: 150,
-    moTempPeriodos: 1,
-    outros: [
-      { nome: "Energia (aeração contínua)", v: 6e3 },
-      { nome: "Fonte de carbono (melaço)", v: 600 },
-      { nome: "Manutenção", v: 1500 },
-      { nome: "Sanidade e administrativo", v: 900 },
-    ],
-  },
-  receita: { precoProduto: 1.7 },
-  regimeArea: { ...REGIME_AREA },
-  ctp: { ...CTP_CFG },
-  proLabore: { incluir: false, valor: 6e3 },
-  fin: { ...FIN_CFG },
-  custeio: { ...CUSTEIO_CFG },
-};
-
-function generico(id, nome, dens, invNomes, unidadeNome) {
-  return {
-    id,
-    nome,
-    base: "volume",
-    unidade: "m³",
-    status: "template",
-    tipo: "Piscicultura de água doce",
-    unidadeNome,
-    fase: "Engorda",
-    params: { ...PARAMS },
-    zoo: {
-      nUnidades: 10,
-      volUnidade: 6,
-      densidade: dens,
-      pesoInicial: 0.03,
-      pesoFinal: 0.8,
-      mortalidade: 15,
-      fca: 1.6,
-      cicloDias: 210,
-      escalonamento: "unico",
-      especie: "tilapia",
-    },
-    invest: [
-      { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
-      { nome: invNomes[0], v: 1500, vida: 10, classe: "equip", porUnidade: true },
-      { nome: invNomes[1], un: "conjunto", v: 6e3, vida: 10, classe: "equip" },
-      { nome: invNomes[2], un: "conjunto", v: 4e3, vida: 8, classe: "equip" },
-      { nome: "Equipamentos de apoio", un: "conjunto", v: 2500, vida: 5, classe: "equip" },
-      { nome: "Licenciamento ambiental", un: "servico", v: 1857, vida: 0, classe: "admin" },
-    ],
-    custo: {
-      precoAlevino: 0.06,
-      precoRacao: 0.55,
-      racoes: [{ cat: "Granulada 4 mm", preco: 0.55, unidade: "kg", share: 100 }],
-      moFixosN: 1,
-      moFixosSalario: 300,
-      moFixosEncargos: 0.8,
-      moTempN: 2,
-      moTempCusto: 150,
-      moTempPeriodos: 1,
-      outros: [
-        { nome: "Energia elétrica", v: 3e3 },
-        { nome: "Manutenção", v: 1500 },
-        { nome: "Sanidade e administrativo", v: 900 },
-      ],
-    },
-    receita: { precoProduto: 1.7 },
-    regimeArea: { ...REGIME_AREA },
-    ctp: { ...CTP_CFG },
-    proLabore: { incluir: false, valor: 6e3 },
-    fin: { ...FIN_CFG },
-    custeio: { ...CUSTEIO_CFG },
-  };
-}
-
-const SYSTEM_LIST = [
-  VIVEIRO,
-  TANQUEREDE,
-  BIOFLOCOS,
-  generico(
-    "aquaponia",
-    "Aquaponia",
-    120,
-    ["Tanques de cultivo", "Bancadas hidropônicas (NFT)", "Bombas e filtração"],
-    "Conjuntos de cultivo",
-  ),
-  generico(
-    "tanqueelevado",
-    "Tanque elevado",
-    100,
-    ["Tanques elevados (fibra)", "Estrutura de suporte", "Sistema hidráulico e aeração"],
-    "Tanques elevados",
-  ),
-  generico(
-    "caixadagua",
-    "Caixa d'água",
-    60,
-    ["Caixas d'água adaptadas", "Sistema de aeração", "Sistema hidráulico"],
-    "Caixas d'água",
-  ),
-  generico(
-    "aquario",
-    "Aquário",
-    40,
-    ["Aquários e tanques de vidro", "Filtração e aeração", "Iluminação e climatização"],
-    "Aquários",
-  ),
-];
-
-const SYSTEMS = Object.fromEntries(SYSTEM_LIST.map((s) => [s.id, s]));
-const clone = (o) => JSON.parse(JSON.stringify(o));
 const statusLabel = (s) =>
   s === "calibrado"
     ? tr("caso-base calibrado", "calibrated base case")
     : s === "literatura"
       ? tr("parâmetros de literatura", "literature parameters")
       : tr("template — a calibrar", "template — to calibrate");
-
-function compute(S) {
-  const N = Math.max(2, Math.round(S.params.horizonte));
-  const z = S.zoo,
-    cu = S.custo,
-    cx = S.params.cambio;
-  const baseTotal = S.base === "area" ? z.nUnidades * z.areaPorUnidade * 1e4 : z.nUnidades * z.volUnidade;
-  const nInicial = baseTotal * z.densidade;
-  const biomassaIni = nInicial * z.pesoInicial;
-  const sobrev = 1 - z.mortalidade / 100;
-  const nFinal = nInicial * sobrev;
-  const ciclosAno = ciclosPorAno(z);
-  const producao = nFinal * z.pesoFinal * ciclosAno;
-  const biomassaFinal = nFinal * z.pesoFinal;
-  // O FCA incide sobre o ganho de peso (padrão) ou sobre toda a biomassa final, conforme a escolha do analista.
-  const biomassaFca = z.racaoBase === "final" ? biomassaFinal : Math.max(0, biomassaFinal - biomassaIni);
-  const racaoKg = biomassaFca * z.fca * ciclosAno;
-  const produtividade = producao / (baseTotal || 1);
-  const proLab = S.proLabore && S.proLabore.incluir ? emUSD(S.proLabore, "valor", cx) : 0;
-  const iv = (i) => invTotal(i, z.nUnidades, cx);
-  const investTotal = S.invest.reduce((a, i) => a + iv(i), 0) + proLab;
-  const depEquip = S.invest.reduce((a, i) => a + (CLS_EQUIP.includes(i.classe) && i.vida > 0 ? iv(i) / i.vida : 0), 0);
-  const depCivil = S.invest.reduce((a, i) => a + (CLS_CIVIL.includes(i.classe) && i.vida > 0 ? iv(i) / i.vida : 0), 0);
-  const depAnual = depEquip + depCivil;
-  const cAlevinos = nInicial * emUSD(cu, "precoAlevino", cx) * ciclosAno;
-  const precoRacaoEf = precoRacaoMedio(cu.racoes, cu.precoRacao, cx);
-  const cRacao = racaoKg * precoRacaoEf;
-  const cMOfixos = cu.moFixosN * emUSD(cu, "moFixosSalario", cx) * salariosFixosAno(cu, ciclosAno);
-  const cMOtemp = cu.moTempN * emUSD(cu, "moTempCusto", cx) * cu.moTempPeriodos * diariasPor(cu).vezes(cu, ciclosAno);
-  const cOutros = cu.outros.reduce((a, o) => a + emUSD(o, "v", cx), 0);
-  // Insumos adicionais são informados por ciclo; o custo anual acompanha os ciclos do ano.
-  const cInsumosCiclo = (cu.insumos || []).reduce((a, o) => a + emUSD(o, "v", cx), 0);
-  const cInsumos = cInsumosCiclo * ciclosAno;
-  const ra = S.regimeArea || { tipo: "propria" };
-  const aluguel = ra.tipo !== "propria" ? emUSD(ra, "aluguel", cx) : 0;
-  const coe = cAlevinos + cRacao + cMOfixos + cMOtemp + cOutros + cInsumos + aluguel;
-  const encSociais = cMOfixos * (cu.moFixosEncargos || 0);
-  const cust = S.custeio || CUSTEIO_CFG;
-  const custAtivo = cust.ativo !== false;
-  const pctCust = custAtivo ? (cust.pctFin != null ? cust.pctFin : 1) : 0;
-  const expAnos = ((S.zoo.cicloDias || 0) + (cust.carenciaDias || 0)) / 365;
-  const taxaCicloEf = !custAtivo
-    ? 0
-    : cust.modo === "anual"
-      ? Math.pow(1 + (cust.taxaAA || 0), expAnos) - 1
-      : cust.taxaEfetiva != null
-        ? cust.taxaEfetiva
-        : 0;
-  const custeioFin = (coe + (cust.encSociaisInc ? encSociais : 0)) * pctCust;
-  const encFinanceiros = custeioFin * taxaCicloEf;
-  const cot = coe + encSociais + encFinanceiros + depEquip;
-  const ctpCfg = S.ctp || {};
-  const remEmpregador = ctpCfg.remEmpregadorInc ? emUSD(ctpCfg, "remEmpregador", cx) : 0;
-  const amortizacao = ctpCfg.amortizacaoInc ? investTotal / N : 0;
-  const custoOportArea = ra.tipo === "propria" ? emUSD(ra, "custoOport", cx) : 0;
-  const jurosCapital = ctpCfg.jurosCapitalInc
-    ? (ctpCfg.jurosCapitalTaxa || 0) * (S.invest.reduce((a, i) => a + iv(i) * pesoCapital(i), 0) + proLab)
-    : 0;
-  const ctp = cot + depCivil + remEmpregador + jurosCapital + amortizacao + custoOportArea;
-  const preco = emUSD(S.receita, "precoProduto", cx);
-  const rb = producao * preco;
-  const loOperacional = rb - cot;
-  const resultado = rb - ctp;
-  const fluxoBaseId = (S.params && S.params.fluxoBase) === "ctp" ? "ctp" : "cot";
-  const fluxoBaseVal = fluxoBaseId === "ctp" ? ctp : cot;
-  const fluxoBaseLabel = fluxoBaseId === "ctp" ? "CTP" : "COT";
-  const fluxoNet = rb - fluxoBaseVal;
-  const ebitda = rb - coe - encSociais;
-  const margemEbitda = rb ? (ebitda / rb) * 100 : 0;
-  const variableCost = cRacao + cAlevinos + cInsumos;
-  const contribVar = rb - variableCost;
-  const fixedBase = fluxoBaseVal - variableCost;
-  const rampaAtiva = !!(S.params && S.params.rampaAtiva);
-  const rampaArr = rampaAtiva && Array.isArray(S.params.rampa) ? S.params.rampa : null;
-  const rampaFatorY = (y) => (rampaArr ? (rampaArr[y - 1] != null ? rampaArr[y - 1] : 1) : 1);
-  const netY = (y) => contribVar * rampaFatorY(y) - fixedBase;
-  const fin = S.fin || {};
-  const loan = fin.ativo ? Math.max(0, (fin.pctFin || 0) * investTotal) : 0;
-  const ds = debtSchedule(
-    loan,
-    fin.taxaJuros || 0,
-    Math.round(fin.carencia || 0),
-    Math.max(1, Math.round(fin.prazo || 1)),
-    fin.sistema || "sac",
-    N,
-  );
-  const rows = [{ ano: 0, cf: -investTotal, cum: -investTotal }];
-  const rowsEquity = [{ ano: 0, cf: -(investTotal - loan), cum: -(investTotal - loan) }];
-  const dscrArr = [];
-  let cum = -investTotal,
-    cumE = -(investTotal - loan);
-  for (let y = 1; y <= N; y++) {
-    const nY = netY(y);
-    cum += nY;
-    rows.push({ ano: y, cf: nY, cum });
-    const serv = ds[y - 1] ? ds[y - 1].servico : 0;
-    const nE = nY - serv;
-    cumE += nE;
-    rowsEquity.push({ ano: y, cf: nE, cum: cumE });
-    if (serv > 0) dscrArr.push({ ano: y, dscr: nY / serv });
-  }
-  const cfs = rows.map((r) => r.cf);
-  const cfsEquity = rowsEquity.map((r) => r.cf);
-  const tma = (S.params.tmaOficial || 0) + (S.params.tmaPremio || 0);
-  const varTma = S.params.tmaVariacao || 0;
-  const crfN = crf(S.params.taxaReinv, N);
-  const vpl = npv(tma, cfs),
-    vpla = vpl * crfN;
-  const vplTaxaMenor = npv(Math.max(1e-4, tma - varTma), cfs),
-    vplaTaxaMenor = vplTaxaMenor * crfN;
-  const vplTaxaMaior = npv(tma + varTma, cfs),
-    vplaTaxaMaior = vplTaxaMaior * crfN;
-  const tir = irr(cfs),
-    tirm = mirr(cfs, S.params.taxaReinv),
-    pb = payback(cfs);
-  const vplEquity = fin.ativo ? npv(tma, cfsEquity) : null;
-  const tirEquity = fin.ativo ? irr(cfsEquity) : null;
-  const pbEquity = fin.ativo ? payback(cfsEquity) : null;
-  const dscrMin = dscrArr.length ? Math.min(...dscrArr.map((d) => d.dscr)) : null;
-  const dscrMed = dscrArr.length ? dscrArr.reduce((a, d) => a + d.dscr, 0) / dscrArr.length : null;
-  const rbc = (rb * N) / (investTotal + coe * N);
-  const custoMedio = producao ? ctp / producao : 0;
-  const coePie = [
-    { name: tr("Ração", "Feed"), value: cRacao },
-    { name: tr("Alevinos", "Fingerlings"), value: cAlevinos },
-    { name: tr("Mão de obra", "Labour"), value: cMOfixos + cMOtemp },
-    { name: tr("Outros diretos", "Direct other"), value: cOutros + aluguel },
-    { name: tr("Insumos adicionais", "Extra inputs"), value: cInsumos },
-  ].filter((e) => e.value > 0);
-  const cotPie = [
-    ...coePie,
-    { name: tr("Encargos sociais", "Social charges"), value: encSociais },
-    { name: tr("Encargos financeiros", "Financial charges"), value: encFinanceiros },
-    { name: tr("Deprec. equipamentos", "Equip. deprec."), value: depEquip },
-  ].filter((e) => e.value > 0);
-  const custoPie = [...cotPie, { name: tr("Deprec. constr. civil", "Civil deprec."), value: depCivil }].filter(
-    (e) => e.value > 0,
-  );
-  if (remEmpregador) custoPie.push({ name: tr("Remuneração do empregador", "Employer's pay"), value: remEmpregador });
-  if (jurosCapital)
-    custoPie.push({
-      name: tr("Juros sobre o capital investido", "Interest on invested capital"),
-      value: jurosCapital,
-    });
-  if (amortizacao) custoPie.push({ name: tr("Amortização", "Amortization"), value: amortizacao });
-  if (custoOportArea)
-    custoPie.push({ name: tr("Custo de oportunidade da área", "Area opportunity cost"), value: custoOportArea });
-  const ca = ciclosAno || 1;
-  const peC = producao / ca,
-    peA = producao;
-  const rbC = rb / ca,
-    rbA = rb;
-  const coeUn = producao ? coe / producao : 0,
-    coeC = coe / ca,
-    coeA = coe;
-  const cotUn = producao ? cot / producao : 0,
-    cotC = cot / ca,
-    cotA = cot;
-  const ctpUn = producao ? ctp / producao : 0,
-    ctpC = ctp / ca,
-    ctpA = ctp;
-  const loUnid = preco - cotUn;
-  const loUnidPct = preco ? (loUnid / preco) * 100 : 0;
-  const loCiclo = rbC - cotC;
-  const loCicloPct = rbC ? (loCiclo / rbC) * 100 : 0;
-  const mbNovaLegado = loUnidPct;
-  const mbSobre = (c) => (c ? ((rb - c) / c) * 100 : 0);
-  const mbCoe = mbSobre(coe);
-  const mbCot = mbSobre(cot);
-  const mbCtp = mbSobre(ctp);
-  const ilNova = rbA ? (loOperacional / rbA) * 100 : 0;
-  const pnCoeC = preco ? coeC / preco : 0,
-    pnCoeA = preco ? coeA / preco : 0;
-  const pnCotC = preco ? cotC / preco : 0,
-    pnCotA = preco ? cotA / preco : 0;
-  const pnCtpC = preco ? ctpC / preco : 0,
-    pnCtpA = preco ? ctpA / preco : 0;
-  const pnCiclo = fluxoBaseId === "ctp" ? pnCtpC : pnCotC;
-  const pnAno = fluxoBaseId === "ctp" ? pnCtpA : pnCotA;
-  const ivpCicloAbs = peC - pnCiclo;
-  const ivpCicloRel = peC ? pnCiclo / peC : 0;
-  const ivpAnoAbs = peA - pnAno;
-  const ind = {
-    preco,
-    peC,
-    peA,
-    rbC,
-    rbA,
-    coeUn,
-    coeC,
-    coeA,
-    cotUn,
-    cotC,
-    cotA,
-    ctpUn,
-    ctpC,
-    ctpA,
-    loUnid,
-    loUnidPct,
-    loCiclo,
-    loCicloPct,
-    mbNovaLegado,
-    mbCoe,
-    mbCot,
-    mbCtp,
-    ilNova,
-    pnCoeC,
-    pnCoeA,
-    pnCotC,
-    pnCotA,
-    pnCtpC,
-    pnCtpA,
-    pnCiclo,
-    pnAno,
-    ivpCicloAbs,
-    ivpCicloRel,
-    ivpAnoAbs,
-    fluxoBaseId,
-    fluxoBaseLabel,
-  };
-  return {
-    N,
-    baseTotal,
-    nInicial,
-    biomassaIni,
-    nFinal,
-    producao,
-    biomassaFinal,
-    racaoKg,
-    produtividade,
-    sobrev,
-    ciclosAno,
-    proLab,
-    investTotal,
-    depEquip,
-    depCivil,
-    depAnual,
-    cAlevinos,
-    cRacao,
-    precoRacaoEf,
-    cMOfixos,
-    cMOtemp,
-    cOutros,
-    aluguel,
-    coe,
-    encSociais,
-    encFinanceiros,
-    cot,
-    custAtivo,
-    pctCust,
-    taxaCicloEf,
-    custeioFin,
-    cust,
-    remEmpregador,
-    jurosCapital,
-    amortizacao,
-    custoOportArea,
-    ctp,
-    rb,
-    loOperacional,
-    resultado,
-    fluxoBaseId,
-    fluxoBaseVal,
-    fluxoBaseLabel,
-    fluxoNet,
-    ebitda,
-    margemEbitda,
-    lo: resultado,
-    rows,
-    cfs,
-    tma,
-    varTma,
-    vpl,
-    vpla,
-    vplTaxaMenor,
-    vplaTaxaMenor,
-    vplTaxaMaior,
-    vplaTaxaMaior,
-    tir,
-    tirm,
-    pb,
-    rbc,
-    custoMedio,
-    coePie,
-    cotPie,
-    custoPie,
-    cInsumosCiclo,
-    cInsumos,
-    variableCost,
-    contribVar,
-    fixedBase,
-    rampaAtiva,
-    rampaArr,
-    rowsEquity,
-    cfsEquity,
-    ds,
-    loan,
-    dscrArr,
-    dscrMin,
-    dscrMed,
-    vplEquity,
-    tirEquity,
-    pbEquity,
-    fin,
-    preco,
-    ind,
-  };
-}
 
 const SENS_VARS = [
   {
@@ -4059,24 +3173,19 @@ function TabSistema({ S, M, upd, sist, switchSist, notacao, dolarData, cur, cx }
   );
 }
 
-function validarZoo(z) {
-  const esp = ESPECIES_FW.find((e) => e.id === (z.especie || "tilapia")) || null;
-  if (!esp) return { esp: null, flags: [] };
-  const flags = [];
-  const chk = (label, val, rng, un) => {
-    if (val != null && !isNaN(val) && (val < rng[0] || val > rng[1]))
-      flags.push({ label, val, lo: rng[0], hi: rng[1], un });
-  };
-  chk(tr("FCA", "FCR"), z.fca, esp.fca, "");
-  chk(tr("Duração do ciclo", "Cycle length"), z.cicloDias, esp.ciclo, tr(" dias", " d"));
-  chk(tr("Peso de abate", "Harvest weight"), z.pesoFinal, esp.peso, " kg");
-  chk(tr("Mortalidade", "Mortality"), z.mortalidade, esp.mort, "%");
-  return { esp, flags };
-}
-
 function TabZoo({ S, M, upd, notacao, cur, cx }) {
   const z = S.zoo;
-  const val = validarZoo(z);
+  const rotDesvio = {
+    fca: [tr("FCA", "FCR"), ""],
+    ciclo: [tr("Duração do ciclo", "Cycle length"), tr(" dias", " d")],
+    peso: [tr("Peso de abate", "Harvest weight"), " kg"],
+    mortalidade: [tr("Mortalidade", "Mortality"), "%"],
+  };
+  const zooVer = verificarZoo(z);
+  const val = {
+    esp: zooVer.esp,
+    flags: zooVer.desvios.map((d) => ({ ...d, label: rotDesvio[d.campo][0], un: rotDesvio[d.campo][1] })),
+  };
   return (
     <div>
       <div className="grid2" style={{ alignItems: "start" }}>
@@ -4364,7 +3473,7 @@ function TabZoo({ S, M, upd, notacao, cur, cx }) {
                       >
                         {EMBALAGENS.map((em) => (
                           <option key={em.id} value={em.id}>
-                            {em.label()}
+                            {rotEmbalagem(em)}
                           </option>
                         ))}
                       </select>
@@ -5091,7 +4200,7 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
               >
                 {DIARIAS_POR.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.label()}
+                    {ROT_DIARIAS[d.id]()}
                   </option>
                 ))}
               </select>
@@ -5714,27 +4823,6 @@ function TileKpi({ label, value, sub, tone }) {
   );
 }
 
-function simWith(S, dPreco, dRacao, dFca, dMortPP) {
-  const S2 = JSON.parse(JSON.stringify(S));
-  S2.receita.precoProduto = (S.receita.precoProduto || 0) * (1 + dPreco);
-  if (S2.custo && Array.isArray(S2.custo.racoes))
-    S2.custo.racoes.forEach((r) => {
-      r.preco = (r.preco || 0) * (1 + dRacao);
-    });
-  S2.zoo.fca = (S.zoo.fca || 0) * (1 + dFca);
-  S2.zoo.mortalidade = Math.min(95, Math.max(0, (S.zoo.mortalidade || 0) + dMortPP));
-  return compute(S2);
-}
-
-const triSample = (min, mode, max) => {
-  if (max <= min) return mode;
-  const u = Math.random(),
-    f = (mode - min) / (max - min);
-  return u < f
-    ? min + Math.sqrt(u * (max - min) * (mode - min))
-    : max - Math.sqrt((1 - u) * (max - min) * (max - mode));
-};
-
 function PieComp({ data, title, cur, cx }) {
   const tot = data.reduce((a, e) => a + e.value, 0) || 1;
   return (
@@ -6268,9 +5356,24 @@ function TabResultados({
           </ResponsiveContainer>
         </div>
       </div>
-      <PieComp data={M.coePie} title={tr("Composição do custo (COE)", "Cost composition (EOC)")} cur={cur} cx={cx} />
-      <PieComp data={M.cotPie} title={tr("Composição do custo (COT)", "Cost composition (TOC)")} cur={cur} cx={cx} />
-      <PieComp data={M.custoPie} title={tr("Composição do custo (CTP)", "Cost composition (TPC)")} cur={cur} cx={cx} />
+      <PieComp
+        data={rotular(M.coePie)}
+        title={tr("Composição do custo (COE)", "Cost composition (EOC)")}
+        cur={cur}
+        cx={cx}
+      />
+      <PieComp
+        data={rotular(M.cotPie)}
+        title={tr("Composição do custo (COT)", "Cost composition (TOC)")}
+        cur={cur}
+        cx={cx}
+      />
+      <PieComp
+        data={rotular(M.custoPie)}
+        title={tr("Composição do custo (CTP)", "Cost composition (TPC)")}
+        cur={cur}
+        cx={cx}
+      />
       <div className="card" style={{ padding: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 6 }}>
           <CardT nomb={true}>{tr("Análise de risco", "Risk analysis")}</CardT>
@@ -6773,7 +5876,8 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
   const setRef = (idx, k, v) => setRefs(refs.map((r, j) => (j === idx ? { ...r, [k]: v } : r)));
   const hoje = new Date().toLocaleDateString(locale(), { day: "2-digit", month: "2-digit", year: "numeric" });
   const totInv = M.investTotal || 1;
-  const totCusto = M.custoPie.reduce((a, e) => a + e.value, 0) || 1;
+  const composicao = rotular(M.custoPie);
+  const totCusto = composicao.reduce((a, e) => a + e.value, 0) || 1;
   const esc = ESCALON.find((e) => e.id === S.zoo.escalonamento) || ESCALON[0];
   const abnt = (r) =>
     `${(r.autor || "").toUpperCase()}. ${r.titulo || ""}. ${r.fonte || ""}${r.ano ? ", " + r.ano : ""}.`
@@ -7090,7 +6194,7 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
             </tr>
           </thead>
           <tbody>
-            {M.custoPie.map((e, i2) => (
+            {composicao.map((e, i2) => (
               <tr key={i2}>
                 <td>{e.name}</td>
                 <td>{money(e.value, cur, cx)}</td>
@@ -7126,8 +6230,8 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
         <div style={{ height: 200, margin: "8px 0" }}>
           <ResponsiveContainer>
             <PieChart>
-              <Pie data={M.custoPie} dataKey="value" nameKey="name" innerRadius={44} outerRadius={78} paddingAngle={2}>
-                {M.custoPie.map((e, i2) => (
+              <Pie data={composicao} dataKey="value" nameKey="name" innerRadius={44} outerRadius={78} paddingAngle={2}>
+                {composicao.map((e, i2) => (
                   <Cell key={i2} fill={CHART_COLORS[i2 % CHART_COLORS.length]} />
                 ))}
               </Pie>

@@ -16,9 +16,30 @@ A plataforma funciona sem internet. Somente a consulta da cotação do dólar ao
 
 ## Situação atual
 
-**Versão em correção. Não utilizar para decisões reais de investimento.**
+**Versão em validação. Não utilizar para decisões reais de investimento.**
 
-Na validação apresentada no TCC, os 20 confrontos de indicadores com as planilhas de referência ficaram fora da tolerância. As causas estão em investigação e cada correção é registrada na aba Issues.
+O viveiro escavado reproduz os custos e os indicadores publicados por Castilho-Barros et al. (2020). Os fluxos de caixa dos cinco estudos de referência reproduzem o VPL e a TIR publicados. Os demais sistemas são modelos a calibrar pelo usuário. As pendências estão na aba Issues.
+
+## Organização do código
+
+| Arquivo | Conteúdo |
+|---|---|
+| `motor.js` | Núcleo de cálculo: funções puras, sem dependência da interface |
+| `modelos.js` | Parâmetros padrão, faixas por espécie e os sete modelos de sistema |
+| `aquavalis.jsx` | Interface (React) |
+| `testes/` | Testes automáticos do núcleo |
+| `gerar-html.js` | Gera o `aquavalis.html` |
+| `aquavalis.html` | Plataforma pronta para uso, gerada a partir dos arquivos acima |
+
+## Para desenvolver
+
+É preciso ter o Node.js 22 ou mais recente.
+
+```
+npm install      # instala as dependências
+npm test         # roda os testes do núcleo de cálculo
+npm run build    # gera o aquavalis.html
+```
 
 ## Tecnologias
 
