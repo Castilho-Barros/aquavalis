@@ -4,9 +4,11 @@
 
    Idiomas ativos: pt-BR, en-GB, en-US e de (alemão).
    Motor de custos no padrão Martin/CUSTAGRI (COE → COT → CTP).
-   Caso-base do viveiro (regressão): VPL US$ 109.373,58 · TIR 74,36% ·
-   TIRm 32,41% · payback 1,79 ano · RBC 1,36 · IL 19,05% ·
-   MB sobre COE/COT/CTP 39,3% / 23,5% / 23,0%.
+   Caso-base do viveiro (regressão): CTP US$ 63.097,47 · VPL US$ 7.855,48 ·
+   TIR 18,40% · TIRm 13,66% · payback 4,43 anos · RBC 1,26 · IL 13,32% ·
+   MB sobre COE/COT/CTP 30,7% / 15,4% / 7,3%. Confere com as Tabelas 2, 3 e 5
+   de Castilho-Barros et al. (2020), 3 ha e 700 g. Lá o índice de lucratividade
+   é medido sobre o CTP (6,77%); aqui, sobre o COT.
 
    Fonte recuperada do build aquavalis.html (versão de 10/09/2026, quatro
    idiomas). A conversão de volta para JSX foi verificada: compila byte a
@@ -91,6 +93,28 @@ const US_MAP = {
 const US_RE = new RegExp("\\b(" + Object.keys(US_MAP).join("|") + ")\\b", "g");
 const toUS = (s) => (typeof s === "string" && s ? s.replace(US_RE, (m) => US_MAP[m] || m) : s);
 const DE = {
+  "Ração calculada sobre": "Futter berechnet auf",
+  "ganho de peso": "Gewichtszunahme",
+  "biomassa final": "Endbiomasse",
+  automático: "automatisch",
+  informado: "eingegeben",
+  "Nº de ciclos no ano": "Anzahl der Zyklen im Jahr",
+  "Com essa duração cabem no ano, em cada unidade, no máximo":
+    "Bei dieser Dauer passen je Einheit höchstens in das Jahr:",
+  "Ciclos por ano (informado)": "Zyklen pro Jahr (eingegeben)",
+  "Salários pagos": "Gezahlte Gehälter",
+  "ano inteiro": "ganzes Jahr",
+  "Nº de salários por ciclo": "Gehälter je Zyklus",
+  "Custo anual dos fixos, sem encargos": "Jahreskosten der Festangestellten, ohne Lohnnebenkosten",
+  "Ano inteiro = 13,33 salários (12 meses + 13º + 1/3 de férias). Por ciclo = nº de salários por ciclo × ciclos por ano.":
+    "Ganzes Jahr = 13,33 Gehälter (12 Monate + 13. Gehalt + 1/3 Urlaubsgeld). Je Zyklus = Gehälter je Zyklus × Zyklen pro Jahr.",
+  "Juros sobre o capital investido": "Zinsen auf das investierte Kapital",
+  "+ Juros sobre o capital investido (opcional)": "+ Zinsen auf das investierte Kapital (optional)",
+  "% a.a.": "% p. a.",
+  "Os juros incidem sobre metade do valor das construções e dos equipamentos (capital médio) e sobre o valor integral de licenças e projetos.":
+    "Die Zinsen fallen auf die Hälfte des Werts von Bauten und Ausrüstung (durchschnittliches Kapital) und auf den vollen Wert von Genehmigungen und Planung an.",
+  "Financiar também os encargos sociais": "Auch die Lohnnebenkosten finanzieren",
+  "Rampa de produção": "Produktionsanlauf",
   "Fontes: SELIC/SGS — Banco Central; prêmio de risco — EMBI+ Brasil (IPEAData); Tesouro Direto para rentabilidade de títulos. A data herda a data do câmbio (":
     "Quellen: SELIC/SGS — Zentralbank; Risikoprämie — EMBI+ Brasilien (IPEAData); Tesouro Direto für Anleiherenditen. Das Datum übernimmt das Wechselkursdatum (",
   "); a busca ao vivo entra no produto real. A TMA baliza o VPL/VPLa e é marcada no gráfico de TIR/TIRm.":
@@ -264,8 +288,8 @@ const DE = {
   "Fora da faixa típica de": "Außerhalb der typischen Spanne für",
   típico: "typisch",
   Referência: "Referenz",
-  "Ciclos/ano = 365 ÷ dias do ciclo (valor fracionado), inclusive no povoamento único — a mesma unidade pode repetir o ciclo ao longo do ano. Produção, receita e custos variáveis (ração, alevinos) escalam com os ciclos; mão de obra, encargos e depreciação são anuais. A relação crescimento × tempo (TGC/SGR) refina esse cálculo no próximo pacote.":
-    "Zyklen/Jahr = 365 ÷ Zyklustage (auch gebrochen), einschließlich beim einmaligen Besatz — dieselbe Einheit kann den Zyklus im Laufe des Jahres wiederholen. Produktion, Erlös und variable Kosten (Futter, Setzlinge) skalieren mit den Zyklen; Arbeitskosten, Lohnnebenkosten und Abschreibung sind jährlich. Der Zusammenhang Wachstum × Zeit (TGC/SGR) verfeinert diese Berechnung im nächsten Paket.",
+  "Ciclos por ano no modo automático = 365 ÷ dias do ciclo (valor fracionado), inclusive no povoamento único. No modo informado, o analista define quantos ciclos cabem no ano, por exemplo quando o inverno limita o cultivo. Produção, receita, ração, alevinos e insumos adicionais acompanham os ciclos; outros custos e depreciação são anuais; a mão de obra segue a opção escolhida na aba Custos. A relação crescimento × tempo (TGC/SGR) refina esse cálculo no próximo pacote.":
+    "Zyklen pro Jahr im automatischen Modus = 365 ÷ Zyklustage (auch gebrochen), einschließlich beim einmaligen Besatz. Im Eingabemodus legt der Analyst fest, wie viele Zyklen in das Jahr passen, etwa wenn der Winter die Haltung begrenzt. Produktion, Erlös, Futter, Setzlinge und zusätzliche Betriebsmittel folgen den Zyklen; sonstige Kosten und Abschreibung sind jährlich; die Arbeitskosten folgen der Auswahl im Reiter Kosten. Der Zusammenhang Wachstum × Zeit (TGC/SGR) verfeinert diese Berechnung im nächsten Paket.",
   "Resultados derivados": "Abgeleitete Ergebnisse",
   "Ciclos por ano (calculado)": "Zyklen pro Jahr (berechnet)",
   "Nº inicial de peixes": "Anfangsbestand (Fische)",
@@ -372,8 +396,8 @@ const DE = {
   "Custo Operacional Total (padrão)": "Gesamte Betriebskosten (Standard)",
   "Base de cálculo por ciclo produtivo. O fluxo de caixa anual usa (Receita − base selecionada) × ":
     "Berechnungsbasis je Produktionszyklus. Der jährliche Zahlungsstrom verwendet (Erlös − gewählte Basis) × ",
-  " ciclos/ano. Sem seleção do analista, a plataforma adota o COT como padrão. A base escolhida também define o ponto de nivelamento de referência do IVP.":
-    " Zyklen/Jahr. Ohne Auswahl des Analysten verwendet die Plattform standardmäßig die GBK. Die gewählte Basis legt zugleich die Referenz-Gewinnschwelle des PVI fest.",
+  " ciclos/ano. O caso-base do viveiro abre com o CTP, como no estudo de referência; os demais sistemas abrem com o COT. A base escolhida também define o ponto de nivelamento de referência do IVP.":
+    " Zyklen/Jahr. Der Teich-Basisfall öffnet wie in der Referenzstudie mit der GPK; die übrigen Systeme öffnen mit der GBK. Die gewählte Basis legt zugleich die Referenz-Gewinnschwelle des PVI fest.",
   "Financiamento do custeio (capital de giro)": "Betriebsmittelfinanzierung (Umlaufkapital)",
   " por ciclo": " je Zyklus",
   "O projeto necessita de financiamento para o custeio da produção":
@@ -544,8 +568,8 @@ const DE = {
   "no índice absoluto (PE − PN), valores positivos indicam o ponto de nivelamento abaixo da produção estimada — a produção cobre o custo total com folga (favorável); valores negativos indicam o ponto de nivelamento acima da produção estimada — a produção é insuficiente para cobrir o custo total. No índice relativo (PN/PE), valores abaixo de 1 são favoráveis.":
     "im absoluten Index (GP − GS) bedeuten positive Werte, dass die Gewinnschwelle unter der geschätzten Produktion liegt — die Produktion deckt die Gesamtkosten mit Spielraum (günstig); negative Werte bedeuten, dass die Gewinnschwelle über der geschätzten Produktion liegt — die Produktion reicht nicht aus, um die Gesamtkosten zu decken. Im relativen Index (GS/GP) sind Werte unter 1 günstig.",
   "Metodologia e validação": "Methodik und Validierung",
-  "Os indicadores seguem o fluxo de caixa descontado (VPL, VPLa, TIR, TIRm, RBC e payback) e os índices econômicos de rentabilidade (margem bruta, índice de lucratividade, ponto de nivelamento e índice de viabilidade da produtividade). A margem bruta é medida sobre o custo — MB = (RB − custo) ÷ custo × 100 — e é apresentada nos três níveis (COE, COT e CTP), assim como o ponto de nivelamento (PN = custo ÷ preço). O índice de lucratividade é medido sobre a receita: IL = LO ÷ RB × 100, com LO = RB − COT. A base de cálculo do COE, COT e CTP é o ciclo produtivo; o fluxo de caixa anual multiplica o custo do ciclo pelo número de ciclos por ano, tomando como base o custo selecionado pelo analista (COT ou CTP; padrão COT). O motor de cálculo da plataforma foi desenvolvido e aferido tendo como modelo de referência Castilho-Barros et al. (2020), reproduzindo os indicadores publicados para o cenário-base com diferença inferior a 0,2%. As demais referências da base bibliográfica embasam parâmetros e servem de balizadores para a interpretação dos resultados pelo analista.":
-    "Die Kennzahlen folgen der diskontierten Zahlungsstromrechnung (NPV, ANPV, IRR, MIRR, BCR und Amortisationsdauer) sowie den wirtschaftlichen Rentabilitätsindizes (Bruttomarge, Rentabilitätsindex, Gewinnschwelle und Produktivitäts-Wirtschaftlichkeitsindex). Die Bruttomarge wird auf die Kosten bezogen — BM = (BE − Kosten) ÷ Kosten × 100 — und auf allen drei Ebenen ausgewiesen (EBK, GBK und GPK), ebenso die Gewinnschwelle (GS = Kosten ÷ Preis). Der Rentabilitätsindex wird auf den Erlös bezogen: RI = BG ÷ BE × 100, mit BG = BE − GBK. Berechnungsbasis von EBK, GBK und GPK ist der Produktionszyklus; der jährliche Zahlungsstrom multipliziert die Kosten des Zyklus mit der Zahl der Zyklen pro Jahr und legt dabei die vom Analysten gewählten Kosten zugrunde (GBK oder GPK; Standard GBK). Der Rechenkern der Plattform wurde anhand von Castilho-Barros et al. (2020) als Referenzmodell entwickelt und geprüft und gibt die veröffentlichten Kennzahlen für das Basisszenario mit einer Abweichung von unter 0,2 % wieder. Die übrigen Quellen der Literaturbasis stützen die Parameter und dienen dem Analysten als Orientierung bei der Auslegung der Ergebnisse.",
+  "Os indicadores seguem o fluxo de caixa descontado (VPL, VPLa, TIR, TIRm, RBC e payback) e os índices econômicos de rentabilidade (margem bruta, índice de lucratividade, ponto de nivelamento e índice de viabilidade da produtividade). A margem bruta é medida sobre o custo — MB = (RB − custo) ÷ custo × 100 — e é apresentada nos três níveis (COE, COT e CTP), assim como o ponto de nivelamento (PN = custo ÷ preço). O índice de lucratividade é medido sobre a receita: IL = LO ÷ RB × 100, com LO = RB − COT. A base de cálculo do COE, COT e CTP é o ciclo produtivo; o fluxo de caixa anual multiplica o custo do ciclo pelo número de ciclos por ano, tomando como base o custo selecionado pelo analista (COT ou CTP). O caso-base do viveiro escavado foi aferido com Castilho-Barros et al. (2020), no cenário de 3 ha e peixes de 700 g: com um ciclo por ano, sem rampa de produção e com o fluxo de caixa sobre o CTP, a plataforma reproduz a receita bruta, o CTP, o resultado, a TIR, a TIRm, o VPL e o payback publicados com diferença inferior a 0,1%. Essa aferição não se estende aos demais sistemas nem a análises com premissas diferentes. As demais referências da base bibliográfica embasam parâmetros e servem de balizadores para a interpretação dos resultados pelo analista.":
+    "Die Kennzahlen folgen der diskontierten Zahlungsstromrechnung (NPV, ANPV, IRR, MIRR, BCR und Amortisationsdauer) sowie den wirtschaftlichen Rentabilitätsindizes (Bruttomarge, Rentabilitätsindex, Gewinnschwelle und Produktivitäts-Wirtschaftlichkeitsindex). Die Bruttomarge wird auf die Kosten bezogen — BM = (BE − Kosten) ÷ Kosten × 100 — und auf allen drei Ebenen ausgewiesen (EBK, GBK und GPK), ebenso die Gewinnschwelle (GS = Kosten ÷ Preis). Der Rentabilitätsindex wird auf den Erlös bezogen: RI = BG ÷ BE × 100, mit BG = BE − GBK. Berechnungsbasis von EBK, GBK und GPK ist der Produktionszyklus; der jährliche Zahlungsstrom multipliziert die Kosten des Zyklus mit der Zahl der Zyklen pro Jahr und legt dabei die vom Analysten gewählten Kosten zugrunde (GBK oder GPK). Der Teich-Basisfall wurde mit Castilho-Barros et al. (2020) abgeglichen, im Szenario mit 3 ha und Fischen von 700 g: Mit einem Zyklus pro Jahr, ohne Produktionsanlauf und mit dem Zahlungsstrom auf Basis der GPK gibt die Plattform Bruttoerlös, GPK, Ergebnis, IRR, MIRR, NPV und Amortisationsdauer mit einer Abweichung von unter 0,1 % wieder. Dieser Abgleich gilt weder für die übrigen Systeme noch für Analysen mit anderen Annahmen. Die übrigen Quellen der Literaturbasis stützen die Parameter und dienen dem Analysten als Orientierung bei der Auslegung der Ergebnisse.",
   "Nenhuma referência cadastrada.": "Keine Quelle erfasst.",
   "Documento gerado pela plataforma AquaValis v": "Dokument erstellt mit der Plattform AquaValis v",
   "valores em": "Werte in",
@@ -558,8 +582,8 @@ const DE = {
   "Custo médio": "Durchschnittskosten",
   "Comparação de sistemas de produção": "Vergleich der Produktionssysteme",
   "tilápia · casos-base": "Tilapia · Basisfälle",
-  "Compara os casos-base de viveiro escavado, tanque-rede e bioflocos para o mesmo produto (tilápia). Para ser justa, usa a mesma TMA, horizonte e câmbio e, opcionalmente, o mesmo preço de venda.":
-    "Vergleicht die Basisfälle von Erdteich, Netzgehege und Biofloc für dasselbe Produkt (Tilapia). Für einen fairen Vergleich werden dieselbe MAR, derselbe Zeithorizont und derselbe Wechselkurs sowie optional derselbe Verkaufspreis verwendet.",
+  "Compara os casos-base de viveiro escavado, tanque-rede e bioflocos para o mesmo produto (tilápia). Para ser justa, usa a mesma TMA, horizonte, câmbio, rampa de produção e base do fluxo de caixa (COT) e, opcionalmente, o mesmo preço de venda. Por isso, os valores do viveiro aqui diferem dos exibidos na aba Resultados. Ciclos por ano e mão de obra seguem cada caso-base: o viveiro paga salários só durante o ciclo; os demais, o ano inteiro.":
+    "Vergleicht die Basisfälle Erdteich, Netzgehege und Biofloc für dasselbe Produkt (Tilapia). Für einen fairen Vergleich gelten derselbe Kalkulationszins, Zeithorizont, Wechselkurs, Produktionsanlauf und dieselbe Basis des Zahlungsstroms (GBK) sowie wahlweise derselbe Verkaufspreis. Daher weichen die Teichwerte hier von denen im Reiter Ergebnisse ab. Zyklen pro Jahr und Arbeitskosten folgen dem jeweiligen Basisfall: Der Teich zahlt Gehälter nur während des Zyklus, die übrigen Systeme das ganze Jahr.",
   "Harmonizar o preço de venda entre os sistemas": "Verkaufspreis über die Systeme angleichen",
   "Preço de comparação": "Vergleichspreis",
   "Cada sistema usa o preço do seu próprio caso-base.": "Jedes System verwendet den Preis seines eigenen Basisfalls.",
@@ -642,6 +666,22 @@ const tr = (pt, en) => {
 };
 
 const LBL_EN = {
+  Escritório: "Office",
+  Galpão: "Shed",
+  "Instalações elétricas": "Electrical system",
+  "Rede de despesca (25 mm, 30 m)": "Harvest net (25 mm, 30 m)",
+  "Aeradores (2 hp)": "Aerators (2 hp)",
+  "Tubo de PVC 100 mm": "PVC pipe 100 mm",
+  "Tubo de PVC 150 mm": "PVC pipe 150 mm",
+  "Joelho de PVC 100 mm": "PVC elbow 100 mm",
+  "Balança de despesca (50 kg)": "Harvest scale (50 kg)",
+  "Balança de precisão (10 kg)": "Precision scale (10 kg)",
+  "Balança de despesca (150 kg)": "Harvest scale (150 kg)",
+  "Rede de biometria": "Sampling net",
+  pHmetro: "pH meter",
+  Telefone: "Telephone",
+  "Fertilização química": "Chemical fertilisation",
+  "Calcário agrícola": "Agricultural limestone",
   COT: "TOC",
   CTP: "TPC",
   "PTAX (venda) — Banco Central do Brasil · API Olinda": "PTAX (ask) — Central Bank of Brazil · Olinda API",
@@ -747,6 +787,22 @@ const LBL_EN = {
 };
 
 const LBL_DE = {
+  Escritório: "Büro",
+  Galpão: "Lagerhalle",
+  "Instalações elétricas": "Elektroinstallation",
+  "Rede de despesca (25 mm, 30 m)": "Abfischnetz (25 mm, 30 m)",
+  "Aeradores (2 hp)": "Belüfter (2 PS)",
+  "Tubo de PVC 100 mm": "PVC-Rohr 100 mm",
+  "Tubo de PVC 150 mm": "PVC-Rohr 150 mm",
+  "Joelho de PVC 100 mm": "PVC-Bogen 100 mm",
+  "Balança de despesca (50 kg)": "Erntewaage (50 kg)",
+  "Balança de precisão (10 kg)": "Präzisionswaage (10 kg)",
+  "Balança de despesca (150 kg)": "Erntewaage (150 kg)",
+  "Rede de biometria": "Probenetz",
+  pHmetro: "pH-Messgerät",
+  Telefone: "Telefon",
+  "Fertilização química": "Mineraldüngung",
+  "Calcário agrícola": "Landwirtschaftlicher Kalk",
   COT: "GBK",
   CTP: "GPK",
   "PTAX (venda) — Banco Central do Brasil · API Olinda": "PTAX (Verkauf) — Zentralbank von Brasilien · Olinda-API",
@@ -977,8 +1033,11 @@ const emUSD = (o, k, cx) => {
   const v = (o && +o[k]) || 0;
   return moedaDe(o, k) === "BRL" ? (cx > 0 ? v / cx : 0) : v;
 };
+// Frações longas (como R$ 0,12 ÷ 3,50) aparecem arredondadas: 4 casas até 10 e 2 casas acima disso.
+// O cálculo continua com o valor exato.
+const curto = (v) => (typeof v === "number" && +v.toFixed(6) !== v ? +v.toFixed(Math.abs(v) < 10 ? 4 : 2) : v);
 const naMoeda = (o, k, cur, cx) =>
-  moedaDe(o, k) === cur ? o[k] : +(emUSD(o, k, cx) * (cur === "BRL" ? cx : 1)).toFixed(4);
+  moedaDe(o, k) === cur ? curto(o[k]) : curto(emUSD(o, k, cx) * (cur === "BRL" ? cx : 1));
 const cent = (v) => Math.round(+(v * 100).toFixed(6)) / 100;
 const gravar = (o, k, v, cur) => {
   o[k] = v;
@@ -1237,7 +1296,13 @@ const ESPECIES_MOL = [
 ];
 
 const REGIME_AREA = { tipo: "propria", aluguel: 0, custoOport: 0 };
-const CTP_CFG = { remEmpregadorInc: false, remEmpregador: 0, amortizacaoInc: false };
+const CTP_CFG = {
+  remEmpregadorInc: false,
+  remEmpregador: 0,
+  amortizacaoInc: false,
+  jurosCapitalInc: false,
+  jurosCapitalTaxa: 0.075,
+};
 const TMA_FONTES = [
   ["selic", "SELIC (BCB)"],
   ["sgs", "Séries Temporais (SGS/BCB)"],
@@ -1337,6 +1402,18 @@ const DIARIAS_POR = [
   { id: "outro", label: () => tr("outro período", "other period"), vezes: (cu) => +cu.moTempVezes || 0 },
 ];
 const diariasPor = (cu) => DIARIAS_POR.find((d) => d.id === cu.moTempPor) || DIARIAS_POR[2];
+// Mão de obra fixa: folha do ano inteiro (12 meses + 13º + 1/3 de férias) ou só os salários de cada ciclo.
+const SALARIOS_ANO = 13.33;
+const fixosPorCiclo = (cu) => cu.moFixosPor === "ciclo";
+const salariosFixosAno = (cu, ciclosAno) =>
+  fixosPorCiclo(cu) ? (+cu.moFixosSalariosCiclo || 0) * ciclosAno : SALARIOS_ANO;
+// Ciclos por ano: calculados pela duração do ciclo ou informados pelo analista (zoo.ciclosAno).
+const ciclosPossiveis = (z) => 365 / Math.max(1, z.cicloDias || 1);
+const ciclosInformados = (z) => z.ciclosAno != null;
+const ciclosPorAno = (z) => (ciclosInformados(z) ? Math.max(0, +z.ciclosAno || 0) : ciclosPossiveis(z));
+// Juros sobre o capital investido: valor médio (50%) de construções e equipamentos e valor integral de
+// licenças e projetos. A área fica de fora porque já tem o custo de oportunidade.
+const pesoCapital = (i) => (i.classe === "terra" ? 0 : i.classe === "admin" ? 1 : 0.5);
 const ESCALON = [
   { id: "unico", label: () => tr("Único povoamento", "Single stocking"), dias: null },
   { id: "semanal", label: () => tr("Povoamento semanal", "Weekly stocking"), dias: 7 },
@@ -1351,6 +1428,9 @@ const ESCALON = [
 const GRAD5 = ["#1F9E76", "#86B94C", "#E3BE45", "#E08A3C", "#D2603A"];
 const gradColor = (share, maxShare) =>
   !maxShare || maxShare <= 0 ? t.faint : GRAD5[Math.min(4, Math.max(0, Math.floor((share / maxShare) * 4.999)))];
+// Caso-base do viveiro: Castilho-Barros et al. (2020), Aquaculture 515, 734551 — cenário de 3 ha, peixes de 700 g.
+// Investimentos da Tabela 2 e custos da Tabela 3. O artigo converte os valores a US$ 1,00 = R$ 3,50 (abr/2018).
+const abr18 = (reais) => reais / 3.5;
 const VIVEIRO = {
   id: "viveiro",
   nome: "Viveiro escavado",
@@ -1360,7 +1440,8 @@ const VIVEIRO = {
   tipo: "Piscicultura de água doce",
   unidadeNome: "Viveiros",
   fase: "Engorda",
-  params: { ...PARAMS },
+  // Como no artigo: sem rampa de produção e com o fluxo de caixa calculado sobre o CTP.
+  params: { ...PARAMS, rampaAtiva: false, fluxoBase: "ctp" },
   zoo: {
     nUnidades: 3,
     areaPorUnidade: 1,
@@ -1369,43 +1450,67 @@ const VIVEIRO = {
     pesoFinal: 0.7,
     mortalidade: 20,
     fca: 1.5,
+    racaoBase: "final",
     cicloDias: 190,
+    ciclosAno: 1,
     escalonamento: "unico",
     especie: "tilapia",
   },
   invest: [
     { nome: "Aquisição da área", v: 0, vida: 0, classe: "terra" },
-    { nome: "Terraplenagem e construção dos viveiros", v: 3648.293, vida: 25, classe: "civil", porUnidade: true },
-    { nome: "Aeradores e bombas", un: "conjunto", v: 4e3, vida: 10, classe: "equip" },
-    { nome: "Equipamentos de despesca e apoio", un: "conjunto", v: 2847.91, vida: 5, classe: "equip" },
-    { nome: "Licenciamento ambiental", un: "servico", v: 1857.14, vida: 0, classe: "admin" },
-    { nome: "Projeto e regularização (3%)", un: "servico", v: 652.21, vida: 0, classe: "admin" },
+    {
+      nome: "Terraplenagem e construção dos viveiros",
+      un: "horas",
+      qtd: 24,
+      v: abr18(150),
+      vida: 0,
+      classe: "civil",
+      porUnidade: true,
+    },
+    { nome: "Escritório", un: "m2", qtd: 6, v: abr18(1200), vida: 10, classe: "civil" },
+    { nome: "Galpão", un: "m2", qtd: 30, v: abr18(500), vida: 10, classe: "civil" },
+    { nome: "Instalações elétricas", un: "conjunto", v: abr18(5000), vida: 10, classe: "civil" },
+    { nome: "Rede de despesca (25 mm, 30 m)", v: abr18(1700), vida: 5, classe: "equip" },
+    { nome: "Aeradores (2 hp)", qtd: 8, v: abr18(1890), vida: 5, classe: "equip" },
+    { nome: "Tubo de PVC 100 mm", qtd: 25, v: abr18(180), vida: 5, classe: "equip" },
+    { nome: "Tubo de PVC 150 mm", qtd: 5, v: abr18(200), vida: 5, classe: "equip" },
+    { nome: "Joelho de PVC 100 mm", qtd: 10, v: abr18(35), vida: 5, classe: "equip" },
+    { nome: "Balança de despesca (50 kg)", v: abr18(60), vida: 5, classe: "equip" },
+    { nome: "Balança de precisão (10 kg)", v: abr18(138), vida: 5, classe: "equip" },
+    { nome: "Balança de despesca (150 kg)", v: abr18(460), vida: 5, classe: "equip" },
+    { nome: "Rede de biometria", v: abr18(60), vida: 5, classe: "equip" },
+    { nome: "pHmetro", v: abr18(1100), vida: 5, classe: "equip" },
+    { nome: "Licenciamento ambiental", un: "servico", v: abr18(6500), vida: 0, classe: "admin" },
+    { nome: "Projeto e regularização (3%)", un: "servico", v: abr18(2069.64), vida: 0, classe: "admin" },
   ],
   custo: {
-    precoAlevino: 0.05,
-    precoRacao: 0.5179,
-    racoes: [{ cat: "Granulada 4 mm", preco: 0.5179, unidade: "kg", share: 100 }],
-    moFixosN: 2,
-    moFixosSalario: 250,
-    moFixosEncargos: 0.8,
-    moTempN: 4,
-    moTempCusto: 150,
+    precoAlevino: abr18(0.12),
+    precoRacao: abr18(1.7),
+    racoes: [{ cat: "Granulada 4 mm", preco: abr18(1.7), unidade: "kg", share: 100 }],
+    // Um funcionário por hectare. A Tabela 3 traz US$ 1.866,67 por funcionário no ciclo, o que equivale
+    // a 6,67 salários (metade dos 13,33 do ano) de US$ 280,00 (R$ 980,00).
+    moFixosN: 3,
+    moFixosSalario: abr18(980),
+    moFixosPor: "ciclo",
+    moFixosSalariosCiclo: 20 / 3,
+    moFixosEncargos: 0.4,
+    moTempN: 2,
+    moTempCusto: abr18(150),
     moTempPeriodos: 1,
-    outros: [
-      { nome: "Energia (bombeamento/aeração)", v: 1e3 },
-      { nome: "Fertilização e calagem", v: 700 },
-      { nome: "Manutenção", v: 400 },
-      { nome: "Sanidade", v: 84.71 },
-      { nome: "Administrativo", v: 100 },
+    moTempPor: "ciclo",
+    outros: [{ nome: "Telefone", v: abr18(1800) }],
+    insumos: [
+      { nome: "Energia elétrica", unidade: "", v: abr18(16632) },
+      { nome: "Fertilização química", unidade: "", v: abr18(3000) },
+      { nome: "Calcário agrícola", unidade: "", v: abr18(600) },
     ],
-    insumos: [],
   },
-  receita: { precoProduto: 1.34286 },
+  receita: { precoProduto: abr18(4.7) },
   regimeArea: { ...REGIME_AREA },
-  ctp: { ...CTP_CFG },
+  ctp: { ...CTP_CFG, remEmpregadorInc: true, remEmpregador: abr18(9800), jurosCapitalInc: true },
   proLabore: { incluir: false, valor: 6e3 },
   fin: { ...FIN_CFG },
-  custeio: { ...CUSTEIO_CFG },
+  custeio: { ...CUSTEIO_CFG, programa: "pronamp", encSociaisInc: true },
 };
 
 const TANQUEREDE = {
@@ -1626,10 +1731,12 @@ function compute(S) {
   const biomassaIni = nInicial * z.pesoInicial;
   const sobrev = 1 - z.mortalidade / 100;
   const nFinal = nInicial * sobrev;
-  const ciclosAno = 365 / Math.max(1, z.cicloDias || 1);
+  const ciclosAno = ciclosPorAno(z);
   const producao = nFinal * z.pesoFinal * ciclosAno;
   const biomassaFinal = nFinal * z.pesoFinal;
-  const racaoKg = Math.max(0, biomassaFinal - biomassaIni) * z.fca * ciclosAno;
+  // O FCA incide sobre o ganho de peso (padrão) ou sobre toda a biomassa final, conforme a escolha do analista.
+  const biomassaFca = z.racaoBase === "final" ? biomassaFinal : Math.max(0, biomassaFinal - biomassaIni);
+  const racaoKg = biomassaFca * z.fca * ciclosAno;
   const produtividade = producao / (baseTotal || 1);
   const proLab = S.proLabore && S.proLabore.incluir ? emUSD(S.proLabore, "valor", cx) : 0;
   const iv = (i) => invTotal(i, z.nUnidades, cx);
@@ -1640,7 +1747,7 @@ function compute(S) {
   const cAlevinos = nInicial * emUSD(cu, "precoAlevino", cx) * ciclosAno;
   const precoRacaoEf = precoRacaoMedio(cu.racoes, cu.precoRacao, cx);
   const cRacao = racaoKg * precoRacaoEf;
-  const cMOfixos = cu.moFixosN * emUSD(cu, "moFixosSalario", cx) * 13.33;
+  const cMOfixos = cu.moFixosN * emUSD(cu, "moFixosSalario", cx) * salariosFixosAno(cu, ciclosAno);
   const cMOtemp = cu.moTempN * emUSD(cu, "moTempCusto", cx) * cu.moTempPeriodos * diariasPor(cu).vezes(cu, ciclosAno);
   const cOutros = cu.outros.reduce((a, o) => a + emUSD(o, "v", cx), 0);
   // Insumos adicionais são informados por ciclo; o custo anual acompanha os ciclos do ano.
@@ -1661,14 +1768,17 @@ function compute(S) {
       : cust.taxaEfetiva != null
         ? cust.taxaEfetiva
         : 0;
-  const custeioFin = coe * pctCust;
+  const custeioFin = (coe + (cust.encSociaisInc ? encSociais : 0)) * pctCust;
   const encFinanceiros = custeioFin * taxaCicloEf;
   const cot = coe + encSociais + encFinanceiros + depEquip;
   const ctpCfg = S.ctp || {};
   const remEmpregador = ctpCfg.remEmpregadorInc ? emUSD(ctpCfg, "remEmpregador", cx) : 0;
   const amortizacao = ctpCfg.amortizacaoInc ? investTotal / N : 0;
   const custoOportArea = ra.tipo === "propria" ? emUSD(ra, "custoOport", cx) : 0;
-  const ctp = cot + depCivil + remEmpregador + amortizacao + custoOportArea;
+  const jurosCapital = ctpCfg.jurosCapitalInc
+    ? (ctpCfg.jurosCapitalTaxa || 0) * (S.invest.reduce((a, i) => a + iv(i) * pesoCapital(i), 0) + proLab)
+    : 0;
+  const ctp = cot + depCivil + remEmpregador + jurosCapital + amortizacao + custoOportArea;
   const preco = emUSD(S.receita, "precoProduto", cx);
   const rb = producao * preco;
   const loOperacional = rb - cot;
@@ -1749,6 +1859,11 @@ function compute(S) {
     (e) => e.value > 0,
   );
   if (remEmpregador) custoPie.push({ name: tr("Remuneração do empregador", "Employer's pay"), value: remEmpregador });
+  if (jurosCapital)
+    custoPie.push({
+      name: tr("Juros sobre o capital investido", "Interest on invested capital"),
+      value: jurosCapital,
+    });
   if (amortizacao) custoPie.push({ name: tr("Amortização", "Amortization"), value: amortizacao });
   if (custoOportArea)
     custoPie.push({ name: tr("Custo de oportunidade da área", "Area opportunity cost"), value: custoOportArea });
@@ -1859,6 +1974,7 @@ function compute(S) {
     custeioFin,
     cust,
     remEmpregador,
+    jurosCapital,
     amortizacao,
     custoOportArea,
     ctp,
@@ -4025,12 +4141,62 @@ function TabZoo({ S, M, upd, notacao, cur, cx }) {
               d={1}
               lever={true}
             />
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div className="lbl" style={{ flex: 1, minWidth: 0 }}>
+                {tr("Ração calculada sobre", "Feed computed on")}
+              </div>
+              <select
+                value={z.racaoBase === "final" ? "final" : "ganho"}
+                onChange={(e) => upd((c) => (c.zoo.racaoBase = e.target.value))}
+                style={{ width: 118, flexShrink: 0, padding: "7px 4px" }}
+              >
+                <option value="ganho">{tr("ganho de peso", "weight gain")}</option>
+                <option value="final">{tr("biomassa final", "final biomass")}</option>
+              </select>
+            </div>
             <Field
               label={tr("Duração do ciclo (dias)", "Cycle duration (days)")}
               v={z.cicloDias}
               on={(x) => upd((c) => (c.zoo.cicloDias = x))}
               step={5}
             />
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div className="lbl" style={{ flex: 1, minWidth: 0 }}>
+                {tr("Ciclos por ano", "Cycles per year")}
+              </div>
+              <select
+                value={ciclosInformados(z) ? "informado" : "auto"}
+                onChange={(e) =>
+                  upd(
+                    (c) =>
+                      (c.zoo.ciclosAno =
+                        e.target.value === "auto" ? null : Math.max(1, Math.floor(ciclosPossiveis(c.zoo)))),
+                  )
+                }
+                style={{ width: 118, flexShrink: 0, padding: "7px 4px" }}
+              >
+                <option value="auto">{tr("automático", "automatic")}</option>
+                <option value="informado">{tr("informado", "entered")}</option>
+              </select>
+            </div>
+            {ciclosInformados(z) && (
+              <Field
+                label={tr("Nº de ciclos no ano", "Number of cycles in the year")}
+                v={z.ciclosAno}
+                on={(x) => upd((c) => (c.zoo.ciclosAno = x))}
+                step={0.5}
+              />
+            )}
+            {ciclosInformados(z) && z.ciclosAno > ciclosPossiveis(z) + 5e-3 && (
+              <div style={{ fontSize: 11.5, color: "#9A6A16", lineHeight: 1.5 }}>
+                {"⚠ "}
+                {tr(
+                  "Com essa duração cabem no ano, em cada unidade, no máximo",
+                  "At this duration, each unit fits at most",
+                )}{" "}
+                {nBR(ciclosPossiveis(z), 2)} {tr("ciclos", "cycles")}.
+              </div>
+            )}
           </div>
           {val.esp && (
             <div
@@ -4078,14 +4244,18 @@ function TabZoo({ S, M, upd, notacao, cur, cx }) {
           )}
           <div style={{ fontSize: 11, color: t.faint, marginTop: 8, lineHeight: 1.5 }}>
             {tr(
-              "Ciclos/ano = 365 ÷ dias do ciclo (valor fracionado), inclusive no povoamento único — a mesma unidade pode repetir o ciclo ao longo do ano. Produção, receita e custos variáveis (ração, alevinos) escalam com os ciclos; mão de obra, encargos e depreciação são anuais. A relação crescimento × tempo (TGC/SGR) refina esse cálculo no próximo pacote.",
-              "Cycles/year = 365 ÷ cycle days (fractional), including single stocking — the same unit can repeat the cycle over the year. Production, revenue and variable costs (feed, fingerlings) scale with cycles; labour, charges and depreciation are annual. The growth × time relationship (TGC/SGR) refines it in the next package.",
+              "Ciclos por ano no modo automático = 365 ÷ dias do ciclo (valor fracionado), inclusive no povoamento único. No modo informado, o analista define quantos ciclos cabem no ano, por exemplo quando o inverno limita o cultivo. Produção, receita, ração, alevinos e insumos adicionais acompanham os ciclos; outros custos e depreciação são anuais; a mão de obra segue a opção escolhida na aba Custos. A relação crescimento × tempo (TGC/SGR) refina esse cálculo no próximo pacote.",
+              "Cycles per year in automatic mode = 365 ÷ cycle days (fractional), including single stocking. In entered mode, the analyst sets how many cycles fit in the year, for instance when winter limits farming. Production, revenue, feed, fingerlings and extra inputs follow the cycles; other costs and depreciation are annual; labour follows the option chosen in the Costs tab. The growth × time relationship (TGC/SGR) refines it in the next package.",
             )}
           </div>
         </Card>
         <Card title={tr("Resultados derivados", "Derived results")} icon="◇">
           <Row
-            label={tr("Ciclos por ano (calculado)", "Cycles per year (computed)")}
+            label={
+              ciclosInformados(z)
+                ? tr("Ciclos por ano (informado)", "Cycles per year (entered)")
+                : tr("Ciclos por ano (calculado)", "Cycles per year (computed)")
+            }
             value={nBR(M.ciclosAno, 2)}
             strong={true}
           />
@@ -4166,7 +4336,7 @@ function TabZoo({ S, M, upd, notacao, cur, cx }) {
                         type="number"
                         min={0}
                         step="any"
-                        value={r.preco}
+                        value={curto(r.preco)}
                         onChange={(e) => upd((c) => (c.custo.racoes[i].preco = +e.target.value))}
                       />
                     </div>
@@ -4418,7 +4588,7 @@ function TabInvest({ S, M, cur, cx, upd, notacao }) {
                                 type="number"
                                 min={0}
                                 step="any"
-                                value={m === moedaDe(it, "v") ? it.v : cent(naMoeda(it, "v", m, cx))}
+                                value={m === moedaDe(it, "v") ? curto(it.v) : cent(naMoeda(it, "v", m, cx))}
                                 onChange={(e) => upd((c) => gravar(c.invest[i], "v", +e.target.value, m))}
                                 title={
                                   moedaDe(it, "v") === m
@@ -4820,11 +4990,49 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
               on={(x) => upd((c) => gravar(c.custo, "moFixosSalario", x, cur))}
               step={10}
             />
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div className="lbl" style={{ flex: 1, minWidth: 0 }}>
+                {tr("Salários pagos", "Salaries paid")}
+              </div>
+              <select
+                value={fixosPorCiclo(cu) ? "ciclo" : "ano"}
+                onChange={(e) =>
+                  upd((c) => {
+                    c.custo.moFixosPor = e.target.value;
+                    if (c.custo.moFixosSalariosCiclo == null)
+                      c.custo.moFixosSalariosCiclo = +(SALARIOS_ANO / (ciclosPorAno(c.zoo) || 1)).toFixed(2);
+                  })
+                }
+                style={{ width: 118, flexShrink: 0, padding: "7px 4px" }}
+              >
+                <option value="ano">{tr("ano inteiro", "whole year")}</option>
+                <option value="ciclo">{tr("por ciclo", "per cycle")}</option>
+              </select>
+            </div>
+            {fixosPorCiclo(cu) && (
+              <Field
+                label={tr("Nº de salários por ciclo", "Salaries per cycle")}
+                v={+(+cu.moFixosSalariosCiclo || 0).toFixed(2)}
+                on={(x) => upd((c) => (c.custo.moFixosSalariosCiclo = x))}
+                step={0.5}
+              />
+            )}
             <PctF
               label={tr("Encargos sociais (CLT)", "Social charges (CLT)")}
               v={cu.moFixosEncargos}
               on={(x) => upd((c) => (c.custo.moFixosEncargos = x))}
             />
+          </div>
+          <Row
+            label={tr("Custo anual dos fixos, sem encargos", "Annual cost of fixed staff, before charges")}
+            value={money(M.cMOfixos, cur, cx)}
+            last={true}
+          />
+          <div style={{ fontSize: 11, color: t.faint, lineHeight: 1.5 }}>
+            {tr(
+              "Ano inteiro = 13,33 salários (12 meses + 13º + 1/3 de férias). Por ciclo = nº de salários por ciclo × ciclos por ano.",
+              "Whole year = 13.33 salaries (12 months + 13th salary + 1/3 holiday bonus). Per cycle = salaries per cycle × cycles per year.",
+            )}
           </div>
           <div
             style={{
@@ -5053,6 +5261,45 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
           />
         </div>
         <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr auto auto",
+            gap: 8,
+            alignItems: "center",
+            padding: "3px 0",
+          }}
+        >
+          <label
+            style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: t.muted, cursor: "pointer" }}
+          >
+            <input
+              type="checkbox"
+              checked={!!S.ctp.jurosCapitalInc}
+              onChange={(e) => upd((c) => (c.ctp.jurosCapitalInc = e.target.checked))}
+            />
+            {tr("+ Juros sobre o capital investido (opcional)", "+ Interest on invested capital (optional)")}
+            {" (" + tr("% a.a.", "% p.a.") + ")"}
+          </label>
+          <input
+            className="num"
+            style={{ width: 70 }}
+            type="number"
+            step={0.5}
+            value={+((S.ctp.jurosCapitalTaxa || 0) * 100).toFixed(4)}
+            disabled={!S.ctp.jurosCapitalInc}
+            onChange={(e) => upd((c) => (c.ctp.jurosCapitalTaxa = (+e.target.value || 0) / 100))}
+          />
+          <span style={{ fontFamily: t.fontM, fontSize: 12.5, color: t.muted }}>{money(M.jurosCapital, cur, cx)}</span>
+        </div>
+        {S.ctp.jurosCapitalInc && (
+          <div style={{ fontSize: 11, color: t.faint, lineHeight: 1.5 }}>
+            {tr(
+              "Os juros incidem sobre metade do valor das construções e dos equipamentos (capital médio) e sobre o valor integral de licenças e projetos.",
+              "Interest applies to half the value of buildings and equipment (average capital) and to the full value of licences and design.",
+            )}
+          </div>
+        )}
+        <div
           style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, alignItems: "center", padding: "3px 0" }}
         >
           <label
@@ -5117,8 +5364,8 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
           ) +
             nBR(M.ciclosAno, 2) +
             tr(
-              " ciclos/ano. Sem seleção do analista, a plataforma adota o COT como padrão. A base escolhida também define o ponto de nivelamento de referência do IVP.",
-              " cycles/year. Without the analyst's selection, the platform adopts the TOC as default. The chosen basis also sets the reference break-even point used by the PVI.",
+              " ciclos/ano. O caso-base do viveiro abre com o CTP, como no estudo de referência; os demais sistemas abrem com o COT. A base escolhida também define o ponto de nivelamento de referência do IVP.",
+              " cycles/year. The pond base case opens with the TPC, as in the reference study; the other systems open with the TOC. The chosen basis also sets the reference break-even point used by the PVI.",
             )}
         </div>
       </Card>
@@ -5225,6 +5472,24 @@ function TabCustos({ S, M, cur, cx, upd, notacao }) {
                 </>
               )}
             </div>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: 12.5,
+                color: t.muted,
+                cursor: "pointer",
+                margin: "8px 0 4px",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={!!cust.encSociaisInc}
+                onChange={(e) => upd((c) => (c.custeio.encSociaisInc = e.target.checked))}
+              />
+              {tr("Financiar também os encargos sociais", "Also finance the social charges")}
+            </label>
             <Row
               label={tr("Custeio financiado (por ciclo)", "Financed working capital (per cycle)")}
               value={money(M.custeioFin / (M.ciclosAno || 1), cur, cx)}
@@ -6735,6 +7000,17 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
             ],
             [tr("Mortalidade", "Mortality"), nBR(S.zoo.mortalidade) + "%"],
             [tr("FCA", "FCR"), nBR(S.zoo.fca, 1)],
+            [
+              tr("Ração calculada sobre", "Feed computed on"),
+              S.zoo.racaoBase === "final" ? tr("biomassa final", "final biomass") : tr("ganho de peso", "weight gain"),
+            ],
+            [
+              tr("Rampa de produção", "Production ramp"),
+              M.rampaAtiva && M.rampaArr
+                ? M.rampaArr.map((r) => nBR(r * 100, 0) + "%").join(" → ")
+                : tr("desativada", "off"),
+            ],
+            [tr("Base do fluxo de caixa", "Cash-flow basis"), trL(M.fluxoBaseLabel)],
             [tr("Produção anual", "Annual production"), nBR(M.producao) + " kg"],
           ]}
         />
@@ -7110,8 +7386,8 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
         </h2>
         <p>
           {tr(
-            "Os indicadores seguem o fluxo de caixa descontado (VPL, VPLa, TIR, TIRm, RBC e payback) e os índices econômicos de rentabilidade (margem bruta, índice de lucratividade, ponto de nivelamento e índice de viabilidade da produtividade). A margem bruta é medida sobre o custo — MB = (RB − custo) ÷ custo × 100 — e é apresentada nos três níveis (COE, COT e CTP), assim como o ponto de nivelamento (PN = custo ÷ preço). O índice de lucratividade é medido sobre a receita: IL = LO ÷ RB × 100, com LO = RB − COT. A base de cálculo do COE, COT e CTP é o ciclo produtivo; o fluxo de caixa anual multiplica o custo do ciclo pelo número de ciclos por ano, tomando como base o custo selecionado pelo analista (COT ou CTP; padrão COT). O motor de cálculo da plataforma foi desenvolvido e aferido tendo como modelo de referência Castilho-Barros et al. (2020), reproduzindo os indicadores publicados para o cenário-base com diferença inferior a 0,2%. As demais referências da base bibliográfica embasam parâmetros e servem de balizadores para a interpretação dos resultados pelo analista.",
-            "Indicators follow discounted cash flow (NPV, ANPV, IRR, MIRR, BCR and payback) and economic profitability indices (gross margin, profitability index and break-even). The platform's engine was developed and checked against Castilho-Barros et al. (2020) as a reference model, reproducing the published indicators for the base scenario within 0.2%. The other references support parameters and guide the analyst's interpretation.",
+            "Os indicadores seguem o fluxo de caixa descontado (VPL, VPLa, TIR, TIRm, RBC e payback) e os índices econômicos de rentabilidade (margem bruta, índice de lucratividade, ponto de nivelamento e índice de viabilidade da produtividade). A margem bruta é medida sobre o custo — MB = (RB − custo) ÷ custo × 100 — e é apresentada nos três níveis (COE, COT e CTP), assim como o ponto de nivelamento (PN = custo ÷ preço). O índice de lucratividade é medido sobre a receita: IL = LO ÷ RB × 100, com LO = RB − COT. A base de cálculo do COE, COT e CTP é o ciclo produtivo; o fluxo de caixa anual multiplica o custo do ciclo pelo número de ciclos por ano, tomando como base o custo selecionado pelo analista (COT ou CTP). O caso-base do viveiro escavado foi aferido com Castilho-Barros et al. (2020), no cenário de 3 ha e peixes de 700 g: com um ciclo por ano, sem rampa de produção e com o fluxo de caixa sobre o CTP, a plataforma reproduz a receita bruta, o CTP, o resultado, a TIR, a TIRm, o VPL e o payback publicados com diferença inferior a 0,1%. Essa aferição não se estende aos demais sistemas nem a análises com premissas diferentes. As demais referências da base bibliográfica embasam parâmetros e servem de balizadores para a interpretação dos resultados pelo analista.",
+            "Indicators follow discounted cash flow (NPV, ANPV, IRR, MIRR, BCR and payback) and economic profitability indices (gross margin, profitability index and break-even). The earthen pond base case was checked against Castilho-Barros et al. (2020), in the scenario with 3 ha and 700 g fish: with one cycle per year, no production ramp and the cash flow based on the TPC, the platform reproduces the published gross revenue, TPC, net result, IRR, MIRR, NPV and payback within 0.1%. This check does not extend to the other systems or to analyses with different assumptions. The other references support parameters and guide the analyst's interpretation.",
           )}
         </p>
         <h2>
@@ -7345,6 +7621,10 @@ function TabComparar({ cur, cx }) {
     () =>
       IDS.map((id) => {
         const S = clone(SYSTEMS[id]);
+        // Mesma régua para todos: rampa, base do fluxo e itens opcionais do CTP são os do padrão da plataforma.
+        S.params = { ...S.params, rampaAtiva: PARAMS.rampaAtiva, fluxoBase: PARAMS.fluxoBase };
+        S.ctp = { ...CTP_CFG };
+        S.custeio = { ...CUSTEIO_CFG };
         if (harmonizar) S.receita.precoProduto = emUSD(precoComp, "v", cx);
         const M = compute(S);
         return { id, nome: S.nome, status: S.status, precoUsado: S.receita.precoProduto, M, i: M.ind };
@@ -7398,8 +7678,8 @@ function TabComparar({ cur, cx }) {
       >
         <p style={{ fontSize: 12.5, color: t.muted, margin: "0 0 12px", lineHeight: 1.5 }}>
           {tr(
-            "Compara os casos-base de viveiro escavado, tanque-rede e bioflocos para o mesmo produto (tilápia). Para ser justa, usa a mesma TMA, horizonte e câmbio e, opcionalmente, o mesmo preço de venda.",
-            "Compares the base cases of earthen pond, net cage and biofloc for the same product (tilapia). To be fair, it uses the same MAR, horizon and exchange rate, and optionally the same sale price.",
+            "Compara os casos-base de viveiro escavado, tanque-rede e bioflocos para o mesmo produto (tilápia). Para ser justa, usa a mesma TMA, horizonte, câmbio, rampa de produção e base do fluxo de caixa (COT) e, opcionalmente, o mesmo preço de venda. Por isso, os valores do viveiro aqui diferem dos exibidos na aba Resultados. Ciclos por ano e mão de obra seguem cada caso-base: o viveiro paga salários só durante o ciclo; os demais, o ano inteiro.",
+            "Compares the base cases of earthen pond, net cage and biofloc for the same product (tilapia). To be fair, it uses the same MAR, horizon, exchange rate, production ramp and cash-flow basis (TOC), and optionally the same sale price. For this reason, the pond figures here differ from those in the Results tab. Cycles per year and labour follow each base case: the pond pays salaries only during the cycle; the others, all year round.",
           )}
         </p>
         <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", marginBottom: 8 }}>
