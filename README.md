@@ -22,11 +22,12 @@ O viveiro escavado reproduz os custos e os indicadores publicados por Castilho-B
 
 ## Versão avaliada no TCC
 
-Os resultados do TCC foram gerados pela versão **v1.0.0**, de 30/12/2026 (commit `aea3dc22eeacf15ea20504c730ee6bee40f77f42`). Para obter exatamente esse código e rodar os 53 testes:
+Os resultados do TCC foram gerados pela versão 1.0.0, de 30/12/2026, identificada pelo commit [`aea3dc22eeacf15ea20504c730ee6bee40f77f42`](https://github.com/Castilho-Barros/aquavalis/tree/aea3dc22eeacf15ea20504c730ee6bee40f77f42). Para obter exatamente esse código e rodar os 53 testes, com Node.js 22 ou mais novo e sem instalar bibliotecas:
 
 ```
-git clone --branch v1.0.0 https://github.com/Castilho-Barros/aquavalis.git
+git clone https://github.com/Castilho-Barros/aquavalis.git
 cd aquavalis
+git checkout aea3dc22eeacf15ea20504c730ee6bee40f77f42
 npm test
 ```
 
@@ -75,7 +76,7 @@ A simulação de Monte Carlo sorteia 800 cenários. Em cada um, quatro desvios i
 | Fator de conversão alimentar | ± 10% |
 | Mortalidade | ± 5 pontos percentuais, limitada de 0% a 95% |
 
-A semente do sorteio é 2026, e a mesma semente repete o mesmo histograma. No caso-base do viveiro, o VPL resulta em P5 de US$ -29.476, P50 de US$ 8.011 e P95 de US$ 43.934. O cálculo está em `simularRisco`, no arquivo `motor.js`. A versão v1.0.0 não tinha semente.
+A semente do sorteio é 2026, e a mesma semente repete o mesmo histograma. No caso-base do viveiro, o VPL resulta em P5 de US$ -29.476, P50 de US$ 8.011 e P95 de US$ 43.934. O cálculo está em `simularRisco`, no arquivo `motor.js`. A versão 1.0.0, avaliada no TCC, não tinha semente.
 
 ## Tecnologias
 
