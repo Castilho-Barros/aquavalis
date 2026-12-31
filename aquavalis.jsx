@@ -275,8 +275,18 @@ const DE = {
   "Data de conversão do dólar": "Datum des Dollarkurses",
   "Buscar (BCB)": "Abrufen (BCB)",
   "Notação de unidades": "Einheitenschreibweise",
-  "Consulta bloqueada pelo navegador — informe a cotação manualmente na aba Sistema. No produto real a busca roda no servidor.":
-    "Abfrage vom Browser blockiert — geben Sie den Kurs im Reiter System manuell ein. Im Produktivbetrieb läuft die Abfrage serverseitig.",
+  "Não foi possível consultar o Banco Central. Verifique a internet ou informe a cotação na aba Sistema.":
+    "Die Zentralbank war nicht erreichbar. Prüfen Sie die Internetverbindung oder geben Sie den Kurs im Reiter System ein.",
+  "O Banco Central não tem cotação para essa data. Escolha outra ou informe o valor na aba Sistema.":
+    "Für dieses Datum liegt kein Kurs der Zentralbank vor. Wählen Sie ein anderes oder geben Sie den Kurs im Reiter System ein.",
+  "cotação informada pelo usuário": "vom Nutzer eingegebener Kurs",
+  " · cotação de ": " · Kurs vom ",
+  "Sem cotação em ": "Kein Kurs am ",
+  " (fim de semana ou feriado). Usada a do último dia útil: ":
+    " (Wochenende oder Feiertag). Verwendet wurde der Kurs des letzten Geschäftstags: ",
+  "A cotação de ": "Der Kurs vom ",
+  " ainda não foi publicada. Usada a do último dia útil: ":
+    " ist noch nicht veröffentlicht. Verwendet wurde der Kurs des letzten Geschäftstags: ",
   "Fonte: ": "Quelle: ",
   "Emitir relatório": "Bericht erstellen",
   "Equipe técnica": "Fachteam",
@@ -1012,32 +1022,53 @@ const notaNC = () =>
     "N/C: não calculado (TIR negativa ou fora da faixa de cálculo).",
     "N/C: not calculated (IRR negative or outside the calculation range).",
   );
+// Cotação do dólar (venda) na data pedida. Fins de semana e feriados não têm cotação: vale a do último
+// dia útil anterior. Devolve { valor, dia, fonte }, null quando o BCB não tem o dado, ou erro se a consulta falhar.
+const isoMenosDias = (iso, n) => {
+  const d = new Date(iso + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().slice(0, 10);
+};
 async function fetchDolarBCB(iso) {
-  const [Y, M, D] = iso.split("-");
+  const ini = isoMenosDias(iso, 15);
+  const mdy = (d) => d.slice(5, 7) + "-" + d.slice(8, 10) + "-" + d.slice(0, 4);
+  const dmy = (d) => d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
+  let respondeu = false;
   try {
-    const url = `https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarDia(dataCotacao=@dataCotacao)?@dataCotacao='${M}-${D}-${Y}'&$top=1&$format=json`;
+    const url = `https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@dataInicial='${mdy(ini)}'&@dataFinalCotacao='${mdy(iso)}'&$top=1&$orderby=dataHoraCotacao%20desc&$format=json&$select=cotacaoVenda,dataHoraCotacao`;
     const r = await fetch(url);
     if (r.ok) {
-      const j = await r.json();
-      const v = j.value && j.value[0];
+      respondeu = true;
+      const v = ((await r.json()).value || [])[0];
       if (v && v.cotacaoVenda)
-        return { valor: +v.cotacaoVenda, fonte: "PTAX (venda) — Banco Central do Brasil · API Olinda" };
-    }
-  } catch (e) {}
-  try {
-    const url = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados?formato=json&dataInicial=${D}/${M}/${Y}&dataFinal=${D}/${M}/${Y}`;
-    const r = await fetch(url);
-    if (r.ok) {
-      const j = await r.json();
-      if (j && j[0] && j[0].valor)
         return {
-          valor: parseFloat(j[0].valor),
-          fonte: "Dólar comercial (venda) · série SGS 1 — Banco Central do Brasil",
+          valor: +v.cotacaoVenda,
+          dia: v.dataHoraCotacao.slice(0, 10),
+          fonte: "PTAX (venda) — Banco Central do Brasil · API Olinda",
         };
     }
   } catch (e) {}
+  try {
+    const url = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados?formato=json&dataInicial=${dmy(ini)}&dataFinal=${dmy(iso)}`;
+    const r = await fetch(url);
+    if (r.ok) {
+      respondeu = true;
+      const v = (await r.json()).pop();
+      if (v && v.valor)
+        return {
+          valor: parseFloat(v.valor),
+          dia: v.data.split("/").reverse().join("-"),
+          fonte: "Dólar comercial (venda) · série SGS 1 — Banco Central do Brasil",
+        };
+    } else if (r.status === 404) respondeu = true;
+  } catch (e) {}
+  if (!respondeu) throw new Error("BCB sem resposta");
   return null;
 }
+const dataLocal = (iso) =>
+  !iso
+    ? "—"
+    : new Date(iso + "T12:00:00").toLocaleDateString(locale(), { day: "2-digit", month: "2-digit", year: "numeric" });
 
 const PROG_CUSTEIO = [
   { id: "pronaf", nome: () => tr("Pronaf — custeio agropecuário", "Pronaf — agricultural working capital") },
@@ -2669,7 +2700,7 @@ function App() {
   const [nomeAnalista, setNomeAnalista] = useState("");
   const [showReport, setShowReport] = useState(false);
   const [dolarInfo, setDolarInfo] = useState({
-    fonte: tr("câmbio de referência (abr/2018)", "reference rate (Apr/2018)"),
+    fonte: "",
     status: "",
   });
   const [systems, setSystems] = useState(() => Object.fromEntries(SYSTEM_LIST.map((s) => [s.id, clone(s)])));
@@ -2701,13 +2732,47 @@ function App() {
   };
   const resetSist = () => setSystems((all) => ({ ...all, [sist]: clone(SYSTEMS[sist]) }));
   const buscarDolar = async () => {
-    setDolarInfo({ fonte: "", status: tr("consultando o BCB…", "querying BCB…") });
-    const r = await fetchDolarBCB(dolarData);
-    if (r) {
-      setS((c) => (c.params.cambio = +r.valor.toFixed(4)));
-      setDolarInfo({ fonte: r.fonte, status: "ok" });
-    } else setDolarInfo({ fonte: "", status: "erro" });
+    if (!dolarData) return;
+    setDolarInfo({ status: "consultando" });
+    try {
+      const r = await fetchDolarBCB(dolarData);
+      if (!r) return setDolarInfo({ status: "vazio" });
+      const valor = +r.valor.toFixed(4);
+      setS((c) => (c.params.cambio = valor));
+      const agora = new Date();
+      const hoje = [agora.getFullYear(), agora.getMonth() + 1, agora.getDate()]
+        .map((n) => String(n).padStart(2, "0"))
+        .join("-");
+      setDolarInfo({ status: "ok", fonte: r.fonte, valor, dia: r.dia, pedida: dolarData, futura: dolarData >= hoje });
+    } catch (e) {
+      setDolarInfo({ status: "erro" });
+    }
   };
+  // Origem do câmbio em uso: consulta ao BCB, valor do caso-base ou valor digitado.
+  const doBCB = dolarInfo.status === "ok" && dolarInfo.valor === +cx;
+  const outroDia = doBCB && dolarInfo.dia !== dolarInfo.pedida;
+  const fonteCambio = doBCB
+    ? trL(dolarInfo.fonte) + tr(" · cotação de ", " · rate of ") + dataLocal(dolarInfo.dia)
+    : +cx === SYSTEMS[sist].params.cambio
+      ? tr("câmbio de referência (abr/2018)", "reference rate (Apr/2018)")
+      : tr("cotação informada pelo usuário", "rate entered by the user");
+  const avisoDia = !outroDia
+    ? ""
+    : (dolarInfo.futura
+        ? tr("A cotação de ", "The rate for ") +
+          dataLocal(dolarInfo.pedida) +
+          tr(
+            " ainda não foi publicada. Usada a do último dia útil: ",
+            " has not been published yet. Rate used is from the last business day: ",
+          )
+        : tr("Sem cotação em ", "No rate on ") +
+          dataLocal(dolarInfo.pedida) +
+          tr(
+            " (fim de semana ou feriado). Usada a do último dia útil: ",
+            " (weekend or holiday). Rate used is from the last business day: ",
+          )) +
+      dataLocal(dolarInfo.dia) +
+      ".";
   const sensResults = useMemo(() => {
     const v = SENS_VARS.find((x) => x.key === sensVar);
     return sensLevels
@@ -2886,21 +2951,29 @@ function App() {
           <div
             style={{
               fontSize: 11,
-              color: dolarInfo.status === "erro" ? t.neg : t.faint,
+              color: dolarInfo.status === "erro" || dolarInfo.status === "vazio" ? t.neg : t.faint,
               fontFamily: t.fontM,
               maxWidth: 340,
             }}
           >
-            {dolarInfo.status === "erro"
-              ? tr(
-                  "Consulta bloqueada pelo navegador — informe a cotação manualmente na aba Sistema. No produto real a busca roda no servidor.",
-                  "Request blocked by the browser — enter the rate manually in the System tab. In production this runs server-side.",
-                )
-              : dolarInfo.status === "consultando o BCB…" || dolarInfo.status === "querying BCB…"
-                ? dolarInfo.status
-                : dolarInfo.fonte
-                  ? tr("Fonte: ", "Source: ") + trL(dolarInfo.fonte)
-                  : ""}
+            {dolarInfo.status === "consultando" ? (
+              tr("consultando o BCB…", "querying BCB…")
+            ) : dolarInfo.status === "erro" ? (
+              tr(
+                "Não foi possível consultar o Banco Central. Verifique a internet ou informe a cotação na aba Sistema.",
+                "Could not reach the Central Bank. Check your internet connection or enter the rate in the System tab.",
+              )
+            ) : dolarInfo.status === "vazio" ? (
+              tr(
+                "O Banco Central não tem cotação para essa data. Escolha outra ou informe o valor na aba Sistema.",
+                "The Central Bank has no rate for this date. Choose another one or enter the rate in the System tab.",
+              )
+            ) : (
+              <>
+                {avisoDia && <div style={{ color: t.ink, fontWeight: 600 }}>{avisoDia}</div>}
+                {tr("Fonte: ", "Source: ") + fonteCambio}
+              </>
+            )}
           </div>
           <button
             className="btn"
@@ -2950,7 +3023,7 @@ function App() {
             sist={sist}
             switchSist={switchSist}
             notacao={notacao}
-            dolarData={dolarData}
+            dolarData={doBCB ? dolarInfo.dia : dolarData}
             cur={cur}
             cx={cx}
           />
@@ -2963,7 +3036,7 @@ function App() {
           <TabResultados
             S={S}
             upd={upd}
-            dolarData={dolarData}
+            dolarData={doBCB ? dolarInfo.dia : dolarData}
             M={M}
             cur={cur}
             cx={cx}
@@ -3020,7 +3093,8 @@ function App() {
           cur={cur}
           cx={cx}
           notacao={notacao}
-          dolarData={dolarData}
+          fonteCambio={fonteCambio}
+          avisoDia={avisoDia}
           nomeAnalista={nomeAnalista}
           setNomeAnalista={setNomeAnalista}
           selInd={selInd}
@@ -5211,7 +5285,7 @@ function TabResultados({
             "Fontes: SELIC/SGS — Banco Central; prêmio de risco — EMBI+ Brasil (IPEAData); Tesouro Direto para rentabilidade de títulos. A data herda a data do câmbio (",
             "Sources: SELIC/SGS — Central Bank; risk premium — EMBI+ Brazil (IPEAData); Treasury Direct for bond yields. Date inherits the exchange date (",
           ) +
-            dolarData +
+            dataLocal(dolarData) +
             tr(
               "); a busca ao vivo entra no produto real. A TMA baliza o VPL/VPLa e é marcada no gráfico de TIR/TIRm.",
               "); live lookup ships in production. MAR benchmarks NPV/ANPV and is marked on the IRR/MIRR chart.",
@@ -5871,7 +5945,20 @@ function RepTable({ rows }) {
   );
 }
 
-function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNomeAnalista, selInd, onClose }) {
+function Report({
+  S,
+  M,
+  refs,
+  setRefs,
+  cur,
+  cx,
+  fonteCambio,
+  avisoDia,
+  nomeAnalista,
+  setNomeAnalista,
+  selInd,
+  onClose,
+}) {
   const [refsOpen, setRefsOpen] = useState(false);
   const setRef = (idx, k, v) => setRefs(refs.map((r, j) => (j === idx ? { ...r, [k]: v } : r)));
   const hoje = new Date().toLocaleDateString(locale(), { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -6098,7 +6185,10 @@ function Report({ S, M, refs, setRefs, cur, cx, dolarData, nomeAnalista, setNome
             [tr("Fase de cultivo", "Culture phase"), S.fase ? trL(S.fase) : "—"],
             [tr("Base de estocagem", "Stocking basis"), nBR(M.baseTotal) + " " + S.unidade],
             [tr("Horizonte de análise", "Analysis horizon"), M.N + " " + tr("anos", "years")],
-            [tr("Câmbio de referência", "Reference exchange"), "R$ " + nBR(cx, 4) + "/US$ (" + dolarData + ")"],
+            [
+              tr("Câmbio de referência", "Reference exchange"),
+              "R$ " + nBR(cx, 4) + "/US$ — " + fonteCambio + (avisoDia ? ". " + avisoDia : ""),
+            ],
           ]}
         />
         <h2>
