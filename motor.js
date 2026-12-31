@@ -483,3 +483,30 @@ export const triSample = (min, mode, max, sorteio = Math.random) => {
     ? min + Math.sqrt(u * (max - min) * (mode - min))
     : max - Math.sqrt((1 - u) * (max - min) * (max - mode));
 };
+
+// Gerador de números pseudoaleatórios com semente (mulberry32): a mesma semente repete a mesma sequência.
+export const geradorComSemente = (semente) => {
+  let a = semente >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
+// Simulação de Monte Carlo. Em cada cenário, sorteiam-se quatro desvios independentes, nesta ordem: preço de venda,
+// preço da ração, FCA (proporções) e mortalidade (pontos percentuais). Cada desvio segue a distribuição triangular
+// de mínimo −amplitude, moda 0 e máximo +amplitude. Devolve o indicador lido por "ler" em cada cenário.
+export const SIMULACAO = { cenarios: 800, semente: 2026 };
+export function simularRisco(S, amplitude, ler, { cenarios, semente } = SIMULACAO) {
+  const sorteio = geradorComSemente(semente);
+  const desvio = (a) => triSample(-a, 0, a, sorteio);
+  return Array.from({ length: cenarios }, () => {
+    const preco = desvio(amplitude.preco),
+      racao = desvio(amplitude.racao),
+      fca = desvio(amplitude.fca),
+      mortalidade = desvio(amplitude.mortalidade);
+    return ler(simWith(S, preco, racao, fca, mortalidade));
+  });
+}

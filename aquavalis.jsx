@@ -56,7 +56,8 @@ import {
   clone,
   compute,
   simWith,
-  triSample,
+  simularRisco,
+  SIMULACAO,
 } from "./motor.js";
 
 const LOGO_SRC =
@@ -523,6 +524,8 @@ const DE = {
   "Quanto mais larga a barra, mais o indicador depende daquela variável.":
     "Je breiter der Balken, desto stärker hängt die Kennzahl von dieser Variablen ab.",
   "Simulação de Monte Carlo (800 cenários)": "Monte-Carlo-Simulation (800 Szenarien)",
+  "Distribuição triangular; semente do sorteio: ": "Dreiecksverteilung; Startwert der Ziehung: ",
+  ". A mesma semente repete o resultado.": ". Derselbe Startwert liefert dasselbe Ergebnis.",
   "Rodar simulação": "Simulation starten",
   "Clique em “Rodar simulação” para estimar a probabilidade de o indicador atingir o limiar de referência.":
     "Klicken Sie auf „Simulation starten“, um die Wahrscheinlichkeit zu schätzen, dass die Kennzahl den Referenzschwellenwert erreicht.",
@@ -5011,13 +5014,9 @@ function TabResultados({
     return { base, items };
   }, [S, M, riskKey, vp, vr, vf, vm]);
   const runMC = () => {
-    const N = 800,
-      vals = [];
-    for (let i = 0; i < N; i++) {
-      const m = simWith(S, triSample(-vp, 0, vp), triSample(-vr, 0, vr), triSample(-vf, 0, vf), triSample(-vm, 0, vm));
-      const v = ri.get(m);
-      if (v != null && !isNaN(v)) vals.push(v);
-    }
+    const vals = simularRisco(S, { preco: vp, racao: vr, fca: vf, mortalidade: vm }, ri.get).filter(
+      (v) => v != null && !isNaN(v),
+    );
     if (!vals.length) {
       setMc(null);
       return;
@@ -5604,6 +5603,11 @@ function TabResultados({
               <button className="btn" onClick={runMC} style={{ background: t.brand, color: "#fff", fontSize: 11 }}>
                 {tr("Rodar simulação", "Run simulation")}
               </button>
+            </div>
+            <div style={{ fontSize: 10.5, color: t.faint, marginBottom: 6 }}>
+              {tr("Distribuição triangular; semente do sorteio: ", "Triangular distribution; random seed: ") +
+                SIMULACAO.semente +
+                tr(". A mesma semente repete o resultado.", ". The same seed repeats the result.")}
             </div>
             {!mc || mc.key !== riskKey ? (
               <div style={{ fontSize: 12, color: t.faint, padding: "22px 0", textAlign: "center" }}>
