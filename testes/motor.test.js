@@ -180,7 +180,11 @@ test("preço maior aumenta o VPL; ração mais cara reduz", () => {
   assert.ok(m.simWith(S, 0.1, 0, 0, 0).vpl > base);
   assert.ok(m.simWith(S, 0, 0.1, 0, 0).vpl < base);
 });
-test("sorteio triangular fica entre o mínimo e o máximo", () => {
+test("sorteio triangular fica entre o mínimo e o máximo e se repete com a mesma semente", () => {
+  const amplitude = { preco: 0.1, racao: 0.1, fca: 0.1, mortalidade: 5 };
+  const rodar = (semente) => m.simularRisco(viveiro(), amplitude, (M) => M.vpl, { cenarios: 50, semente });
+  assert.deepEqual(rodar(2026), rodar(2026));
+  assert.notDeepEqual(rodar(2026), rodar(2027));
   for (let u = 0; u < 1; u += 0.01) {
     const x = m.triSample(-0.1, 0, 0.1, () => u);
     assert.ok(x >= -0.1 && x <= 0.1);
